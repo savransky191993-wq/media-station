@@ -144,6 +144,19 @@ public class Box {
     @JavascriptInterface public String sysUi() { return Admin.sysUiState(a); }
     @JavascriptInterface public String setSysUi(boolean show) { return Admin.setSysUi(a, show); }
 
+    // ---------- голос ----------
+    @JavascriptInterface public String voiceState() { return Voice.state(a); }
+    @JavascriptInterface public void voiceDownload() { Voice.download(a); }
+    @JavascriptInterface public String voiceBase() { return Voice.base(a); }
+    @JavascriptInterface public boolean micStart() {
+        if (android.os.Build.VERSION.SDK_INT >= 23 && a.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            a.requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 7);
+            return false;
+        }
+        return Voice.start();
+    }
+    @JavascriptInterface public void micStop() { Voice.stop(); }
+
     /** Настроение в родном плеере: spec = {"name","sound","clips":[[pexelsId,fps],...]}. */
     @JavascriptInterface
     public boolean mood(String spec) {
@@ -326,7 +339,7 @@ public class Box {
     }
 
     // ---------- свои системные настройки (версия моста 2) ----------
-    @JavascriptInterface public int caps() { return 9; }
+    @JavascriptInterface public int caps() { return 10; }
     /** Открыть ссылку в подходящем приложении (YouTube-ссылки — в SmartTube, если он есть). */
     @JavascriptInterface public boolean view(String url, String pkgs) {
         Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));

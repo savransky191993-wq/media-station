@@ -1,0 +1,197 @@
+package media.savransky.station;
+
+import android.content.Context;
+import android.media.AudioFormat;
+import android.media.AudioRecord;
+import android.media.MediaRecorder;
+import android.util.Base64;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
+
+/**
+ * Голосовое управление: запись с микрофона платы (16 кГц, моно) и маленький локальный веб-сервер,
+ * который отдаёт интерфейсу распознаватель Vosk и русскую модель. Распознавание идёт на приставке, без интернета.
+ */
+final class Voice {
+    static final String MODEL_URL = Updater.DEFAULT_SOURCE + "voice/vosk-model-small-ru-0.4.tar.gz";
+    private static volatile AudioRecord rec;
+    private static volatile boolean recording = false;
+    private static ServerSocket server;
+    private static int port = 0;
+    private static volatile boolean downloading = false;
+
+    static File modelFile(Context c) {
+        File d = new File(c.getFilesDir(), "voice");
+        d.mkdirs();
+        return new File(d, "model.tar.gz");
+    }
+
+    static String state(Context c) {
+        if (downloading) return "downloading";
+        File f = modelFile(c);
+        return f.exists() && f.length() > 1000000 ? "ready" : "none";
+    }
+
+    /** Скачать модель (~40 МБ) — один раз. Прогресс приходит событием "voicedl". */
+    static void download(final Context c) {
+        if (downloading) return;
+        downloading = true;
+        new Thread(new Runnable() {
+            public void run() {
+                File dst = modelFile(c), part = new File(dst.getPath() + ".part");
+                try {
+                    Net.file(MODEL_URL, part, new Net.Progress() {
+                        long last = 0;
+                        public void on(long done, long total) {
+                            long now = System.currentTimeMillis();
+                            if (now - last < 400) return;
+                            last = now;
+                            Events.emit("voicedl", "{\"done\":" + done + ",\"total\":" + total + "}");
+                        }
+                    });
+                    if (part.length() < 1000000) throw new Exception("файл модели повреждён");
+                    dst.delete();
+                    part.renameTo(dst);
+                    downloading = false;
+                    Events.emit("voicedl", "{\"ok\":true}");
+                } catch (Throwable t) {
+                    part.delete();
+                    downloading = false;
+                    Events.emit("voicedl", "{\"ok\":false,\"msg\":" + Json.q(String.valueOf(t.getMessage())) + "}");
+                }
+            }
+        }, "voice-dl").start();
+    }
+
+    // ---------- локальный сервер: /vosk.js (из приложения) и /model.tar.gz ----------
+    static synchronized String base(final Context c) {
+        if (server == null) {
+            try {
+                server = new ServerSocket(0, 8, InetAddress.getByName("127.0.0.1"));
+                port = server.getLocalPort();
+                Thread t = new Thread(new Runnable() {
+                    public void run() {
+                        while (true) {
+                            try {
+                                final Socket s = server.accept();
+                                new Thread(new Runnable() { public void run() { serve(c, s); } }, "voice-http").start();
+                            } catch (Throwable e) {
+                                return;
+                            }
+                        }
+                    }
+                }, "voice-server");
+                t.setDaemon(true);
+                t.start();
+            } catch (Throwable e) {
+                return "";
+            }
+        }
+        return "http://127.0.0.1:" + port + "/";
+    }
+
+    private static void serve(Context c, Socket s) {
+        try {
+            InputStream in = s.getInputStream();
+            StringBuilder head = new StringBuilder();
+            int b;
+            while ((b = in.read()) >= 0) {
+                head.append((char) b);
+                if (head.length() > 4 && head.substring(head.length() - 4).equals("\r\n\r\n")) break;
+                if (head.length() > 8192) break;
+            }
+            String line = head.toString().split("\r\n")[0];
+            String path = line.split(" ").length > 1 ? line.split(" ")[1] : "/";
+            boolean options = line.startsWith("OPTIONS");
+            OutputStream out = s.getOutputStream();
+            String cors = "Access-Control-Allow-Origin: *\r\nAccess-Control-Allow-Headers: *\r\n";
+            if (options) {
+                out.write(("HTTP/1.1 204 No Content\r\n" + cors + "Content-Length: 0\r\nConnection: close\r\n\r\n").getBytes("UTF-8"));
+                out.close();
+                return;
+            }
+            InputStream body = null;
+            long len = -1;
+            String type = "application/octet-stream";
+            if (path.startsWith("/vosk.js")) {
+                body = c.getAssets().open("vosk/vosk.js");
+                len = -1;
+                type = "application/javascript";
+            } else if (path.startsWith("/model.tar.gz")) {
+                File f = modelFile(c);
+                if (f.exists()) { body = new FileInputStream(f); len = f.length(); type = "application/gzip"; }
+            }
+            if (body == null) {
+                out.write(("HTTP/1.1 404 Not Found\r\n" + cors + "Content-Length: 0\r\nConnection: close\r\n\r\n").getBytes("UTF-8"));
+                out.close();
+                return;
+            }
+            out.write(("HTTP/1.1 200 OK\r\n" + cors + "Content-Type: " + type + "\r\n"
+                    + (len >= 0 ? "Content-Length: " + len + "\r\n" : "") + "Connection: close\r\n\r\n").getBytes("UTF-8"));
+            byte[] buf = new byte[65536];
+            int n;
+            while ((n = body.read(buf)) > 0) out.write(buf, 0, n);
+            body.close();
+            out.close();
+        } catch (Throwable ignored) {
+        } finally {
+            try { s.close(); } catch (Throwable ignored) { }
+        }
+    }
+
+    // ---------- микрофон ----------
+    /** Запись 16 кГц моно; каждые ~100 мс кусок уходит в интерфейс событием "mic" {d: base64 int16, lv: 0..100}. */
+    static synchronized boolean start() {
+        if (recording) return true;
+        try {
+            int min = AudioRecord.getMinBufferSize(16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
+            AudioRecord r = new AudioRecord(MediaRecorder.AudioSource.MIC, 16000, AudioFormat.CHANNEL_IN_MONO,
+                    AudioFormat.ENCODING_PCM_16BIT, Math.max(min, 16000));
+            if (r.getState() != AudioRecord.STATE_INITIALIZED) { r.release(); return false; }
+            r.startRecording();
+            rec = r;
+            recording = true;
+        } catch (Throwable t) {
+            return false;
+        }
+        Thread t = new Thread(new Runnable() {
+            public void run() {
+                short[] pcm = new short[1600];
+                byte[] bytes = new byte[3200];
+                while (recording && rec != null) {
+                    int n = rec.read(pcm, 0, pcm.length);
+                    if (n <= 0) continue;
+                    int peak = 0;
+                    for (int i = 0; i < n; i++) {
+                        int v = pcm[i];
+                        bytes[2 * i] = (byte) v;
+                        bytes[2 * i + 1] = (byte) (v >> 8);
+                        int a = Math.abs(v);
+                        if (a > peak) peak = a;
+                    }
+                    String b64 = Base64.encodeToString(bytes, 0, 2 * n, Base64.NO_WRAP);
+                    Events.emit("mic", "{\"d\":\"" + b64 + "\",\"lv\":" + Math.min(100, peak * 100 / 12000) + "}");
+                }
+            }
+        }, "mic");
+        t.setPriority(Thread.MAX_PRIORITY);
+        t.start();
+        return true;
+    }
+
+    static synchronized void stop() {
+        recording = false;
+        AudioRecord r = rec;
+        rec = null;
+        if (r != null) {
+            try { r.stop(); } catch (Throwable ignored) { }
+            r.release();
+        }
+    }
+}

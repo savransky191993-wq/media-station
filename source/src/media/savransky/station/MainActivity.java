@@ -182,6 +182,7 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
         boolean ok = res.length > 0 && res[0] == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        if (code == 7) { Events.emit("perm", "{\"mic\":" + ok + "}"); return; }
         Events.emit("perm", "{\"location\":" + ok + "}");
     }
 

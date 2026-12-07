@@ -4,7 +4,7 @@
 # Служба только читает колесо мыши и передаёт его Media Station. Удалить: запусти этот файл и выбери «удалить».
 
 PKG="media.savransky.station"
-APK_URL="https://raw.githubusercontent.com/savransky191993-wq/media-station/main/app/media-station-24.apk"
+APK_URL="https://raw.githubusercontent.com/savransky191993-wq/media-station/main/app/media-station-25.apk"
 TOOLS="$HOME/Library/MediaStation"
 ADB="$TOOLS/platform-tools/adb"
 G=$'\033[1;32m'; Y=$'\033[1;33m'; R=$'\033[1;31m'; B=$'\033[1m'; N=$'\033[0m'
@@ -62,9 +62,9 @@ if [ "$MODE" = "удалить" ]; then
   ok "Служба колеса удалена"; echo; read -r -p "Нажми Enter, чтобы закрыть окно…" _; exit 0
 fi
 
-echo "Ставлю свежую Media Station (2.2.8)…"
+echo "Ставлю свежую Media Station (2.3)…"
 curl -fsSL "$APK_URL" -o "$TOOLS/ms.apk" || die "Не удалось скачать приложение."
-"$ADB" -s "$D" install -r "$TOOLS/ms.apk" >/dev/null 2>&1 && ok "Media Station 2.2.8 установлена" || warn "Приложение не обновилось — продолжаю"
+"$ADB" -s "$D" install -r "$TOOLS/ms.apk" >/dev/null 2>&1 && ok "Media Station 2.3 установлена" || warn "Приложение не обновилось — продолжаю"
 
 cat > "$TOOLS/mswheel.sh" <<'SH'
 #!/system/bin/sh
