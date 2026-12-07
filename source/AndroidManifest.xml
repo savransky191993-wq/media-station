@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="media.savransky.station"
-    android:versionCode="17"
-    android:versionName="2.2.1">
+    android:versionCode="18"
+    android:versionName="2.2.2">
 
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="23" />
 
@@ -78,6 +78,12 @@
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|fontScale"
             android:screenOrientation="landscape"
             android:hardwareAccelerated="true" />
+
+        <receiver android:name=".UpdatedReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <receiver android:name=".InstallReceiver" android:exported="false" />
 
