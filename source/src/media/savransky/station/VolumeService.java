@@ -67,7 +67,12 @@ public class VolumeService extends AccessibilityService {
     public void onAccessibilityEvent(AccessibilityEvent e) {
         if (e.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && e.getPackageName() != null) {
             String p = e.getPackageName().toString();
-            if (!p.equals("com.android.systemui")) fg = p;
+            String cls = e.getClassName() == null ? "" : e.getClassName().toString();
+            if (p.equals("com.android.systemui")) return;
+            // своя шкала громкости — не «открытое приложение»: считаем Media Station открытой только по её экранам
+            if (p.equals(getPackageName()) && !cls.endsWith("Activity")) return;
+            if (hud != null && p.equals(getPackageName()) && !cls.startsWith(getPackageName())) return;
+            fg = p;
         }
     }
 
