@@ -214,25 +214,25 @@ body.lay-ps main{display:none}
 .pr #ptime{font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums;color:#fff}
 .pr .ib{width:2.3rem;height:2.3rem}
 /* ряд иконок */
-.prow{display:flex;align-items:center;gap:1.1rem;margin-top:2rem;height:8.6rem;overflow:visible;transition:transform .35s cubic-bezier(.2,.9,.3,1)}
+.prow{display:flex;align-items:center;gap:2rem;padding-left:.8rem;margin-top:2rem;height:8.6rem;overflow:visible;transition:transform .35s cubic-bezier(.2,.9,.3,1)}
 .pt{position:relative;display:flex;align-items:center;gap:1.2rem;cursor:pointer;flex:none}
 .pt .pf{width:6rem;height:6rem;border-radius:1.15rem;overflow:hidden;display:grid;place-items:center;flex:none;
   background:linear-gradient(150deg,color-mix(in srgb,var(--c,#3a4050) 92%,#fff 8%),color-mix(in srgb,var(--c,#3a4050) 70%,#000 30%));
-  border:1px solid rgba(255,255,255,.2);box-shadow:var(--hi),0 .4rem 1rem rgba(0,0,0,.3);transition:width .28s cubic-bezier(.2,.9,.3,1.15),height .28s cubic-bezier(.2,.9,.3,1.15),border-color .2s}
+  border:1px solid rgba(255,255,255,.2);box-shadow:var(--hi),0 .4rem 1rem rgba(0,0,0,.3);transition:transform .26s cubic-bezier(.2,.9,.3,1.15),border-color .2s,box-shadow .2s}
 .pt.app .pf,.pt.sys .pf{background:linear-gradient(150deg,rgba(255,255,255,.2),rgba(255,255,255,.07))}
 .pt .pf img{width:62%;height:62%;object-fit:contain;border-radius:.8rem}
 .pt.app .pf img{width:100%;height:100%;border-radius:0}
 .pt .pf .mono{font-size:2.2rem;font-weight:800}
 .pt .pf svg{width:2.4rem;height:2.4rem;stroke-width:1.7}
 .pt .pl{font-size:1.1rem;font-weight:700;white-space:nowrap;max-width:0;opacity:0;overflow:hidden;transition:max-width .3s,opacity .25s;text-shadow:0 2px 12px rgba(0,0,0,.6)}
-.pt.on .pf{width:8.4rem;height:8.4rem;border-color:#fff;box-shadow:0 0 0 .18rem #fff,0 1.2rem 2.4rem rgba(0,0,0,.55)}
-.pt.on .pl{max-width:18rem;opacity:1}
+.pt.on .pf{transform:scale(1.32);border-color:#fff;box-shadow:0 0 0 .18rem #fff,0 1.2rem 2.4rem rgba(0,0,0,.55)}
+.pt .pl{display:none}
 /* герой */
-.phero{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:58rem;text-shadow:0 2px 24px rgba(0,0,0,.55)}
-.phero .k{font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.7);font-weight:700;margin-bottom:.5rem}
-.phero .n{font-size:3.3rem;font-weight:800;letter-spacing:-.02em;line-height:1.05}
-.phero .s{font-size:.95rem;color:rgba(255,255,255,.8);margin-top:.6rem}
-.pbtns{display:flex;gap:.8rem;margin-top:1.4rem}
+.phero{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:62rem;text-shadow:0 2px 24px rgba(0,0,0,.55)}
+.phero .k{display:none;font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.7);font-weight:700;margin-bottom:.5rem}
+.phero .n{font-size:3.3rem;font-weight:800;letter-spacing:-.02em;line-height:1.15;height:1.15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phero .s{font-size:.95rem;color:rgba(255,255,255,.8);margin-top:.6rem;height:1.4em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phero .hint{margin:1rem 0 0;padding:0;font-size:.72rem;color:rgba(255,255,255,.45);text-shadow:none}
 .pbtns .btn{padding:.75rem 2.2rem;font-size:.95rem}
 .pbtns .more{padding:.75rem 1.2rem;font-size:1.1rem;line-height:1}
 /* виджеты */
@@ -292,7 +292,7 @@ body.saving main{visibility:hidden;transition:visibility 0s 1.2s}
     <div class="pr"><span id="pwx"></span><span id="ptime">--:--</span><button class="ib f" id="psGear" aria-label="Настройки"></button></div></div>
   <div class="prow" id="prow"></div>
   <div class="phero"><div class="k" id="phK"></div><div class="n" id="phN"></div><div class="s" id="phS"></div>
-    <div class="pbtns"><button class="btn pri f" id="phOpen">Открыть</button><button class="btn f more" id="phMore" aria-label="Ещё">•••</button></div></div>
+    <div class="hint" id="phHint">Нажми — открыть · удерживай или нажми колесо мыши — изменить, переставить, убрать</div></div>
   <div class="pw" id="pw">
     <div class="wd" id="wWx"><h5>Погода</h5><div class="empty">Загружаю…</div></div>
     <div class="wd" id="wNews"><h5>Новости <span class="sp"></span><button class="f sel" data-nf="haifa">Хайфа</button><button class="f" data-nf="il">Израиль</button></h5><div class="nw" id="nwList"><div class="empty">Загружаю…</div></div></div>
@@ -1107,8 +1107,7 @@ function renderPS(){
 }
 function psHero(it){
   if (!it) return; psSel = it;
-  $('#phK').textContent = it.k; $('#phN').textContent = it.name; $('#phS').textContent = it.sub || '';
-  $('#phOpen').textContent = it.kind === 'add' ? 'Добавить' : it.kind === 'store' ? 'Открыть магазин' : 'Открыть';
+  $('#phN').textContent = it.name; $('#phS').textContent = it.sub || '\u00a0';
 }
 function psOpen(it){
   if (!it) return;
@@ -1133,8 +1132,6 @@ function psMenu(t){
   if (it.kind === 'app') appMenu(it.pkg);
   else if (it.kind === 'tile') { const g = document.createElement('div'); g.className = 'tile'; g.dataset.i = it.i; contextMenu(g); }
 }
-$('#phOpen').onclick = () => psOpen(psSel);
-$('#phMore').onclick = () => { const t = document.querySelector(`#prow .pt[data-n="${psItems.indexOf(psSel)}"]`); if (t) psMenu(t); };
 $('#psGear').onclick = () => OWN ? openSP() : settingsDialog();
 
 /* ---- погода ---- */
