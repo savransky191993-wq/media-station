@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="ui-ver" content="21">
+<meta name="ui-ver" content="22">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Savransky Media Station</title>
 <style>
@@ -305,7 +305,7 @@ body.saving main{visibility:hidden;transition:visibility 0s 1.2s}
     <div class="pr"><span id="pwx"></span><span id="ptime">--:--</span><button class="ib f" id="psMic" aria-label="Голос"></button><button class="ib f" id="psGear" aria-label="Настройки"></button></div></div>
   <div class="prow" id="prow"></div>
   <div class="phero"><div class="k" id="phK"></div><div class="n" id="phN"></div><div class="s" id="phS"></div>
-    <div class="hint" id="phHint">Нажми — открыть · удерживай — изменить, переставить, убрать · нажми колесо мыши — голос</div></div>
+    <div class="hint" id="phHint">Нажми — открыть · удерживай — изменить, переставить, убрать · удерживай кнопку «Назад» на мыши — голос</div></div>
   <div class="pw" id="pw">
     <div class="wd" id="wWx"><h5>Погода</h5><div class="empty">Загружаю…</div></div>
     <div class="wd" id="wNews"><h5>Новости <span class="sp"></span><button class="f sel" data-nf="haifa">Хайфа</button><button class="f" data-nf="il">Израиль</button></h5><div class="nw" id="nwList"><div class="empty">Загружаю…</div></div></div>
@@ -830,7 +830,7 @@ const SP = {
       + row('T', 6, 'Колесо под большим пальцем', lbl(MOPT.thumb, M.thumb), 'mcyc')
       + row('F', 7, 'Боковая «Вперёд»: нажать', lbl(MOPT.fwd, M.fwd), 'mcyc')
       + H('Удержать «Вперёд» полсекунды: на главном экране — открыть или закрыть настройки, в приложении или на сайте — вернуться на главный экран. Громкость — боковым колесом.')
-      + row('B', 8, 'Боковая кнопка «Назад»', 'Назад')
+      + row('B', 8, 'Боковая кнопка «Назад»', 'Назад · удержать — голос')
       + row('G', 9, 'Панель жестов под большим пальцем', 'только с Logi Options+')
       + (mtest.g ? H('Пришёл сигнал от кнопки: ' + esc(mtest.g) + '. Скажи мне, какую кнопку ты нажал, — назначу ей действие.', true) : '')
       + H('Нажми на строку со значением, чтобы поменять, что делает кнопка. Номера на строках совпадают с номерами на схеме. Боковые кнопки 7 и 8 — на боковой стороне мыши, под колесом для большого пальца.')
@@ -1281,7 +1281,7 @@ function voiceListen(){
   if (!B.micStart()) { voUI('Разреши доступ к микрофону', 'Android спросит один раз', true); V.waitPerm = true; return; }
   V.on = true;
   voUI(V.target ? 'Диктуй…' : 'Слушаю…', V.target ? 'Текст появится в поле' : 'Скажи, например: «включи камин», «громкость 30», «найди Интерстеллар»');
-  clearTimeout(V.timer); V.timer = setTimeout(() => { if (V.on && !V.heard) { voiceStop(); voUI('Не расслышал', 'Нажми колесо и скажи ещё раз', true); voHide(2200); } }, 8000);
+  clearTimeout(V.timer); V.timer = setTimeout(() => { if (V.on && !V.heard) { voiceStop(); voUI('Не расслышал', 'Удержи «Назад» на мыши и скажи ещё раз', true); voHide(2200); } }, 8000);
 }
 function voiceStop(){ V.on = false; clearTimeout(V.timer); clearTimeout(V.endT); try { B.micStop(); } catch(e) {} }
 function voiceDone(t){
@@ -1408,13 +1408,14 @@ window.boxEvent = function(name, d){
   }
   if (name === 'mic') { voiceMic(d); return; }
   if (name === 'voicedl') {
-    if (d.ok === true) { toast('Распознавание речи готово'); voUI('Готово — можно говорить', 'Нажми колесо мыши или значок микрофона', true); voHide(2500); return; }
+    if (d.ok === true) { toast('Распознавание речи готово'); voUI('Готово — можно говорить', 'Удержи кнопку «Назад» на мыши или нажми значок микрофона', true); voHide(2500); return; }
     if (d.ok === false) { voUI('Не удалось скачать распознавание', d.msg || '', true); voHide(4000); return; }
     voUI('Скачиваю распознавание речи…', d.total ? Math.round(d.done * 100 / d.total) + '%' : Math.round(d.done / 1048576) + ' МБ', true); return;
   }
   if (name === 'http') { const f = HTTP_WAIT[d.id]; if (f) f(d); return; }
   if (name === 'opensettings') { hideSaver(); closeDlg(); if (!spOpen) openSP(); return; }
   if (name === 'mouse') {
+    if (d.btn === 'voice') { wake(); if (!V.on) voiceToggle(); return; }
     if (d.btn === 'fwdhold') { if (mlight('F')) return; wake(); if (spOpen) closeSP(); else openSP(); return; }
     if (d.btn === 'fwd') mouseDo('fwd');
     else if (d.btn === 'back') mlight('B');

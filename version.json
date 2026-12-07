@@ -1,8 +1,8 @@
 {
- "ui": 21,
- "apk": 27,
- "ui_file": "ui/index-21.html",
- "apk_file": "app/media-station-27.apk",
- "notes": "Голос: распознавание запускается на встроенном браузере Android",
- "released": "2026-12-07 19:06"
+ "ui": 22,
+ "apk": 28,
+ "ui_file": "ui/index-22.html",
+ "apk_file": "app/media-station-28.apk",
+ "notes": "Удержание кнопки «Назад» на мыши — голос, из любого приложения",
+ "released": "2026-12-07 19:12"
 }

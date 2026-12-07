@@ -175,7 +175,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        if (intent != null && intent.getBooleanExtra("settings", false)) Events.emit("opensettings", "{}");
+        if (intent != null && intent.getBooleanExtra("voice", false)) {
+            h.postDelayed(new Runnable() { public void run() { Events.emit("mouse", "{\"btn\":\"voice\"}"); } }, 400);
+        } else if (intent != null && intent.getBooleanExtra("settings", false)) Events.emit("opensettings", "{}");
         else Events.emit("home", "{}");
     }
 

@@ -97,6 +97,14 @@ public class VolumeService extends AccessibilityService {
 
     @Override
     protected boolean onKeyEvent(KeyEvent e) {
+        // кнопка 8 мыши («Назад»): короткое нажатие — «Назад», удержание — голос (удержание ловит служба колеса)
+        if (e.getKeyCode() == KeyEvent.KEYCODE_BACK && (e.getSource() & android.view.InputDevice.SOURCE_MOUSE) == android.view.InputDevice.SOURCE_MOUSE
+                && WheelDaemonSeen.alive()) {
+            if (e.getAction() == KeyEvent.ACTION_UP && System.currentTimeMillis() - voiceAt > 2500) {
+                try { performGlobalAction(GLOBAL_ACTION_BACK); } catch (Throwable ignored) { }
+            }
+            return true;
+        }
         if (e.getKeyCode() != KeyEvent.KEYCODE_FORWARD) return false;
         if (ownScreens > 0) return false;                     // на главном экране и в настроении кнопки обрабатывает Media Station
         if (!enabledPref(this)) return false;
@@ -110,6 +118,7 @@ public class VolumeService extends AccessibilityService {
     private float wheelAcc = 0;
     static volatile long lastWheel = 0;
     static volatile long homeAt = 0;
+    static volatile long voiceAt = 0;                     // когда служба колеса последний раз включила голос
     private static long lastHoldAt = 0;
     /** Удержание кнопки 7 могут поймать и Android, и служба колеса — срабатываем один раз. */
     static synchronized boolean claimHold() {
@@ -130,6 +139,19 @@ public class VolumeService extends AccessibilityService {
                         java.net.DatagramPacket p = new java.net.DatagramPacket(b, b.length);
                         wheelSock.receive(p);
                         String s = new String(p.getData(), 0, p.getLength(), "UTF-8");
+                        WheelDaemonSeen.at = System.currentTimeMillis();
+                        if (s.equals("ping")) continue;
+                        if (s.equals("voice")) {                       // удержание кнопки 8 — голос
+                            voiceAt = System.currentTimeMillis();
+                            h.post(new Runnable() { public void run() {
+                                if (ownScreens > 0) { Events.emit("mouse", "{\"btn\":\"voice\"}"); return; }
+                                android.content.Intent i = new android.content.Intent(VolumeService.this, MainActivity.class);
+                                i.putExtra("voice", true);
+                                i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP | android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+                                try { startActivity(i); } catch (Throwable ignored) { }
+                            } });
+                            continue;
+                        }
                         if (s.equals("home")) {
                             homeAt = System.currentTimeMillis();
                             h.post(new Runnable() { public void run() {

@@ -20,6 +20,8 @@ public final class WheelDaemon {
     private static DatagramSocket sock;
     private static volatile long press = 0;
     private static volatile boolean fwdDown = false;
+    private static volatile long pressB = 0;
+    private static volatile boolean backDown = false;
 
     private static void send(InetAddress lo, String msg) {
         try {
@@ -48,6 +50,7 @@ public final class WheelDaemon {
                 System.out.println("mswheel: app updated, restarting");
                 System.exit(0);
             }
+            send(InetAddress.getByName("127.0.0.1"), "ping");   // «я жива» — для приложения
             Thread.sleep(3000);                 // мышь могла переподключиться по Bluetooth — ищем новые устройства
         }
     }
@@ -69,6 +72,21 @@ public final class WheelDaemon {
                 int val = (ev[20] & 0xff) | (ev[21] & 0xff) << 8 | (ev[22] & 0xff) << 16 | ev[23] << 24;
                 if (type == 2 && code == 6 && val != 0) {          // EV_REL / REL_HWHEEL
                     send(lo, "h" + val);
+                } else if (type == 1 && (code == 0x116 || code == 0x113)) {   // BTN_BACK / BTN_SIDE — кнопка 8
+                    if (val == 1) {
+                        final long id = ++pressB;
+                        final InetAddress l = lo;
+                        backDown = true;
+                        Thread t = new Thread(new Runnable() { public void run() {
+                            try { Thread.sleep(500); } catch (InterruptedException ignored) { }
+                            if (pressB == id && backDown) send(l, "voice");  // держат полсекунды — голос
+                        } });
+                        t.setDaemon(true);
+                        t.start();
+                    } else if (val == 0) {
+                        backDown = false;
+                        pressB++;
+                    }
                 } else if (type == 1 && (code == 0x115 || code == 0x114)) {   // BTN_FORWARD / BTN_EXTRA — кнопка 7
                     if (val == 1) {
                         final long id = ++press;
