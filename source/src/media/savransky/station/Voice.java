@@ -149,8 +149,75 @@ final class Voice {
 
     // ---------- микрофон ----------
     /** Запись 16 кГц моно; каждые ~100 мс кусок уходит в интерфейс событием "mic" {d: base64 int16, lv: 0..100}. */
+    private static volatile java.net.DatagramSocket micSock;
+
+    private static void daemonCmd(String c) {
+        try {
+            java.net.DatagramSocket d = new java.net.DatagramSocket();
+            byte[] b = c.getBytes("UTF-8");
+            d.send(new java.net.DatagramPacket(b, b.length, InetAddress.getByName("127.0.0.1"), WheelDaemon.CMD_PORT));
+            d.close();
+        } catch (Throwable ignored) { }
+    }
+
+    /** Звук от системной службы (микрофон платы напрямую): у этой прошивки Android отдаёт с микрофона помехи. */
+    private static boolean startDaemon() {
+        try {
+            if (micSock == null) micSock = new java.net.DatagramSocket(WheelDaemon.MIC_PORT, InetAddress.getByName("127.0.0.1"));
+        } catch (Throwable e) { return false; }
+        recording = true;
+        openWav();
+        Thread t = new Thread(new Runnable() {
+            public void run() {
+                byte[] b = new byte[4096];
+                long keep = 0;
+                while (recording) {
+                    try {
+                        if (System.currentTimeMillis() - keep > 10000) { daemonCmd("mic1"); keep = System.currentTimeMillis(); }   // продлеваем
+                        java.net.DatagramPacket p = new java.net.DatagramPacket(b, b.length);
+                        micSock.setSoTimeout(500);
+                        micSock.receive(p);
+                        if (recording) chunk(p.getData(), p.getLength());
+                    } catch (java.net.SocketTimeoutException ignored) {
+                    } catch (Throwable e) { break; }
+                }
+            }
+        }, "mic-daemon");
+        t.start();
+        return true;
+    }
+
+    private static void openWav() {
+        try {
+            if (ctx != null) {
+                File f = new File(modelFile(ctx).getParentFile(), "last.wav");
+                wav = new java.io.RandomAccessFile(f, "rw");
+                wav.setLength(0);
+                wav.write(new byte[44]);
+            }
+        } catch (Throwable ignored) { wav = null; }
+    }
+
+    /** Кусок звука 16 кГц моно → в интерфейс (с автоусилением для тихого микрофона). */
+    private static float gain = 1f;
+    private static void chunk(byte[] bytes, int len) {
+        int n = len / 2, peak = 0;
+        for (int i = 0; i < n; i++) { int v = Math.abs((short) ((bytes[2 * i] & 0xff) | (bytes[2 * i + 1] << 8))); if (v > peak) peak = v; }
+        if (peak > 300) { float want = Math.min(8f, 16000f / peak); gain = gain * 0.8f + want * 0.2f; }
+        byte[] o = new byte[len];
+        for (int i = 0; i < n; i++) {
+            int v = (int) ((short) ((bytes[2 * i] & 0xff) | (bytes[2 * i + 1] << 8)) * gain);
+            v = Math.max(-32768, Math.min(32767, v));
+            o[2 * i] = (byte) v; o[2 * i + 1] = (byte) (v >> 8);
+        }
+        try { if (wav != null) wav.write(o, 0, len); } catch (Throwable ignored) { }
+        String b64 = Base64.encodeToString(o, 0, len, Base64.NO_WRAP);
+        Events.emit("mic", "{\"d\":\"" + b64 + "\",\"lv\":" + Math.min(100, (int) (peak * gain) * 100 / 16000) + "}");
+    }
+
     static synchronized boolean start() {
         if (recording) return true;
+        if (WheelDaemonSeen.alive()) { gain = 1f; return startDaemon(); }
         try {
             int min = AudioRecord.getMinBufferSize(16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
             AudioRecord r = new AudioRecord(MediaRecorder.AudioSource.MIC, 16000, AudioFormat.CHANNEL_IN_MONO,
@@ -197,7 +264,9 @@ final class Voice {
     }
 
     static synchronized void stop() {
+        boolean was = recording;
         recording = false;
+        if (was && WheelDaemonSeen.alive()) daemonCmd("mic0");
         try {
             if (wav != null) {
                 long len = wav.length() - 44;

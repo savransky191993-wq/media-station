@@ -31,8 +31,91 @@ public final class WheelDaemon {
         } catch (Exception ignored) { }
     }
 
+    static final int CMD_PORT = 47125, MIC_PORT = 47124;
+    private static volatile Process cap;
+    private static volatile long micUntil = 0;
+
+    /** Микрофон платы напрямую (tinycap, карта 1): 48 кГц стерео → 16 кГц моно, кусками по 100 мс в приложение. */
+    private static synchronized void micStart() {
+        micUntil = System.currentTimeMillis() + 30000;
+        if (cap != null) return;
+        try {
+            File fifo = new File("/data/local/tmp/msmic.fifo");
+            fifo.delete();
+            Runtime.getRuntime().exec(new String[]{"mkfifo", "-m", "600", fifo.getPath()}).waitFor();
+            final Process p = Runtime.getRuntime().exec(new String[]{"tinycap", fifo.getPath(), "-D", "1", "-d", "0", "-c", "2", "-r", "48000", "-b", "16"});
+            cap = p;
+            final FileInputStream in = new FileInputStream(fifo);
+            Thread t = new Thread(new Runnable() { public void run() { pump(p, in); } }, "mic");
+            t.setDaemon(true);
+            t.start();
+        } catch (Throwable e) {
+            System.out.println("mswheel: mic failed " + e);
+            cap = null;
+        }
+    }
+
+    private static synchronized void micStop() {
+        Process p = cap;
+        cap = null;
+        if (p != null) {
+            try { Runtime.getRuntime().exec(new String[]{"kill", "-2", String.valueOf(pid(p))}).waitFor(); } catch (Throwable ignored) { }
+            p.destroy();
+        }
+    }
+
+    private static int pid(Process p) {
+        try { java.lang.reflect.Field f = p.getClass().getDeclaredField("pid"); f.setAccessible(true); return f.getInt(p); } catch (Throwable e) { return -1; }
+    }
+
+    private static void pump(Process p, FileInputStream in) {
+        try {
+            InetAddress lo = InetAddress.getByName("127.0.0.1");
+            byte[] hdr = new byte[44];
+            int got = 0;
+            while (got < 44) { int r = in.read(hdr, got, 44 - got); if (r < 0) return; got += r; }
+            byte[] raw = new byte[19200];                  // 100 мс: 4800 кадров × 2 канала × 2 байта
+            byte[] out = new byte[3200];                   // 1600 отсчётов 16 кГц
+            while (cap == p) {
+                int n = 0;
+                while (n < raw.length) { int r = in.read(raw, n, raw.length - n); if (r < 0) return; n += r; }
+                for (int i = 0; i < 1600; i++) {
+                    int sum = 0;
+                    for (int k = 0; k < 3; k++) {
+                        int o = (i * 3 + k) * 4;
+                        int l = (short) ((raw[o] & 0xff) | (raw[o + 1] << 8));
+                        int rr = (short) ((raw[o + 2] & 0xff) | (raw[o + 3] << 8));
+                        sum += Math.abs(l) > Math.abs(rr) ? l : rr;      // берём канал с микрофоном
+                    }
+                    int v = sum / 3;
+                    out[2 * i] = (byte) v;
+                    out[2 * i + 1] = (byte) (v >> 8);
+                }
+                try { sock.send(new DatagramPacket(out, out.length, lo, MIC_PORT)); } catch (Exception ignored) { }
+                if (System.currentTimeMillis() > micUntil) { micStop(); return; }   // страховка: не дольше 30 с
+            }
+        } catch (Throwable ignored) {
+        } finally {
+            try { in.close(); } catch (Throwable ignored) { }
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         sock = new DatagramSocket();
+        Thread cmd = new Thread(new Runnable() { public void run() {
+            try {
+                DatagramSocket cs = new DatagramSocket(CMD_PORT, InetAddress.getByName("127.0.0.1"));
+                byte[] b = new byte[16];
+                while (true) {
+                    DatagramPacket p = new DatagramPacket(b, b.length);
+                    cs.receive(p);
+                    String c = new String(p.getData(), 0, p.getLength(), "UTF-8");
+                    if (c.equals("mic1")) micStart(); else if (c.equals("mic0")) micStop();
+                }
+            } catch (Throwable e) { System.out.println("mswheel: cmd " + e); }
+        } }, "cmd");
+        cmd.setDaemon(true);
+        cmd.start();
         System.out.println("mswheel: started");
         while (true) {
             File[] fs = new File("/dev/input").listFiles();

@@ -1,8 +1,8 @@
 {
  "ui": 23,
- "apk": 30,
+ "apk": 31,
  "ui_file": "ui/index-23.html",
- "apk_file": "app/media-station-30.apk",
- "notes": "Голос: запись последней фразы для проверки микрофона",
- "released": "2026-12-07 19:16"
+ "apk_file": "app/media-station-31.apk",
+ "notes": "Голос: микрофон платы напрямую через системную службу",
+ "released": "2026-12-07 19:19"
 }
