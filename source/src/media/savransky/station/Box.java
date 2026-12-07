@@ -132,6 +132,15 @@ public class Box {
         start(i);
     }
 
+    /** Полноэкранный плеер настроений: ids — YouTube-ролики через запятую (следующий — запасной). */
+    @JavascriptInterface
+    public boolean player(String ids) {
+        Intent i = new Intent(a, PlayerActivity.class);
+        i.putExtra("ids", ids);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        return start(i);
+    }
+
     // ---------- сайты ----------
     /** mode: "inside" — встроенный просмотрщик на весь экран; "browser" — установленный браузер. */
     @JavascriptInterface
@@ -273,7 +282,7 @@ public class Box {
     }
 
     // ---------- свои системные настройки (версия моста 2) ----------
-    @JavascriptInterface public int caps() { return 6; }
+    @JavascriptInterface public int caps() { return 7; }
     /** Открыть ссылку в подходящем приложении (YouTube-ссылки — в SmartTube, если он есть). */
     @JavascriptInterface public boolean view(String url, String pkgs) {
         Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
