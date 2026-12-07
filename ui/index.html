@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="ui-ver" content="23">
+<meta name="ui-ver" content="24">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Savransky Media Station</title>
 <style>
@@ -660,6 +660,7 @@ const SECS = [
   ['sound','Звук','sound','Громкость приставки'],
   ['display','Экран','display','Масштаб, заставка и выключение экрана'],
   ['mouse','Мышь и управление','mouse','Что делает каждая кнопка. Нажимай кнопки — на схеме загорится нажатая'],
+  ['voice','Голос','mic','Распознавание речи и проверка микрофона'],
   ['home','Главный экран','home','Фон, стекло, погода и приложения'],
   ['device','Об устройстве','info','Процессор, память, температура и графика'],
   ['upd','Обновления','upd','Новые версии Media Station']];
@@ -712,6 +713,26 @@ function renderSP(first, keep){
 }
 
 const SP = {
+  voice(){
+    if (typeof B.srServices !== 'function') return H('Обнови приложение до 2.6.');
+    const svcs = (B.srServices() || '').split(',').filter(Boolean), cur = B.srCurrent() || '';
+    const mar = svcs.find(x => x.startsWith('app.marmalade.stt/'));
+    const eng = S.voiceEngine || 'auto';
+    const engName = {auto:'Автоматически', android:'Системное Android', vosk:'Встроенное (Vosk)'}[eng];
+    let h = G('Распознавание')
+      + R('vEng', 'Чем распознавать', engName, {act:'vEng'})
+      + H('«Автоматически» — системное Android, если оно установлено, иначе встроенное. Системное точнее и работает во всех приложениях с кнопкой микрофона.');
+    h += G('Системный распознаватель Android')
+      + R('vSys', 'Сейчас', cur ? esc(cur.split('/')[0]) : 'нет', {plain:true});
+    if (!mar) h += R('vInst', 'Установить Marmalade STT', 'бесплатно · без интернета', {act:'vInst', chev:true})
+      + H('Откроется установка (~30 МБ). Потом открой его один раз и скачай русский движок распознавания.');
+    else h += R('vOpen', 'Открыть Marmalade STT', 'выбрать русский движок', {act:'vOpen', chev:true})
+      + (cur.startsWith('app.marmalade.stt/') ? '' : R('vDef', 'Сделать системным', '', {act:'vDef', chev:true}));
+    h += G('Микрофон')
+      + R('vTest', 'Проверка микрофона через Android', V.testRes || 'нажми и говори 3 секунды', {act:'vTest'})
+      + H('Показывает, насколько громко Android слышит микрофон платы. Нормально — от 2000. Голос включается удержанием кнопки «Назад» на мыши или значком микрофона.');
+    return h;
+  },
   wifi(){
     const I = J('wifiInfo', {}), L = I.enabled ? J('wifiList', []) : [];
     L.sort((a,b) => (b.current-a.current) || (b.saved-a.saved) || (b.level-a.level));
@@ -997,6 +1018,11 @@ $('#spBody').addEventListener('click', async e => {
     case 'gvolTog': B.setGvol(!B.gvol()); spLast = ''; spRefresh('mouse'); break;
     case 'gvolOn': if (B.gvolEnable()) toast('Служба громкости включена'); spLast = ''; spRefresh('mouse'); break;
     case 'gvolAllow': B.settings('app'); break;
+    case 'vEng': { const o = ['auto','android','vosk']; S.voiceEngine = o[(o.indexOf(S.voiceEngine || 'auto') + 1) % 3]; save(); spLast = ''; spRefresh('voice'); break; }
+    case 'vInst': B.installFrom('fdroid:app.marmalade.stt', 'Marmalade STT'); toast('Скачиваю Marmalade STT…'); break;
+    case 'vOpen': B.launch('app.marmalade.stt'); break;
+    case 'vDef': toast(B.srMakeDefault('app.marmalade.stt') ? 'Marmalade STT — системный распознаватель' : 'Не получилось: нужен режим «система»'); spLast = ''; spRefresh('voice'); break;
+    case 'vTest': if (B.micTest()) { V.testRes = 'слушаю… 0'; spLast = ''; spRefresh('voice'); } else toast('Микрофон занят — попробуй ещё раз'); break;
     case 'navBars': B.settings('nav'); break;
     case 'sysUi': { const show = B.sysUi() === 'off'; const err = B.setSysUi(show); toast(err || (show ? 'Панели Android возвращены' : 'Панели Android убраны')); spLast = ''; spRefresh('home'); break; }
     case 'power': confirmDlg(arg === 'reboot' ? 'Перезагрузить приставку?' : 'Выключить приставку?', () => B.power(arg === 'reboot' ? 'reboot' : 'off')); break;
@@ -1254,9 +1280,19 @@ async function voiceModel(){
   })().catch(e => { V.loading = null; throw e; });
   return V.loading;
 }
+function useSys(){ const e = S.voiceEngine || 'auto'; return e !== 'vosk' && typeof B.srAvailable === 'function' && B.srAvailable() && (e === 'android' || (B.srCurrent() || '') !== ''); }
 async function voiceToggle(){
   if (typeof B.micStart !== 'function') { toast('Голос появится после обновления приложения'); return; }
   if (V.on) { voiceStop(); voHide(); return; }
+  if (useSys()) {                                  // системное распознавание Android
+    const ae = document.activeElement;
+    V.target = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') ? ae : null;
+    V.sys = true; V.on = true; V.heard = false; V.text = '';
+    voUI('Слушаю…', 'Системное распознавание Android'); B.srStart();
+    clearTimeout(V.timer); V.timer = setTimeout(() => { if (V.on && !V.heard) { voiceStop(); voUI('Не расслышал', 'Удержи «Назад» на мыши и скажи ещё раз', true); voHide(2200); } }, 9000);
+    return;
+  }
+  V.sys = false;
   const ae = document.activeElement;
   V.target = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') ? ae : null;   // поле ввода — диктуем в него
   const st = B.voiceState();
@@ -1283,10 +1319,10 @@ function voiceListen(){
   voUI(V.target ? 'Диктуй…' : 'Слушаю…', V.target ? 'Текст появится в поле' : 'Скажи, например: «включи камин», «громкость 30», «найди Интерстеллар»');
   clearTimeout(V.timer); V.timer = setTimeout(() => { if (V.on && !V.heard) { voiceStop(); voUI('Не расслышал', 'Удержи «Назад» на мыши и скажи ещё раз', true); voHide(2200); } }, 8000);
 }
-function voiceStop(){ V.on = false; clearTimeout(V.timer); clearTimeout(V.endT); try { B.micStop(); } catch(e) {} }
+function voiceStop(){ V.on = false; clearTimeout(V.timer); clearTimeout(V.endT); try { if (V.sys) B.srCancel(); else B.micStop(); } catch(e) {} }
 function voiceDone(t){
-  voiceStop();
-  try { V.rec.remove(); } catch(e) {} V.rec = null;
+  if (V.sys) { V.on = false; clearTimeout(V.timer); } else voiceStop();
+  try { V.rec && V.rec.remove(); } catch(e) {} V.rec = null;
   voUI('«' + t + '»', '', true);
   if (V.target) { const el = V.target; el.value = (el.value ? el.value + ' ' : '') + t; el.dispatchEvent(new Event('input', {bubbles:true})); el.focus(); voHide(1200); return; }
   const msg = voiceRun(t);
@@ -1407,6 +1443,22 @@ window.boxEvent = function(name, d){
     return;
   }
   if (name === 'mic') { voiceMic(d); return; }
+  if (name === 'sr') {
+    if (!V.sys || !V.on) return;
+    if (d.t === 'level') { $('#voMic').style.setProperty('--lv', (1 + Math.min(1, d.lv / 60) * .45).toFixed(2)); return; }
+    if (d.t === 'partial' && d.text) { V.heard = true; V.text = d.text; voUI(d.text, 'Слушаю…'); return; }
+    if (d.t === 'final') { const t = (d.text || '').trim(); if (t) voiceDone(t); else { V.on = false; voUI('Не расслышал', 'Скажи ещё раз', true); voHide(2200); } return; }
+    if (d.t === 'error') { V.on = false; clearTimeout(V.timer);
+      const why = {1:'нет связи',2:'нет сети',3:'ошибка микрофона',5:'ошибка распознавателя',6:'не услышал речь',7:'не распознал',8:'распознаватель занят',9:'нет доступа к микрофону'}[d.code] || d.msg || ('код ' + d.code);
+      voUI('Не получилось', why + (d.code === 5 || d.code === 7 ? ' — открой Marmalade STT и проверь, что русский движок скачан' : ''), true); voHide(3500); }
+    return;
+  }
+  if (name === 'mictest') {
+    if (d.done) V.testRes = `пик ${d.peak} · ${d.peak >= 2000 ? 'хорошо' : d.peak >= 500 ? 'тихо' : 'очень тихо'}${d.zero > 90 ? ' · похоже на тишину' : ''}`;
+    else V.testRes = 'слушаю… ' + '▮'.repeat(Math.round(d.lv / 10)) + '▯'.repeat(10 - Math.round(d.lv / 10));
+    if (spOpen && spSec === 'voice') { spLast = ''; spRefresh('voice'); }
+    return;
+  }
   if (name === 'voicedl') {
     if (d.ok === true) { toast('Распознавание речи готово'); voUI('Готово — можно говорить', 'Удержи кнопку «Назад» на мыши или нажми значок микрофона', true); voHide(2500); return; }
     if (d.ok === false) { voUI('Не удалось скачать распознавание', d.msg || '', true); voHide(4000); return; }
@@ -1417,6 +1469,7 @@ window.boxEvent = function(name, d){
   if (name === 'mouse') {
     if (d.btn === 'voice') { wake(); V.pressAt = Date.now(); if (!V.on) voiceToggle(); return; }
     if (d.btn === 'voiceup') {               // «рация»: держали и говорили — отпустил, фраза готова
+      if (V.on && V.sys && Date.now() - (V.pressAt || 0) > 1200) { B.srStop(); return; }
       if (V.on && V.rec && V.heard && Date.now() - (V.pressAt || 0) > 1200) { try { V.rec.retrieveFinalResult(); } catch(e) {} }
       return;
     }

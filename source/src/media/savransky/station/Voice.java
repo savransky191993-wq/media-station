@@ -216,6 +216,62 @@ final class Voice {
         Events.emit("mic", "{\"d\":\"" + b64 + "\",\"lv\":" + Math.min(100, (int) (peak * gain) * 100 / 16000) + "}");
     }
 
+    /** 3 секунды через Android (AudioRecord) — проверить, нормально ли Android слышит микрофон платы. */
+    static synchronized boolean testAndroid() {
+        if (recording) return false;
+        final AudioRecord r;
+        try {
+            int min = AudioRecord.getMinBufferSize(16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
+            r = new AudioRecord(MediaRecorder.AudioSource.MIC, 16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, Math.max(min, 16000));
+            if (r.getState() != AudioRecord.STATE_INITIALIZED) { r.release(); return false; }
+            r.startRecording();
+        } catch (Throwable t) { return false; }
+        recording = true;
+        openWav();
+        new Thread(new Runnable() {
+            public void run() {
+                short[] pcm = new short[1600];
+                byte[] bytes = new byte[3200];
+                int maxPeak = 0; double sum = 0; long cnt = 0; int zero = 0;
+                for (int k = 0; k < 30; k++) {
+                    int n = r.read(pcm, 0, pcm.length);
+                    if (n <= 0) continue;
+                    int peak = 0;
+                    for (int i = 0; i < n; i++) {
+                        int v = pcm[i]; bytes[2 * i] = (byte) v; bytes[2 * i + 1] = (byte) (v >> 8);
+                        int a = Math.abs(v); if (a > peak) peak = a; sum += (double) v * v; cnt++;
+                        if (v == 0) zero++;
+                    }
+                    try { if (wav != null) wav.write(bytes, 0, 2 * n); } catch (Throwable ignored) { }
+                    if (peak > maxPeak) maxPeak = peak;
+                    Events.emit("mictest", "{\"lv\":" + Math.min(100, peak * 100 / 8000) + "}");
+                }
+                try { r.stop(); } catch (Throwable ignored) { }
+                r.release();
+                recording = false;
+                closeWav();
+                int rms = cnt > 0 ? (int) Math.sqrt(sum / cnt) : 0;
+                Events.emit("mictest", "{\"done\":true,\"peak\":" + maxPeak + ",\"rms\":" + rms + ",\"zero\":" + (cnt > 0 ? zero * 100 / cnt : 100) + "}");
+            }
+        }, "mictest").start();
+        return true;
+    }
+
+    private static void closeWav() {
+        try {
+            if (wav != null) {
+                long len = wav.length() - 44;
+                java.nio.ByteBuffer h = java.nio.ByteBuffer.allocate(44).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+                h.put("RIFF".getBytes()).putInt((int) (len + 36)).put("WAVEfmt ".getBytes()).putInt(16).putShort((short) 1).putShort((short) 1)
+                        .putInt(16000).putInt(32000).putShort((short) 2).putShort((short) 16).put("data".getBytes()).putInt((int) len);
+                wav.seek(0);
+                wav.write(h.array());
+                wav.close();
+            }
+        } catch (Throwable ignored) { }
+        wav = null;
+    }
+
     static synchronized boolean start() {
         if (recording) return true;
         if (WheelDaemonSeen.alive()) { gain = 6f; return startDaemon(); }

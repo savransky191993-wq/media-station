@@ -156,6 +156,16 @@ public class Box {
         return Voice.start();
     }
     @JavascriptInterface public void micStop() { Voice.stop(); }
+    /** Проверка микрофона через Android (3 с): уровень приходит событием "mictest". */
+    @JavascriptInterface public boolean micTest() { Voice.ctx = a.getApplicationContext(); return Voice.testAndroid(); }
+    // системное распознавание Android
+    @JavascriptInterface public String srServices() { return SysVoice.services(a); }
+    @JavascriptInterface public String srCurrent() { return SysVoice.current(a); }
+    @JavascriptInterface public boolean srAvailable() { return SysVoice.available(a); }
+    @JavascriptInterface public boolean srMakeDefault(String pkg) { return SysVoice.makeDefault(a, pkg); }
+    @JavascriptInterface public void srStart() { a.runOnUiThread(new Runnable() { public void run() { SysVoice.start(a); } }); }
+    @JavascriptInterface public void srStop() { a.runOnUiThread(new Runnable() { public void run() { SysVoice.stop(); } }); }
+    @JavascriptInterface public void srCancel() { a.runOnUiThread(new Runnable() { public void run() { SysVoice.cancel(); } }); }
 
     /** Настроение в родном плеере: spec = {"name","sound","clips":[[pexelsId,fps],...]}. */
     @JavascriptInterface
@@ -339,7 +349,7 @@ public class Box {
     }
 
     // ---------- свои системные настройки (версия моста 2) ----------
-    @JavascriptInterface public int caps() { return 10; }
+    @JavascriptInterface public int caps() { return 11; }
     /** Открыть ссылку в подходящем приложении (YouTube-ссылки — в SmartTube, если он есть). */
     @JavascriptInterface public boolean view(String url, String pkgs) {
         Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));

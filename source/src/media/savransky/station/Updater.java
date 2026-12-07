@@ -184,6 +184,19 @@ final class Updater {
     }
 
     static String resolve(String spec) throws Exception {
+        if (spec.startsWith("fdroid:")) {                 // fdroid:пакет — свежая версия для arm64 из F-Droid
+            String pkg = spec.substring(7);
+            JSONObject j = new JSONObject(Net.text("https://f-droid.org/api/v1/packages/" + pkg));
+            JSONArray ps = j.getJSONArray("packages");
+            long best = -1, any = -1;
+            for (int i = 0; i < ps.length(); i++) {
+                long vc = ps.getJSONObject(i).optLong("versionCode", 0);
+                if (vc > any) any = vc;
+                if (vc % 10 == 2 && vc > best) best = vc;      // у многих приложений F-Droid код *2 — сборка arm64-v8a
+            }
+            long vc = best > 0 ? best : (j.optLong("suggestedVersionCode", 0) > 0 ? j.optLong("suggestedVersionCode", 0) : any);
+            return "https://f-droid.org/repo/" + pkg + "_" + vc + ".apk";
+        }
         boolean gh = spec.startsWith("github:"), cb = spec.startsWith("codeberg:");
         if (!gh && !cb) return spec;
         String rest = spec.substring(gh ? 7 : 9);

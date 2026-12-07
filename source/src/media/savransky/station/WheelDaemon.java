@@ -33,6 +33,7 @@ public final class WheelDaemon {
 
     static final int CMD_PORT = 47125, MIC_PORT = 47124;
     private static volatile Process cap;
+    private static long ticks = 0;
     private static volatile long micUntil = 0;
 
     /** Микрофон платы напрямую (tinycap, карта 1): 48 кГц стерео → 16 кГц моно, кусками по 100 мс в приложение. */
@@ -135,6 +136,7 @@ public final class WheelDaemon {
         } }, "cmd");
         cmd.setDaemon(true);
         cmd.start();
+        boostMic();                         // микрофон платы слышно с дивана — и для Android тоже
         System.out.println("mswheel: started");
         while (true) {
             File[] fs = new File("/dev/input").listFiles();
@@ -154,6 +156,7 @@ public final class WheelDaemon {
                 System.exit(0);
             }
             send(InetAddress.getByName("127.0.0.1"), "ping");   // «я жива» — для приложения
+            if (++ticks % 10 == 0 && cap == null) boostMic();  // Android может сбросить усиление — возвращаем раз в 30 с
             Thread.sleep(3000);                 // мышь могла переподключиться по Bluetooth — ищем новые устройства
         }
     }

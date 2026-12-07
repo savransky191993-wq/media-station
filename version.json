@@ -1,8 +1,8 @@
 {
- "ui": 23,
- "apk": 34,
- "ui_file": "ui/index-23.html",
- "apk_file": "app/media-station-34.apk",
- "notes": "Голос: автоуровень микрофона — слышно с расстояния",
- "released": "2026-12-07 19:30"
+ "ui": 24,
+ "apk": 35,
+ "ui_file": "ui/index-24.html",
+ "apk_file": "app/media-station-35.apk",
+ "notes": "Голос: системное распознавание Android (Marmalade STT), проверка микрофона, усиление микрофона с включения",
+ "released": "2026-12-07 19:44"
 }
