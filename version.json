@@ -1,8 +1,8 @@
 {
  "ui": 23,
- "apk": 31,
+ "apk": 32,
  "ui_file": "ui/index-23.html",
- "apk_file": "app/media-station-31.apk",
- "notes": "Голос: микрофон платы напрямую через системную службу",
- "released": "2026-12-07 19:19"
+ "apk_file": "app/media-station-32.apk",
+ "notes": "Голос: сильнее усиление тихого микрофона",
+ "released": "2026-12-07 19:22"
 }

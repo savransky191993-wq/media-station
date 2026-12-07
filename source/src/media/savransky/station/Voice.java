@@ -203,7 +203,8 @@ final class Voice {
     private static void chunk(byte[] bytes, int len) {
         int n = len / 2, peak = 0;
         for (int i = 0; i < n; i++) { int v = Math.abs((short) ((bytes[2 * i] & 0xff) | (bytes[2 * i + 1] << 8))); if (v > peak) peak = v; }
-        if (peak > 300) { float want = Math.min(8f, 16000f / peak); gain = gain * 0.8f + want * 0.2f; }
+        // тихий микрофон платы: подтягиваем речь к нормальной громкости (до ×30), фоновый шум не раздуваем
+        if (peak > 60) { float want = Math.min(30f, 14000f / peak); gain = want < gain ? want : gain * 0.7f + want * 0.3f; }
         byte[] o = new byte[len];
         for (int i = 0; i < n; i++) {
             int v = (int) ((short) ((bytes[2 * i] & 0xff) | (bytes[2 * i + 1] << 8)) * gain);
@@ -217,7 +218,7 @@ final class Voice {
 
     static synchronized boolean start() {
         if (recording) return true;
-        if (WheelDaemonSeen.alive()) { gain = 1f; return startDaemon(); }
+        if (WheelDaemonSeen.alive()) { gain = 4f; return startDaemon(); }
         try {
             int min = AudioRecord.getMinBufferSize(16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
             AudioRecord r = new AudioRecord(MediaRecorder.AudioSource.MIC, 16000, AudioFormat.CHANNEL_IN_MONO,
