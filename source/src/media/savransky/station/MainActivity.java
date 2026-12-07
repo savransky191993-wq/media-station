@@ -99,6 +99,7 @@ public class MainActivity extends Activity {
         web.setFocusable(true);
         web.setFocusableInTouchMode(true);
         setContentView(web);
+        SysCtl.applyMode(this);
         Events.web = web;
         loadUi();
         web.requestFocus();
@@ -149,6 +150,7 @@ public class MainActivity extends Activity {
         super.onResume();
         resumed = true;
         immersive();
+        SysCtl.applyMode(this);
         Events.web = web;
         if (Updater.uiChanged) {
             loadUi();            // новый интерфейс пришёл, пока смотрели кино — показываем его при возврате

@@ -273,7 +273,15 @@ public class Box {
     }
 
     // ---------- свои системные настройки (версия моста 2) ----------
-    @JavascriptInterface public int caps() { return 3; }
+    @JavascriptInterface public int caps() { return 4; }
+    static boolean cold = true;
+    /** true только при первом запуске оболочки после включения — для заставки. */
+    @JavascriptInterface public boolean coldStart() { boolean c = cold; cold = false; return c; }
+    @JavascriptInterface public String mode() { return Updater.prefs(a).getString("mode", ""); }
+    @JavascriptInterface public void setMode(String m) {
+        Updater.prefs(a).edit().putString("mode", m == null ? "" : m).apply();
+        a.runOnUiThread(new Runnable() { @Override public void run() { SysCtl.applyMode(a); } });
+    }
     @JavascriptInterface public String wifiInfo() { return SysCtl.wifiInfo(a); }
     @JavascriptInterface public String wifiList() { return SysCtl.wifiList(a); }
     @JavascriptInterface public void wifiEnable(boolean on) { SysCtl.wifiEnable(a, on); }

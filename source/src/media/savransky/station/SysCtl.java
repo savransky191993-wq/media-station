@@ -611,6 +611,28 @@ final class SysCtl {
         return b.append(']').toString();
     }
 
+    /** Режим HDMI для окон Media Station (главный экран и сайты): "w,h,hz" или "" — как в системе. */
+    static void applyMode(Activity a) {
+        try {
+            String m = Updater.prefs(a).getString("mode", "");
+            android.view.Display d = a.getWindowManager().getDefaultDisplay();
+            int id = 0;
+            if (m.length() > 0) {
+                String[] p = m.split(",");
+                int w = Integer.parseInt(p[0]), h = Integer.parseInt(p[1]), hz = Integer.parseInt(p[2]);
+                for (android.view.Display.Mode md : d.getSupportedModes()) {
+                    if (md.getPhysicalWidth() == w && md.getPhysicalHeight() == h && Math.round(md.getRefreshRate()) == hz) { id = md.getModeId(); break; }
+                }
+            }
+            android.view.WindowManager.LayoutParams lp = a.getWindow().getAttributes();
+            if (lp.preferredDisplayModeId != id) {
+                lp.preferredDisplayModeId = id;
+                a.getWindow().setAttributes(lp);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
     static String cpuFreq() {
         long max = 0, cur = 0;
         for (int i = 0; i < 8; i++) {

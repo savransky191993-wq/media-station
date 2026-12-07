@@ -54,6 +54,7 @@ public class SiteActivity extends Activity {
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 8, Gravity.TOP);
         root.addView(bar, lp);
         setContentView(root);
+        SysCtl.applyMode(this);
 
         String url = getIntent().getStringExtra("url");
         boolean desktop = getIntent().getBooleanExtra("desktop", true);
