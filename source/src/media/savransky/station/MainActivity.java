@@ -202,7 +202,7 @@ public class MainActivity extends Activity {
                 h.postDelayed(fwdHold, 450);
             } else if (e.getAction() == KeyEvent.ACTION_UP) {
                 h.removeCallbacks(fwdHold);
-                if (!fwdHeld) Events.emit("mouse", "{\"btn\":\"fwd\"}");
+                if (!fwdHeld && System.currentTimeMillis() - VolumeService.homeAt > 1500) Events.emit("mouse", "{\"btn\":\"fwd\"}");
             }
             return true;
         }
@@ -215,7 +215,7 @@ public class MainActivity extends Activity {
     private long lastHover = 0;
     private boolean fwdHeld = false;
     private final Runnable fwdHold = new Runnable() {
-        @Override public void run() { fwdHeld = true; Events.emit("mouse", "{\"btn\":\"fwdhold\"}"); }
+        @Override public void run() { fwdHeld = true; if (VolumeService.claimHold()) Events.emit("mouse", "{\"btn\":\"fwdhold\"}"); }
     };
 
     private void mouseButton(android.view.MotionEvent ev) {

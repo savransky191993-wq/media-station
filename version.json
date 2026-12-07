@@ -1,8 +1,8 @@
 {
- "ui": 18,
- "apk": 23,
- "ui_file": "ui/index-18.html",
- "apk_file": "app/media-station-23.apk",
- "notes": "Удержание кнопки 7 — домой (через службу колеса)",
- "released": "2026-12-07 15:57"
+ "ui": 19,
+ "apk": 24,
+ "ui_file": "ui/index-19.html",
+ "apk_file": "app/media-station-24.apk",
+ "notes": "Кнопка 7: без шкалы громкости, удержание — домой/настройки; служба колеса сама обновляется",
+ "released": "2026-12-07 16:02"
 }

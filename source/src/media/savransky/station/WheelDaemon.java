@@ -43,6 +43,11 @@ public final class WheelDaemon {
                 t.setDaemon(true);
                 t.start();
             }
+            String cp = System.getenv("CLASSPATH");
+            if (cp != null && !new File(cp).exists()) {   // Media Station обновилась — перезапускаемся с новым кодом
+                System.out.println("mswheel: app updated, restarting");
+                System.exit(0);
+            }
             Thread.sleep(3000);                 // мышь могла переподключиться по Bluetooth — ищем новые устройства
         }
     }

@@ -100,15 +100,8 @@ public class VolumeService extends AccessibilityService {
         if (e.getKeyCode() != KeyEvent.KEYCODE_FORWARD) return false;
         if (ownScreens > 0) return false;                     // на главном экране и в настроении кнопки обрабатывает Media Station
         if (!enabledPref(this)) return false;
-        if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
-            held = false;
-            h.removeCallbacks(hold);
-            h.postDelayed(hold, 450);
-        } else if (e.getAction() == KeyEvent.ACTION_UP) {
-            h.removeCallbacks(hold);
-            boolean wasHome = System.currentTimeMillis() - homeAt < 3000;   // удержание уже обработала служба колеса
-            if (!held && !wasHome) { if (hud == null) open(); else close(); }
-        }
+        // кнопка 7 в приложениях: удержание — домой (это ловит служба колеса напрямую от мыши),
+        // короткое нажатие ничего не делает — и не уходит в приложение
         return true;
     }
 
@@ -116,7 +109,15 @@ public class VolumeService extends AccessibilityService {
     private volatile java.net.DatagramSocket wheelSock;
     private float wheelAcc = 0;
     static volatile long lastWheel = 0;
-    static volatile long homeAt = 0;                      // когда служба колеса последний раз отправила «домой»
+    static volatile long homeAt = 0;
+    private static long lastHoldAt = 0;
+    /** Удержание кнопки 7 могут поймать и Android, и служба колеса — срабатываем один раз. */
+    static synchronized boolean claimHold() {
+        long now = System.currentTimeMillis();
+        if (now - lastHoldAt < 1500) return false;
+        lastHoldAt = now;
+        return true;
+    }                      // когда служба колеса последний раз отправила «домой»
 
     private void listenWheel() {
         if (wheelSock != null) return;
@@ -131,7 +132,11 @@ public class VolumeService extends AccessibilityService {
                         String s = new String(p.getData(), 0, p.getLength(), "UTF-8");
                         if (s.equals("home")) {
                             homeAt = System.currentTimeMillis();
-                            h.post(new Runnable() { public void run() { if (ownScreens == 0) hold.run(); } });
+                            h.post(new Runnable() { public void run() {
+                                if (!claimHold()) return;
+                                if (ownScreens == 0) hold.run();                                  // приложение или сайт — домой
+                                else Events.emit("mouse", "{\"btn\":\"fwdhold\"}");         // главный экран — настройки
+                            } });
                             continue;
                         }
                         if (!s.startsWith("h")) continue;
