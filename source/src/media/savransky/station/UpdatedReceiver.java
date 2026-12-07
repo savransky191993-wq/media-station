@@ -8,6 +8,7 @@ import android.content.Intent;
 public class UpdatedReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent in) {
+        try { VolumeService.ensureEnabled(c.getApplicationContext()); } catch (Throwable ignored) { }
         try {
             Intent i = new Intent(c, MainActivity.class);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);

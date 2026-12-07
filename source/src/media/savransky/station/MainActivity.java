@@ -156,6 +156,7 @@ public class MainActivity extends Activity {
         immersive();
         SysCtl.applyMode(this);
         Events.web = web;
+        h.postDelayed(new Runnable() { public void run() { try { VolumeService.ensureEnabled(MainActivity.this); } catch (Throwable ignored) { } } }, 3000);
         if (Updater.uiChanged) {
             loadUi();            // новый интерфейс пришёл, пока смотрели кино — показываем его при возврате
         } else {

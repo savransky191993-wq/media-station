@@ -1,8 +1,8 @@
 {
  "ui": 17,
- "apk": 18,
+ "apk": 19,
  "ui_file": "ui/index-17.html",
- "apk_file": "app/media-station-18.apk",
- "notes": "После обновления Media Station открывается сама",
- "released": "2026-12-07 15:39"
+ "apk_file": "app/media-station-19.apk",
+ "notes": "Служба громкости сама перезапускается, если Android её не поднял",
+ "released": "2026-12-07 15:43"
 }

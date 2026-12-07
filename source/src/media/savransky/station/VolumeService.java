@@ -45,7 +45,21 @@ public class VolumeService extends AccessibilityService {
     }
 
     /** Включить службу самим (если выдано WRITE_SECURE_SETTINGS — это делает скрипт установки). */
-    static boolean ensureEnabled(Context c) {
+    static boolean ensureEnabled(final Context c) {
+        if (isOn(c) && self == null && Admin.canSecure(c)) {
+            // включена, но Android её не запустил (бывает после обновления) — выключаем и включаем заново
+            final String me = new ComponentName(c, VolumeService.class).flattenToString();
+            final String s = Settings.Secure.getString(c.getContentResolver(), "enabled_accessibility_services");
+            String without = s.replace(":" + me, "").replace(me + ":", "").replace(me, "");
+            Admin.putSecure(c, "enabled_accessibility_services", without);
+            new Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
+                public void run() {
+                    Admin.putSecure(c, "enabled_accessibility_services", s);
+                    Admin.putSecure(c, "accessibility_enabled", "1");
+                }
+            }, 1200);
+            return true;
+        }
         if (isOn(c)) return true;
         if (!Admin.canSecure(c)) return false;
         String me = new ComponentName(c, VolumeService.class).flattenToString();
