@@ -1,8 +1,8 @@
 {
  "ui": 23,
- "apk": 29,
+ "apk": 30,
  "ui_file": "ui/index-23.html",
- "apk_file": "app/media-station-29.apk",
- "notes": "Голос как рация: держи «Назад» и говори, отпустил — выполняется",
- "released": "2026-12-07 19:15"
+ "apk_file": "app/media-station-30.apk",
+ "notes": "Голос: запись последней фразы для проверки микрофона",
+ "released": "2026-12-07 19:16"
 }

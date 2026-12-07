@@ -145,7 +145,7 @@ public class Box {
     @JavascriptInterface public String setSysUi(boolean show) { return Admin.setSysUi(a, show); }
 
     // ---------- голос ----------
-    @JavascriptInterface public String voiceState() { return Voice.state(a); }
+    @JavascriptInterface public String voiceState() { Voice.ctx = a.getApplicationContext(); return Voice.state(a); }
     @JavascriptInterface public void voiceDownload() { Voice.download(a); }
     @JavascriptInterface public String voiceBase() { return Voice.base(a); }
     @JavascriptInterface public boolean micStart() {

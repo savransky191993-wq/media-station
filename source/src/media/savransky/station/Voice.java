@@ -25,6 +25,8 @@ final class Voice {
     private static ServerSocket server;
     private static int port = 0;
     private static volatile boolean downloading = false;
+    private static java.io.RandomAccessFile wav;          // последняя фраза — для проверки, что слышит приставка
+    static Context ctx;
 
     static File modelFile(Context c) {
         File d = new File(c.getFilesDir(), "voice");
@@ -157,6 +159,14 @@ final class Voice {
             r.startRecording();
             rec = r;
             recording = true;
+            try {
+                if (ctx != null) {
+                    File f = new File(modelFile(ctx).getParentFile(), "last.wav");
+                    wav = new java.io.RandomAccessFile(f, "rw");
+                    wav.setLength(0);
+                    wav.write(new byte[44]);
+                }
+            } catch (Throwable ignored) { wav = null; }
         } catch (Throwable t) {
             return false;
         }
@@ -175,6 +185,7 @@ final class Voice {
                         int a = Math.abs(v);
                         if (a > peak) peak = a;
                     }
+                    try { if (wav != null) wav.write(bytes, 0, 2 * n); } catch (Throwable ignored) { }
                     String b64 = Base64.encodeToString(bytes, 0, 2 * n, Base64.NO_WRAP);
                     Events.emit("mic", "{\"d\":\"" + b64 + "\",\"lv\":" + Math.min(100, peak * 100 / 12000) + "}");
                 }
@@ -187,6 +198,18 @@ final class Voice {
 
     static synchronized void stop() {
         recording = false;
+        try {
+            if (wav != null) {
+                long len = wav.length() - 44;
+                java.nio.ByteBuffer h = java.nio.ByteBuffer.allocate(44).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+                h.put("RIFF".getBytes()).putInt((int) (len + 36)).put("WAVEfmt ".getBytes()).putInt(16).putShort((short) 1).putShort((short) 1)
+                        .putInt(16000).putInt(32000).putShort((short) 2).putShort((short) 16).put("data".getBytes()).putInt((int) len);
+                wav.seek(0);
+                wav.write(h.array());
+                wav.close();
+            }
+        } catch (Throwable ignored) { }
+        wav = null;
         AudioRecord r = rec;
         rec = null;
         if (r != null) {
