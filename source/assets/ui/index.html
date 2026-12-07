@@ -372,11 +372,14 @@ $('#grid').addEventListener('click', e => {
   const t = S.tiles[+tile.dataset.i]; if (t) openTile(t);
 });
 /* долгое нажатие — меню иконки (изменить, переставить, убрать) */
+let pressXY = null;
 $('#grid').addEventListener('pointerdown', e => {
   const tile = e.target.closest('.tile'); if (!tile || e.button !== 0) return;
+  pressXY = [e.clientX, e.clientY];
   clearTimeout(pressT); pressT = setTimeout(() => { pressDone = Date.now(); contextMenu(tile); }, 650);
 });
-['pointerup','pointerleave','pointercancel'].forEach(ev => document.addEventListener(ev, () => clearTimeout(pressT), true));
+['pointerup','pointercancel'].forEach(ev => document.addEventListener(ev, () => clearTimeout(pressT), true));
+document.addEventListener('pointermove', e => { if (pressXY && Math.hypot(e.clientX - pressXY[0], e.clientY - pressXY[1]) > 25) { clearTimeout(pressT); pressXY = null; } }, true);
 
 /* ---------- система ---------- */
 const ICON = {
