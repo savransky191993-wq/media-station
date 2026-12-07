@@ -60,6 +60,7 @@ public class VolumeService extends AccessibilityService {
     protected void onServiceConnected() {
         self = this;
         wm = (WindowManager) getSystemService(WINDOW_SERVICE);
+        listenWheel();
     }
 
     @Override
@@ -89,6 +90,42 @@ public class VolumeService extends AccessibilityService {
         return true;
     }
 
+    /** Боковое колесо от системной службы (WheelDaemon): громкость поверх любого приложения, без кнопки. */
+    private volatile java.net.DatagramSocket wheelSock;
+    private float wheelAcc = 0;
+    static volatile long lastWheel = 0;
+
+    private void listenWheel() {
+        if (wheelSock != null) return;
+        Thread t = new Thread(new Runnable() {
+            public void run() {
+                try {
+                    wheelSock = new java.net.DatagramSocket(WheelDaemon.PORT, java.net.InetAddress.getByName("127.0.0.1"));
+                    byte[] b = new byte[32];
+                    while (wheelSock != null) {
+                        java.net.DatagramPacket p = new java.net.DatagramPacket(b, b.length);
+                        wheelSock.receive(p);
+                        String s = new String(p.getData(), 0, p.getLength(), "UTF-8");
+                        if (!s.startsWith("h")) continue;
+                        final int v = Integer.parseInt(s.substring(1).trim());
+                        lastWheel = System.currentTimeMillis();
+                        h.post(new Runnable() { public void run() { onWheel(v); } });
+                    }
+                } catch (Throwable ignored) { }
+            }
+        }, "wheel");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private void onWheel(int v) {
+        if (getPackageName().equals(fg)) return;              // в Media Station колесо обрабатывает она сама
+        if (!enabledPref(this)) return;
+        if (hud == null) open(false);
+        wheelAcc += -v;                                        // то же направление, что на главном экране и в настроениях
+        if (Math.abs(wheelAcc) >= 1) { step(wheelAcc > 0 ? 1 : -1); wheelAcc = 0; }
+    }
+
     private boolean held = false;
     /** Удержание «Вперёд» в любом приложении — открыть настройки Media Station. */
     private final Runnable hold = new Runnable() {
@@ -102,13 +139,17 @@ public class VolumeService extends AccessibilityService {
         }
     };
 
-    private void open() {
+    private void open() { open(true); }
+
+    /** touch=false — шкала только показывается и не мешает кликам в приложении. */
+    private void open(boolean touch) {
         if (wm == null) return;
         hud = new Hud(this);
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
                 2032 /* TYPE_ACCESSIBILITY_OVERLAY */,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+                        | (touch ? 0 : WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE),
                 PixelFormat.TRANSLUCENT);
         try {
             wm.addView(hud, lp);
@@ -144,6 +185,8 @@ public class VolumeService extends AccessibilityService {
     @Override
     public void onDestroy() {
         close();
+        try { if (wheelSock != null) wheelSock.close(); } catch (Throwable ignored) { }
+        wheelSock = null;
         if (self == this) self = null;
         super.onDestroy();
     }

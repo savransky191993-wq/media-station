@@ -1,8 +1,8 @@
 {
  "ui": 17,
- "apk": 15,
+ "apk": 16,
  "ui_file": "ui/index-17.html",
- "apk_file": "app/media-station-15.apk",
- "notes": "Направление колёс громкости",
- "released": "2026-12-07 15:11"
+ "apk_file": "app/media-station-16.apk",
+ "notes": "Громкость боковым колесом в любом приложении (со службой колеса)",
+ "released": "2026-12-07 15:26"
 }
