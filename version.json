@@ -1,8 +1,8 @@
 {
  "ui": 17,
- "apk": 13,
+ "apk": 14,
  "ui_file": "ui/index-17.html",
- "apk_file": "app/media-station-13.apk",
- "notes": "Громкость колёсами в настроениях; кнопка «Панели Android» в настройках главного экрана",
- "released": "2026-12-07 15:05"
+ "apk_file": "app/media-station-14.apk",
+ "notes": "Колесо в настроениях: вверх — громче, вниз — тише",
+ "released": "2026-12-07 15:07"
 }

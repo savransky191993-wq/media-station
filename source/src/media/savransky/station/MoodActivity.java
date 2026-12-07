@@ -175,7 +175,7 @@ public class MoodActivity extends Activity implements SurfaceHolder.Callback {
     public boolean onGenericMotionEvent(MotionEvent e) {
         if (e.getActionMasked() == MotionEvent.ACTION_SCROLL) {
             float dv = e.getAxisValue(MotionEvent.AXIS_VSCROLL), dh = e.getAxisValue(MotionEvent.AXIS_HSCROLL);
-            wheelAcc += Math.abs(dh) > Math.abs(dv) ? dh : dv;
+            wheelAcc += Math.abs(dh) > Math.abs(dv) ? dh : -dv;            // на этой приставке колесо приходит наоборот: вверх — громче
             if (Math.abs(wheelAcc) >= 1f) {
                 volStep(wheelAcc > 0 ? 1 : -1);
                 wheelAcc = 0;
