@@ -86,7 +86,7 @@ final class Updater {
     private static void check(Context ctx, boolean manual) {
         String src = source(ctx);
         if (src.length() == 0) {
-            Events.emit("update", "{\"state\":\"nosource\"}");
+            Events.emit("update", "{\"state\":\"nosource\",\"manual\":" + manual + "}");
             return;
         }
         Events.emit("update", "{\"state\":\"checking\",\"manual\":" + manual + "}");

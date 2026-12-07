@@ -16,7 +16,7 @@ if [ "$KIND" = apk ]; then
   ./build.sh
   cp build/media-station.apk release/app/media-station.apk
 fi
-[ -f release/app/media-station.apk ] || { ./build.sh; cp build/media-station.apk release/app/media-station.apk; }
+./build.sh; cp build/media-station.apk release/app/media-station.apk  # всегда свежая сборка
 python3 - "$UI" "$APK" "$NOTES" <<'PY'
 import json,sys,time
 json.dump({"ui":int(sys.argv[1]),"apk":int(sys.argv[2]),"ui_file":"ui/index.html","apk_file":"app/media-station.apk",
