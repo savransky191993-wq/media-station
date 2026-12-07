@@ -1,8 +1,8 @@
 {
- "ui": 2,
- "apk": 2,
+ "ui": 3,
+ "apk": 3,
  "ui_file": "ui/index.html",
  "apk_file": "app/media-station.apk",
- "notes": "свои настройки: Wi-Fi, Bluetooth, звук, экран, об устройстве",
- "released": "2026-12-07 12:35"
+ "notes": "новый дизайн в стиле Apple TV, фото-фоны, температура и диагностика",
+ "released": "2026-12-07 12:55"
 }

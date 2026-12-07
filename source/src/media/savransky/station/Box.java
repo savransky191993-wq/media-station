@@ -165,6 +165,7 @@ public class Box {
         else if ("date".equals(which)) act = Settings.ACTION_DATE_SETTINGS;
         else if ("lang".equals(which)) act = Settings.ACTION_LOCALE_SETTINGS;
         else if ("home".equals(which)) act = Settings.ACTION_HOME_SETTINGS;
+        else if ("dev".equals(which)) act = Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS;
         else if ("unknown".equals(which)) act = "android.settings.MANAGE_UNKNOWN_APP_SOURCES";
         Intent i = new Intent(act);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

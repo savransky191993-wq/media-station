@@ -508,6 +508,10 @@ final class SysCtl {
                 + ",\"ramTotal\":" + mi.totalMem + ",\"ramFree\":" + mi.availMem
                 + ",\"diskTotal\":" + total + ",\"diskFree\":" + free
                 + ",\"temp\":" + cpuTemp()
+                + ",\"thermal\":" + thermalStatus(c)
+                + ",\"headroom\":" + thermalHeadroom(c)
+                + ",\"freq\":" + cpuFreq()
+                + ",\"modes\":" + (c instanceof Activity ? modes((Activity) c) : "[]")
                 + ",\"uptime\":" + SystemClock.elapsedRealtime()
                 + ",\"ip\":" + Json.q(localIp())
                 + ",\"root\":" + Installer.hasRoot()
@@ -515,24 +519,102 @@ final class SysCtl {
                 + "}";
     }
 
+    /** Температура: пробуем все известные места; без root Android 13 часто их закрывает. */
     static double cpuTemp() {
         double max = 0;
-        try {
-            File[] zones = new File("/sys/class/thermal").listFiles();
-            if (zones != null) for (File z : zones) {
+        String[] dirs = {"/sys/class/thermal", "/sys/devices/virtual/thermal"};
+        for (String dir : dirs) {
+            File[] zones = new File(dir).listFiles();
+            if (zones == null) continue;
+            for (File z : zones) {
                 if (!z.getName().startsWith("thermal_zone")) continue;
-                BufferedReader r = new BufferedReader(new FileReader(new File(z, "temp")));
+                double v = readNum(new File(z, "temp"));
+                if (v > max && v < 150) max = v;
+            }
+            if (max > 0) break;
+        }
+        if (max == 0) {
+            File[] hw = new File("/sys/class/hwmon").listFiles();
+            if (hw != null) for (File h : hw) {
+                double v = readNum(new File(h, "temp1_input"));
+                if (v > max && v < 150) max = v;
+            }
+        }
+        if (max == 0 && Installer.hasRoot()) {
+            String out = Root.out("cat /sys/class/thermal/thermal_zone*/temp 2>/dev/null");
+            if (out != null) for (String line : out.split("\\s+")) {
                 try {
-                    double v = Double.parseDouble(r.readLine().trim());
+                    double v = Double.parseDouble(line.trim());
                     if (v > 1000) v /= 1000.0;
                     if (v > max && v < 150) max = v;
-                } finally {
-                    r.close();
+                } catch (Exception ignored) {
                 }
+            }
+        }
+        return Math.round(max * 10) / 10.0;
+    }
+
+    private static double readNum(File f) {
+        try {
+            BufferedReader r = new BufferedReader(new FileReader(f));
+            try {
+                double v = Double.parseDouble(r.readLine().trim());
+                return v > 1000 ? v / 1000.0 : v;
+            } finally {
+                r.close();
+            }
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
+    /** Состояние нагрева от самой системы (работает и без root): 0 — норма … 6 — аварийно. */
+    static int thermalStatus(Context c) {
+        try {
+            Object pm = c.getSystemService(Context.POWER_SERVICE);
+            return (Integer) pm.getClass().getMethod("getCurrentThermalStatus").invoke(pm);
+        } catch (Throwable t) {
+            return -1;
+        }
+    }
+
+    /** Запас до перегрева: 0 — холодно, 1 — система начинает снижать частоты. */
+    static double thermalHeadroom(Context c) {
+        try {
+            Object pm = c.getSystemService(Context.POWER_SERVICE);
+            float f = (Float) pm.getClass().getMethod("getThermalHeadroom", int.class).invoke(pm, 0);
+            return Float.isNaN(f) ? -1 : Math.round(f * 100) / 100.0;
+        } catch (Throwable t) {
+            return -1;
+        }
+    }
+
+    /** Режимы HDMI, которые поддерживает телевизор, и текущий. */
+    static String modes(Activity a) {
+        StringBuilder b = new StringBuilder("[");
+        try {
+            android.view.Display d = a.getWindowManager().getDefaultDisplay();
+            android.view.Display.Mode curM = d.getMode();
+            for (android.view.Display.Mode m : d.getSupportedModes()) {
+                if (b.length() > 1) b.append(',');
+                b.append("{\"w\":").append(m.getPhysicalWidth()).append(",\"h\":").append(m.getPhysicalHeight())
+                 .append(",\"hz\":").append(Math.round(m.getRefreshRate()))
+                 .append(",\"cur\":").append(m.getModeId() == curM.getModeId()).append('}');
             }
         } catch (Throwable ignored) {
         }
-        return Math.round(max * 10) / 10.0;
+        return b.append(']').toString();
+    }
+
+    static String cpuFreq() {
+        long max = 0, cur = 0;
+        for (int i = 0; i < 8; i++) {
+            double c = readNum(new File("/sys/devices/system/cpu/cpu" + i + "/cpufreq/scaling_cur_freq"));
+            double m = readNum(new File("/sys/devices/system/cpu/cpu" + i + "/cpufreq/cpuinfo_max_freq"));
+            if (c > cur) cur = (long) c;
+            if (m > max) max = (long) m;
+        }
+        return "{\"cur\":" + cur + ",\"max\":" + max + "}";
     }
 
     static String localIp() {

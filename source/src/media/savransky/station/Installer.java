@@ -19,12 +19,18 @@ final class Installer {
     private Installer() {}
 
     private static Boolean suCache = null;
+    static String suPath = "su";
 
     static synchronized boolean hasRoot() {
         if (suCache != null) return suCache;
         boolean ok = false;
+        String su = "su";
+        for (String path : new String[]{"/system/xbin/su", "/system/bin/su", "/sbin/su", "/debug_ramdisk/su", "/data/adb/magisk/su"}) {
+            if (new File(path).exists()) { su = path; break; }
+        }
+        suPath = su;
         try {
-            Process p = Runtime.getRuntime().exec(new String[]{"su", "-c", "id"});
+            Process p = Runtime.getRuntime().exec(new String[]{su, "-c", "id"});
             InputStream in = p.getInputStream();
             byte[] b = new byte[256];
             int n = in.read(b);
@@ -43,7 +49,7 @@ final class Installer {
             String tmp = "/data/local/tmp/station_install.apk";
             String cmd = "cat '" + apk.getAbsolutePath() + "' > " + tmp + " && chmod 644 " + tmp
                     + " && pm install -r " + tmp + "; r=$?; rm -f " + tmp + "; exit $r";
-            Process p = Runtime.getRuntime().exec(new String[]{"su", "-c", cmd});
+            Process p = Runtime.getRuntime().exec(new String[]{Installer.suPath, "-c", cmd});
             p.waitFor();
             return p.exitValue() == 0;
         } catch (Throwable t) {
