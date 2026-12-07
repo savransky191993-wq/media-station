@@ -164,7 +164,7 @@ public class VolumeService extends AccessibilityService {
         public boolean onGenericMotionEvent(MotionEvent e) {
             if (e.getActionMasked() == MotionEvent.ACTION_SCROLL) {
                 float v = e.getAxisValue(MotionEvent.AXIS_VSCROLL);
-                if (v == 0) v = e.getAxisValue(MotionEvent.AXIS_HSCROLL);
+                if (v == 0) v = -e.getAxisValue(MotionEvent.AXIS_HSCROLL);   // боковое колесо — в ту же сторону, что на главном экране
                 acc += v;
                 if (Math.abs(acc) >= 1f) {
                     s.step(acc > 0 ? 1 : -1);
