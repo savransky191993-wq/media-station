@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="ui-ver" content="20">
+<meta name="ui-ver" content="21">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Savransky Media Station</title>
 <style>
@@ -1223,7 +1223,9 @@ async function fxWidget(){
 }
 
 /* ================= голосовое управление (Vosk, распознавание на приставке) ================= */
-const V = {on:false, model:null, rec:null, loading:null, timer:null, heard:false, silentChunks:0, text:'', target:null};
+window.addEventListener('error', e => { V.err = String(e.message || '').slice(0, 100); });
+window.addEventListener('unhandledrejection', e => { V.err = String((e.reason && e.reason.message) || e.reason || '').slice(0, 100); });
+var V = {on:false, model:null, rec:null, loading:null, timer:null, heard:false, silentChunks:0, text:'', target:null};
 function voUI(text, hint, busy){
   $('#vo').classList.add('show'); $('#vo').classList.toggle('busy', !!busy);
   if (!$('#voMic').innerHTML) $('#voMic').innerHTML = svg('mic');
@@ -1235,9 +1237,19 @@ function loadScript(src){ return new Promise((ok, bad) => { const sc = document.
 async function voiceModel(){
   if (V.model) return V.model;
   if (!V.loading) V.loading = (async () => {
-    const base = B.voiceBase(); if (!base) throw new Error('нет сервера');
-    if (!window.Vosk) await loadScript(base + 'vosk.js');
-    V.model = await Promise.race([Vosk.createModel(base + 'model.tar.gz'), new Promise((_, bad) => setTimeout(() => bad(new Error('распознавание не загрузилось за минуту')), 60000))]);
+    const base = B.voiceBase(); if (!base) throw new Error('не запустился локальный сервер');
+    V.step = 'проверяю сервер';
+    try { const r = await fetch(base + 'model.tar.gz', {method:'HEAD'}); V.step = 'сервер ответил ' + r.status; } catch(e) { throw new Error('сервер недоступен: ' + e.message); }
+    if (typeof WebAssembly !== 'object') throw new Error('этот браузер Android не умеет WebAssembly');
+    V.step = 'загружаю распознаватель';
+    if (!window.Vosk) { try { await loadScript(base + 'vosk.js'); } catch(e) { throw new Error('не загрузился vosk.js'); } }
+    V.step = 'загружаю модель'; V.t0 = Date.now();
+    const tick = setInterval(() => { if (!V.model) voUI('Загружаю распознавание…', V.step + ' · ' + Math.round((Date.now() - V.t0) / 1000) + ' с' + (V.err ? ' · ' + V.err : ''), true); }, 1000);
+    try {
+      V.model = await Promise.race([
+        new Promise((ok, bad) => { const m = new Vosk.Model(base + 'model.tar.gz'); m.on('load', e => e.result ? ok(m) : bad(new Error('модель не загрузилась'))); m.on('error', e => bad(new Error('ошибка модели: ' + (e.error || JSON.stringify(e)).toString().slice(0, 120)))); try { m.worker.addEventListener('error', e => bad(new Error('ошибка распознавателя: ' + (e.message || 'неизвестно')))); } catch(x) {} }),
+        new Promise((_, bad) => setTimeout(() => bad(new Error('не загрузилось за 3 минуты' + (V.err ? ': ' + V.err : ''))), 180000))]);
+    } finally { clearInterval(tick); }
     return V.model;
   })().catch(e => { V.loading = null; throw e; });
   return V.loading;
@@ -1256,7 +1268,7 @@ async function voiceToggle(){
     return;
   }
   voUI('Готовлюсь…', 'Первый раз — несколько секунд', true);
-  try { await voiceModel(); } catch(e) { voUI('Не удалось запустить распознавание', String(e.message || e), true); voHide(4000); return; }
+  try { await voiceModel(); } catch(e) { voUI('Не удалось запустить распознавание', String(e.message || e) + (V.err && !String(e.message).includes(V.err) ? ' · ' + V.err : ''), true); voHide(15000); return; }
   voiceListen();
 }
 function voiceListen(){

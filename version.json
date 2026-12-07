@@ -1,8 +1,8 @@
 {
- "ui": 20,
- "apk": 25,
- "ui_file": "ui/index-20.html",
- "apk_file": "app/media-station-25.apk",
- "notes": "Голосовое управление: нажми колесо мыши и скажи «включи камин», «громкость 30», «открой YouTube», «найди …»",
- "released": "2026-12-07 16:33"
+ "ui": 21,
+ "apk": 26,
+ "ui_file": "ui/index-21.html",
+ "apk_file": "app/media-station-26.apk",
+ "notes": "Голос: подробная причина, если распознавание не запускается",
+ "released": "2026-12-07 18:58"
 }
