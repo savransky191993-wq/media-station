@@ -1,8 +1,8 @@
 {
  "ui": 18,
- "apk": 21,
+ "apk": 22,
  "ui_file": "ui/index-18.html",
- "apk_file": "app/media-station-21.apk",
- "notes": "Удержание «Вперёд» в приложении или на сайте — на главный экран",
- "released": "2026-12-07 15:48"
+ "apk_file": "app/media-station-22.apk",
+ "notes": "Удержание «Вперёд» — домой из любого приложения и сайта",
+ "released": "2026-12-07 15:50"
 }

@@ -98,7 +98,7 @@ public class VolumeService extends AccessibilityService {
     @Override
     protected boolean onKeyEvent(KeyEvent e) {
         if (e.getKeyCode() != KeyEvent.KEYCODE_FORWARD) return false;
-        if (getPackageName().equals(fg)) return false;        // в Media Station кнопки обрабатывает интерфейс
+        if (ownScreens > 0) return false;                     // на главном экране и в настроении кнопки обрабатывает Media Station
         if (!enabledPref(this)) return false;
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
             held = false;
@@ -153,6 +153,7 @@ public class VolumeService extends AccessibilityService {
         @Override public void run() {
             held = true;
             close();
+            try { if (performGlobalAction(GLOBAL_ACTION_HOME)) return; } catch (Throwable ignored) { }
             android.content.Intent i = new android.content.Intent(VolumeService.this, MainActivity.class);
             i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP | android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
             try { startActivity(i); } catch (Throwable ignored) { }
