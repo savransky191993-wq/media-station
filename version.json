@@ -1,8 +1,8 @@
 {
- "ui": 3,
+ "ui": 4,
  "apk": 3,
  "ui_file": "ui/index.html",
  "apk_file": "app/media-station.apk",
- "notes": "новый дизайн в стиле Apple TV, фото-фоны, температура и диагностика",
- "released": "2026-12-07 12:55"
+ "notes": "настройки как на Apple TV, шрифт Inter, фото Google Earth, понятные обновления; исправлены пустые поля и «Wi-Fi выключен»",
+ "released": "2026-12-07 13:18"
 }
