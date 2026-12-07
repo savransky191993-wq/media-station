@@ -19,8 +19,7 @@ fi
 [ -f release/app/media-station.apk ] || { ./build.sh; cp build/media-station.apk release/app/media-station.apk; }
 python3 - "$UI" "$APK" "$NOTES" <<'PY'
 import json,sys,time
-json.dump({"ui":int(sys.argv[1]),"apk":int(sys.argv[2]),"ui_file":"ui/index.html","apk_file":"app/media-station.apk.b64",
+json.dump({"ui":int(sys.argv[1]),"apk":int(sys.argv[2]),"ui_file":"ui/index.html","apk_file":"app/media-station.apk",
            "notes":sys.argv[3],"released":time.strftime("%Y-%m-%d %H:%M")},open("release/version.json","w"),ensure_ascii=False,indent=1)
 PY
-base64 -w 76 release/app/media-station.apk > release/app/media-station.apk.b64
 cat release/version.json

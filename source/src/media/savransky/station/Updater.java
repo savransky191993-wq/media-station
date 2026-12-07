@@ -112,7 +112,7 @@ final class Updater {
             if (apk > apkVersion(ctx)) {
                 any = true;
                 File f = updateApk(ctx);
-                String apkFile = v.optString("apk_file", "app/media-station.apk.b64");
+                String apkFile = v.optString("apk_file", "app/media-station.apk");
                 if (apkFile.endsWith(".b64")) {
                     // приложение лежит в репозитории текстом (base64) — расшифровываем
                     File b64 = new File(ctx.getFilesDir(), "update.b64");
