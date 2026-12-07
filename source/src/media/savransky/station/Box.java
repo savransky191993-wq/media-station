@@ -273,7 +273,7 @@ public class Box {
     }
 
     // ---------- свои системные настройки (версия моста 2) ----------
-    @JavascriptInterface public int caps() { return 2; }
+    @JavascriptInterface public int caps() { return 3; }
     @JavascriptInterface public String wifiInfo() { return SysCtl.wifiInfo(a); }
     @JavascriptInterface public String wifiList() { return SysCtl.wifiList(a); }
     @JavascriptInterface public void wifiEnable(boolean on) { SysCtl.wifiEnable(a, on); }
@@ -292,6 +292,7 @@ public class Box {
     @JavascriptInterface public String volume() { return SysCtl.volume(a); }
     @JavascriptInterface public void setVolume(int v) { SysCtl.setVolume(a, v); }
     @JavascriptInterface public void toggleMute() { SysCtl.toggleMute(a); }
+    @JavascriptInterface public void setVolumeQuiet(int v) { SysCtl.setVolumeQuiet(a, v); }
     @JavascriptInterface public String display() { return SysCtl.display(a); }
     @JavascriptInterface public boolean setTimeout(int ms) { return SysCtl.setTimeout(a, ms); }
     @JavascriptInterface public String device() { return SysCtl.device(a); }

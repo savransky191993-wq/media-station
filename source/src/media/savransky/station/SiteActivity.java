@@ -243,6 +243,10 @@ public class SiteActivity extends Activity {
 
     @Override
     public boolean onKeyDown(int code, KeyEvent e) {
+        if (code == KeyEvent.KEYCODE_FORWARD) {           // боковая кнопка мыши «Вперёд»
+            if (web.canGoForward()) web.goForward();
+            return true;
+        }
         if (code == KeyEvent.KEYCODE_BACK) e.startTracking();
         return super.onKeyDown(code, e);
     }

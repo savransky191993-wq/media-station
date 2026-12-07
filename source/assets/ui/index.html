@@ -167,6 +167,25 @@ body.sp-open main,body.sp-open #credit{opacity:0;pointer-events:none}
 .spin{display:inline-block;width:.9rem;height:.9rem;border:.15rem solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:rot 1s linear infinite;vertical-align:middle}
 .rw.f.on .spin{border-color:rgba(0,0,0,.2);border-top-color:#111}
 @keyframes rot{to{transform:rotate(360deg)}}
+/* индикатор громкости (боковое колесо мыши) */
+.hud{position:fixed;left:50%;top:2.2rem;transform:translate(-50%,-1rem);opacity:0;visibility:hidden;z-index:45;display:flex;align-items:center;gap:1rem;
+  background:rgba(30,32,42,.86);border:1px solid var(--edge);box-shadow:var(--hi),0 1rem 2rem rgba(0,0,0,.35);border-radius:99rem;padding:.75rem 1.3rem;min-width:20rem;
+  transition:transform .25s cubic-bezier(.2,.9,.3,1.2),opacity .2s,visibility 0s linear .25s}
+.hud.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .25s cubic-bezier(.2,.9,.3,1.2),opacity .2s,visibility 0s}
+.hud svg{width:1.3rem;height:1.3rem;flex:none}
+.hud .slider{max-width:none}.hud b{font-weight:600;font-variant-numeric:tabular-nums;min-width:2.8rem;text-align:right}
+/* схема мыши в настройках */
+.sp .big.diagram{width:22rem;height:28rem;border-radius:0;background:none;border:0;box-shadow:none}
+.sp .big.diagram svg{width:100%;height:100%;stroke-width:1.5}
+.ms .body{fill:rgba(255,255,255,.08);stroke:rgba(255,255,255,.45)}
+.ms .p{fill:rgba(255,255,255,.1);stroke:rgba(255,255,255,.5);transition:fill .15s,stroke .15s}
+.ms .p.hl{fill:var(--acc);stroke:#fff}
+.ms .p.fc{fill:rgba(255,255,255,.55);stroke:#fff}
+.ms text{font:600 9px Inter,sans-serif;fill:#fff;stroke:none;text-anchor:middle;dominant-baseline:central}
+.ms circle.n{fill:rgba(0,0,0,.6);stroke:rgba(255,255,255,.7)}
+.rw .num{display:inline-grid;place-items:center;width:1.3rem;height:1.3rem;border-radius:50%;background:rgba(255,255,255,.16);font-size:.66rem;font-weight:700;flex:none}
+.rw.f.on .num{background:rgba(0,0,0,.12)}
+.rw.lit{background:rgba(255,122,61,.35)}
 /* уведомления */
 .toast{position:fixed;left:50%;bottom:2rem;transform:translate(-50%,1.5rem);opacity:0;visibility:hidden;background:rgba(30,32,42,.88);border:1px solid var(--edge);box-shadow:var(--hi);color:#fff;border-radius:99rem;padding:.7rem 1.4rem;font-size:.84rem;font-weight:500;
   transition:transform .3s cubic-bezier(.2,.9,.3,1.2),opacity .2s,visibility 0s linear .3s;z-index:40;max-width:80vw;text-align:center}
@@ -223,6 +242,7 @@ body.saving #bg .shade{opacity:.25;transition:opacity 1.2s}
 
 <div class="sp" id="sp"><div class="left"><div class="big" id="spBig"></div><div class="ttl" id="spTtl"></div><div class="sub" id="spSub"></div></div><div class="right" id="spBody"></div></div>
 <div class="scrim" id="scrim"><div class="dlg" id="dlg"></div></div>
+<div class="hud" id="hud"><span id="hudIc"></span><span class="slider"><i id="hudBar"></i></span><b id="hudPct"></b></div>
 <div class="toast" id="toast"><span id="toastText"></span><div class="prog" id="prog"><i></i></div></div>
 <div class="saver" id="saver"><div class="c" id="saverC"><div class="t" id="sTime"></div><div class="d" id="sDate"></div><small id="sCredit"></small></div></div>
 
@@ -542,6 +562,7 @@ const SECS = [
   ['bt','Bluetooth и пульты','bt','Пульты, мыши, клавиатуры, наушники и колонки'],
   ['sound','Звук','sound','Громкость приставки'],
   ['display','Экран','display','Масштаб, заставка и выключение экрана'],
+  ['mouse','Мышь и управление','mouse','Что делает каждая кнопка. Нажимай кнопки — на схеме загорится нажатая'],
   ['home','Главный экран','home','Фон, стекло, погода и приложения'],
   ['device','Об устройстве','info','Процессор, память, температура и графика'],
   ['upd','Обновления','upd','Новые версии Media Station']];
@@ -572,7 +593,7 @@ function closeSP(){
 }
 function spLeft(id){
   const s = SECMAP[id] || ['', 'Настройки', 'all', 'Savransky Media Station'];
-  if ($('#spBig').dataset.id !== id) { $('#spBig').dataset.id = id; $('#spBig').innerHTML = svg(s[2]); $('#spBig').classList.add('pop'); setTimeout(() => $('#spBig').classList.remove('pop'), 120); }
+  if ($('#spBig').dataset.id !== id) { $('#spBig').dataset.id = id; $('#spBig').innerHTML = id === 'mouse' && spSec === 'mouse' ? MOUSE_SVG : svg(s[2]); $('#spBig').classList.toggle('diagram', id === 'mouse' && spSec === 'mouse'); $('#spBig').classList.add('pop'); setTimeout(() => $('#spBig').classList.remove('pop'), 120); }
   $('#spTtl').textContent = s[1]; $('#spSub').textContent = s[3];
 }
 let spRenderT = null;
@@ -585,7 +606,7 @@ function renderSP(first, keep){
   else html = `<h1>${SECMAP[spSec][1]}</h1>` + SP[spSec]();
   if (keep && spLast === html) return;
   spLast = html; $('#spBody').innerHTML = html;
-  spLeft(spSec || (key && key.startsWith('sec:') ? key.slice(4) : 'wifi'));
+  $('#spBig').dataset.id = ''; spLeft(spSec || (key && key.startsWith('sec:') ? key.slice(4) : 'wifi'));
   if (first) { setFocus($('#spBody .rw:not(.plain)') || $('#spBody .rw')); $('#spBody').scrollTop = 0; }
   else if (key) { const el = document.querySelector(`#spBody [data-k="${CSS.escape(key)}"]`); if (el) setFocus(el); else setFocus($('#spBody .rw:not(.plain)')); }
   if (first && spSec === 'wifi') { try { B.wifiScan(); } catch(e) {} }
@@ -684,6 +705,22 @@ const SP = {
       + R('android:dev', 'Для разработчиков', '', {act:'android', arg:'dev', chev:true}) + R('android:all', 'Все настройки Android', '', {act:'android', arg:'all', chev:true})
       + H('Язык, дату и время Android разрешает менять только своему экрану настроек.');
   },
+  mouse(){
+    const M = mcfg(), N = n => `<span class="num">${n}</span>`;
+    const row = (part, n, label, value, act) => R('m:'+part, N(n) + ' ' + label, value, act ? {act, arg:part, extra:`data-part="${part}"`} : {plain:true, extra:`data-part="${part}"`});
+    return G('Кнопки — нажимай, чтобы проверить')
+      + row('L', 1, 'Левая кнопка', 'Выбрать, открыть')
+      + row('R', 2, 'Правая кнопка', 'Назад')
+      + row('W', 3, 'Колесо', 'Прокрутка')
+      + row('M', 4, 'Нажатие колеса', lbl(MOPT.mid, M.mid), 'mcyc')
+      + row('T', 5, 'Боковое колесо', lbl(MOPT.thumb, M.thumb), 'mcyc')
+      + row('B', 6, 'Боковая кнопка «Назад»', 'Назад')
+      + row('F', 7, 'Боковая кнопка «Вперёд»', lbl(MOPT.fwd, M.fwd), 'mcyc')
+      + row('G', 8, 'Кнопка жестов', mtest.g ? 'сигнал ' + esc(mtest.g) : 'только с Logi Options+')
+      + H('Нажатие на строку с ‹значением› меняет, что делает кнопка. Кнопка под колесом переключает щелчки и свободное вращение — это делает сама мышь.')
+      + H('Кнопка жестов, тактильная отдача и Actions Ring у MX Master работают через программу Logitech, а её для Android нет. Если твоя кнопка жестов всё же пришлёт сигнал — она загорится на схеме, и я смогу её назначить.')
+      + G('В сайтах и приложениях') + H('«Назад» и правая кнопка — шаг назад, долгое «Назад» — сразу на главный экран, «Вперёд» — вперёд по страницам, колесо — прокрутка, боковое колесо — прокрутка вбок.');
+  },
   upd(){
     const I = J('info', {}), rv = remote.v;
     const mineApp = I.app ? 'Media Station ' + esc(I.app) : '—';
@@ -769,6 +806,7 @@ $('#spBody').addEventListener('click', async e => {
   const a = b.dataset.act, arg = b.dataset.arg;
   switch (a) {
     case 'sec': spSec = arg; spLast = ''; renderSP(true); break;
+    case 'mcyc': { const k = {M:'mid', T:'thumb', F:'fwd'}[arg]; const M = mcfg(); M[k] = cyc(MOPT[k], M[k])[0]; S.mouse = M; save(); spLast = ''; spRefresh('mouse'); break; }
     case 'close': spSec = null; closeSP(); break;
     case 'wifiTog': B.wifiEnable(!J('wifiInfo',{}).enabled); setTimeout(() => spRefresh('wifi'), 800); break;
     case 'wifiScan': B.wifiScan(); toast('Ищу сети…'); break;
@@ -821,6 +859,96 @@ document.addEventListener('keydown', e => {
 }, true);
 function applyScale(){ document.documentElement.style.fontSize = `calc(100vw / 80 * ${(S.scale||100)/100})`; }
 
+
+/* ---------- мышь (MX Master и любые другие) ---------- */
+const MOPT = {
+  mid:   [['menu','Меню плитки'],['home','Главный экран'],['off','Ничего']],
+  thumb: [['vol','Громкость'],['scroll','Листать плитки'],['off','Ничего']],
+  fwd:   [['settings','Настройки'],['home','Главный экран'],['saver','Заставка'],['off','Ничего']]};
+const mcfg = () => Object.assign({mid:'menu', thumb:'vol', fwd:'settings'}, S.mouse || {});
+const NATIVE_MOUSE = typeof B.caps === 'function' && B.caps() >= 3;
+const mtest = {g:''};
+const MOUSE_SVG = `<svg class="ms" viewBox="0 0 220 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path class="body" d="M118 14C162 16 190 62 192 122C194 190 182 252 136 284C110 300 80 296 64 280C42 258 34 214 36 168C38 112 52 30 118 14Z"/>
+  <path class="p" data-p="L" d="M114 16C80 24 58 56 52 112L110 114Z"/>
+  <path class="p" data-p="R" d="M122 16L122 114L190 114C188 62 162 20 122 16Z"/>
+  <rect class="p" data-p="W" x="108" y="40" width="18" height="50" rx="9"/>
+  <path class="p" data-p="G" d="M44 236C40 220 44 206 58 204C72 204 80 218 78 234C76 248 64 254 54 250C48 248 46 244 44 236Z"/>
+  <rect class="p" data-p="T" x="14" y="122" width="16" height="44" rx="8"/>
+  <rect class="p" data-p="F" x="18" y="172" width="20" height="16" rx="6"/>
+  <rect class="p" data-p="B" x="18" y="192" width="20" height="16" rx="6"/>
+  <rect class="p" data-p="M" x="111" y="96" width="12" height="10" rx="3" opacity=".001"/>
+  ${[['L',82,72,1],['R',158,72,2],['W',117,30,3],['M',117,112,4],['T',8,144,5],['F',8,180,6.5],['B',8,200,6],['G',62,226,8]].map(([p,x,y,n])=>`<g data-n="${p}"><circle class="n" cx="${x}" cy="${y}" r="8"/><text x="${x}" y="${y}">${n===6.5?7:n}</text></g>`).join('')}
+</svg>`;
+function mlight(part){
+  if (!(spOpen && spSec === 'mouse')) return false;
+  document.querySelectorAll(`#spBig [data-p="${part}"]`).forEach(el => { el.classList.add('hl'); setTimeout(() => el.classList.remove('hl'), 650); });
+  const r = document.querySelector(`#spBody [data-part="${part}"]`); if (r) { r.classList.add('lit'); setTimeout(() => r.classList.remove('lit'), 650); }
+  return true;
+}
+/* подсветка части мыши, когда строка в фокусе */
+function mfocusPart(el){ document.querySelectorAll('#spBig .p.fc').forEach(x => x.classList.remove('fc')); const p = el && el.dataset && el.dataset.part; if (p) document.querySelectorAll(`#spBig [data-p="${p}"]`).forEach(x => x.classList.add('fc')); }
+
+let volAcc = 0, hudT = null;
+function volStep(d){
+  const V = J('volume', {cur:0,max:15,muted:false}); const n = Math.max(0, Math.min(V.max, V.cur + d));
+  if (typeof B.setVolumeQuiet === 'function') B.setVolumeQuiet(n); else B.setVolume(n);
+  const p = V.max ? Math.round(n * 100 / V.max) : 0;
+  $('#hudIc').innerHTML = svg('sound'); $('#hudBar').style.width = p + '%'; $('#hudPct').textContent = p + '%';
+  $('#hud').classList.add('show'); clearTimeout(hudT); hudT = setTimeout(() => $('#hud').classList.remove('show'), 1300);
+  if (spOpen && spSec === 'sound') { spLast = ''; spRefresh('sound'); }
+}
+function mouseDo(btn){
+  const M = mcfg();
+  if (btn === 'fwd') { if (mlight('F')) return; wake();
+    if (M.fwd === 'settings') { if (spOpen) closeSP(); else openSP(); }
+    else if (M.fwd === 'home') window.boxEvent('home');
+    else if (M.fwd === 'saver') { idleAt = 0; saverTick(); } return; }
+  if (btn === 'mid') { if (mlight('M')) return; wake();
+    if (M.mid === 'home') { window.boxEvent('home'); return; }
+    if (M.mid === 'menu') { const el = (hoverEl && hoverEl.closest('.tile, .app')) || (cur && cur.closest && cur.closest('.tile, .app')); if (el) contextMenu(el); } }
+}
+function contextMenu(el){
+  if (el.classList.contains('app') && el.dataset.pkg && !el.closest('#dlg')) { appMenu(el.dataset.pkg); return; }
+  if (!el.classList.contains('tile') || el.id === 'addTile' || dlgOpen) return;
+  const i = +el.dataset.i, t = S.tiles[i]; if (!t) return;
+  openDlg(`<h3>${esc(t.name)}</h3><div class="row">
+    <button class="btn pri f" id="tmE">Изменить</button><button class="btn f" id="tmL">← Левее</button><button class="btn f" id="tmR">Правее →</button>
+    <button class="btn f" id="tmD">Убрать</button><button class="btn f" id="tmX">Закрыть</button></div>`);
+  const mv = d => { const j = i + d; if (j < 0 || j >= S.tiles.length) return; [S.tiles[i], S.tiles[j]] = [S.tiles[j], S.tiles[i]]; save(); closeDlg(); renderWatch(); setTimeout(() => focusSel(`.tile[data-i="${j}"]`), 40); };
+  $('#tmE').onclick = () => { closeDlg(); addDialog(i); }; $('#tmL').onclick = () => mv(-1); $('#tmR').onclick = () => mv(1);
+  $('#tmD').onclick = () => { closeDlg(); confirmDlg(`Убрать «${t.name}» с главного экрана?`, () => { S.tiles.splice(i,1); save(); renderWatch(); focusFirst(); }); };
+  $('#tmX').onclick = closeDlg;
+}
+let hoverEl = null;
+document.addEventListener('mouseover', e => { hoverEl = e.target; }, true);
+/* колёса: вертикальное — прокрутка; боковое (горизонтальное) — громкость или листание */
+document.addEventListener('wheel', e => {
+  wake();
+  if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && e.deltaX !== 0) {
+    e.preventDefault();
+    if (mlight('T')) return;
+    const M = mcfg(); if (M.thumb === 'off') return;
+    volAcc += e.deltaX;
+    if (Math.abs(volAcc) >= 40) { const d = volAcc > 0 ? 1 : -1; volAcc = 0; if (M.thumb === 'vol') volStep(d); else move(d > 0 ? 'R' : 'L'); }
+    return;
+  }
+  if (e.deltaY) mlight('W');
+}, {passive:false});
+/* кнопки */
+document.addEventListener('mousedown', e => {
+  const part = ['L','M','R','B','F'][e.button]; if (part && part !== 'M') mlight(part);
+  if (e.button === 1) e.preventDefault();               // без «автопрокрутки» средней кнопкой
+}, true);
+document.addEventListener('auxclick', e => { if (e.button === 1) { e.preventDefault(); mouseDo('mid'); } });
+document.addEventListener('mouseup', e => {
+  if (NATIVE_MOUSE) return;                              // в 1.3+ боковые кнопки приходят от Android
+  if (e.button === 3) { e.preventDefault(); mlight('B') || window.boxEvent('back'); }
+  if (e.button === 4) { e.preventDefault(); mouseDo('fwd'); }
+});
+document.addEventListener('contextmenu', e => { e.preventDefault(); if (!mlight('R')) window.boxEvent('back'); else holdBack = Date.now() + 400; });
+let holdBack = 0;
+
 /* ---------- уведомления ---------- */
 let toastT;
 function toast(msg, withProg){
@@ -836,8 +964,16 @@ function showBanner(text, btn, fn){
 }
 $('#bannerLater').onclick = () => { $('#banner').classList.remove('show'); focusFirst(); };
 
+let lastBackAt = 0;
 window.boxEvent = function(name, d){
   d = d || {};
+  if (name === 'mouse') {
+    if (d.btn === 'fwd') mouseDo('fwd');
+    else if (d.btn === 'back') { if (mlight('B')) holdBack = Date.now() + 400; }
+    else if (d.button) { const map = {1:'L', 2:'R', 4:'M', 8:'B', 16:'F'}; const p = map[d.button]; if (p) mlight(p); else if (spOpen && spSec === 'mouse') { mtest.g = String(d.button); mlight('G'); spLast = ''; spRefresh('mouse'); } }
+    return;
+  }
+  if (name === 'back') { const now = Date.now(); if (now < holdBack || now - lastBackAt < 250) return; lastBackAt = now; }
   if (name === 'wifi') { spRefresh('wifi'); if (d.authError) toast('Неверный пароль для «' + d.authError + '»'); if (d.connectedTo) toast('Подключено к «' + d.connectedTo + '»'); refreshNet(); return; }
   if (name === 'bt') { spRefresh('bt'); return; }
   if (name === 'perm') { if (d.location) { try { B.wifiScan(); B.btScan && spSec === 'bt' && B.btScan(); } catch(e) {} } spRefresh(); return; }
@@ -883,6 +1019,7 @@ function setFocus(el){
   cur = el; el.classList.add('on');
   if (!dlgOpen) lastMainFocus = el;
   if (spOpen && !spSec && el.dataset.k && el.dataset.k.startsWith('sec:')) spLeft(el.dataset.k.slice(4));
+  if (spOpen && spSec === 'mouse') mfocusPart(el);
   if (!dlgOpen && !spOpen) { lastHomeFocus = el; if (el.dataset.name && !el.closest('.ed')) shelf(el.dataset.kind, el.dataset.name, el.dataset.sub); }
   if (el.tagName === 'INPUT') el.focus(); else { if (document.activeElement && document.activeElement.tagName === 'INPUT') document.activeElement.blur(); }
   const r = el.getBoundingClientRect(), pad = innerHeight * .12;

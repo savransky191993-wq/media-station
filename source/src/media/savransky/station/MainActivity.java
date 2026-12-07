@@ -181,6 +181,38 @@ public class MainActivity extends Activity {
         Events.emit("back", "{}");
     }
 
+    /** Кнопки мыши: «Вперёд», «Назад» и нажатия — передаём интерфейсу (назначения и проверка кнопок). */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        boolean mouse = (e.getSource() & android.view.InputDevice.SOURCE_MOUSE) == android.view.InputDevice.SOURCE_MOUSE;
+        if (e.getKeyCode() == KeyEvent.KEYCODE_FORWARD) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) Events.emit("mouse", "{\"btn\":\"fwd\"}");
+            return true;
+        }
+        if (mouse && e.getKeyCode() == KeyEvent.KEYCODE_BACK && e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
+            Events.emit("mouse", "{\"btn\":\"back\"}");
+        }
+        return super.dispatchKeyEvent(e);
+    }
+
+    private void mouseButton(android.view.MotionEvent ev) {
+        if (android.os.Build.VERSION.SDK_INT >= 23 && ev.getActionMasked() == android.view.MotionEvent.ACTION_BUTTON_PRESS) {
+            Events.emit("mouse", "{\"button\":" + ev.getActionButton() + "}");
+        }
+    }
+
+    @Override
+    public boolean dispatchGenericMotionEvent(android.view.MotionEvent ev) {
+        mouseButton(ev);
+        return super.dispatchGenericMotionEvent(ev);
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
+        mouseButton(ev);
+        return super.dispatchTouchEvent(ev);
+    }
+
     @Override
     public boolean onKeyDown(int code, KeyEvent e) {
         if (code == KeyEvent.KEYCODE_MENU) {
