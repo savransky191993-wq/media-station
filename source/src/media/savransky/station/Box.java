@@ -273,7 +273,14 @@ public class Box {
     }
 
     // ---------- свои системные настройки (версия моста 2) ----------
-    @JavascriptInterface public int caps() { return 5; }
+    @JavascriptInterface public int caps() { return 6; }
+    /** Открыть ссылку в подходящем приложении (YouTube-ссылки — в SmartTube, если он есть). */
+    @JavascriptInterface public boolean view(String url, String pkgs) {
+        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        if (pkgs != null) for (String p : pkgs.split(",")) { if (p.length() > 0 && has(p)) { i.setPackage(p); break; } }
+        return start(i);
+    }
     // ---- режим «система» и громкость поверх приложений ----
     @JavascriptInterface public boolean owner() { return Admin.isOwner(a); }
     @JavascriptInterface public boolean ownerLeave() { return Admin.leave(a); }
