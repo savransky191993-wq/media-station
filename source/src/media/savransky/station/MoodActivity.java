@@ -423,7 +423,9 @@ public class MoodActivity extends Activity implements SurfaceHolder.Callback {
         return super.onKeyDown(code, e);
     }
 
-    @Override protected void onResume() { super.onResume(); immersive(); }
+    @Override protected void onResume() { super.onResume(); immersive(); VolumeService.ownScreens++; }
+
+    @Override protected void onPause() { super.onPause(); VolumeService.ownScreens = Math.max(0, VolumeService.ownScreens - 1); }
 
     @Override protected void onStop() { super.onStop(); finish(); }
 

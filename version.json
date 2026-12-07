@@ -1,8 +1,8 @@
 {
  "ui": 17,
- "apk": 19,
+ "apk": 20,
  "ui_file": "ui/index-17.html",
- "apk_file": "app/media-station-19.apk",
- "notes": "Служба громкости сама перезапускается, если Android её не поднял",
- "released": "2026-12-07 15:43"
+ "apk_file": "app/media-station-20.apk",
+ "notes": "Громкость колесом на главном экране больше не двоится",
+ "released": "2026-12-07 15:45"
 }

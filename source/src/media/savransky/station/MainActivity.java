@@ -152,6 +152,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        VolumeService.ownScreens++;
         resumed = true;
         immersive();
         SysCtl.applyMode(this);
@@ -167,6 +168,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         resumed = false;
+        VolumeService.ownScreens = Math.max(0, VolumeService.ownScreens - 1);
         super.onPause();
     }
 

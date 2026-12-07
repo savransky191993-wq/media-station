@@ -25,6 +25,8 @@ import android.view.accessibility.AccessibilityEvent;
  */
 public class VolumeService extends AccessibilityService {
     static VolumeService self;
+    /** Сколько экранов Media Station сейчас на экране (главный, настроение) — там колесо обрабатывают они сами. */
+    static volatile int ownScreens = 0;
     private String fg = "";
     private WindowManager wm;
     private Hud hud;
@@ -138,7 +140,7 @@ public class VolumeService extends AccessibilityService {
     }
 
     private void onWheel(int v) {
-        if (getPackageName().equals(fg)) return;              // в Media Station колесо обрабатывает она сама
+        if (ownScreens > 0) return;                            // в Media Station колесо обрабатывает она сама
         if (!enabledPref(this)) return;
         if (hud == null) open(false);
         wheelAcc += -v;                                        // то же направление, что на главном экране и в настроениях
