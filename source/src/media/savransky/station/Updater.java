@@ -128,6 +128,8 @@ final class Updater {
                 prefs(ctx).edit().putInt("apk_ready", apk).putString("apk_notes", notes).apply();
                 if (Installer.silent(f)) {
                     Installer.report(ctx, true, ctx.getPackageName(), "silent");
+                } else if (Admin.isOwner(ctx)) {
+                    Installer.install(ctx, f);              // режим «система»: Android ставит без подтверждения
                 } else {
                     Events.emit("update", "{\"state\":\"apk\",\"ver\":" + apk + ",\"notes\":" + Json.q(notes) + "}");
                 }

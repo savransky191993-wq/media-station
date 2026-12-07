@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Media Station</string>
+    <string name="vol_label">Media Station: громкость мышью</string>
+    <string name="vol_desc">Кнопка мыши «Вперёд» в любом приложении показывает громкость: крути колесо — громче или тише.</string>
 </resources>

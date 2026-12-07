@@ -707,6 +707,11 @@ const SP = {
       + (diag.note ? H(diag.note, diag.fps < 50) : '')
       + (big ? H(`Телевизор работает в ${curM.w}×${curM.h}: весь Android рисуется в 4K, для этого видеочипа это тяжело — отсюда рывки. Поставь 1920×1080 в «Разрешение HDMI»: фильмы останутся чёткими, а меню станут плавными.`, true) + R('android:display', 'Разрешение HDMI', '', {act:'android', arg:'display', chev:true}) : '')
       + (D.root ? G('Питание') + R('power:reboot', 'Перезагрузить', '', {act:'power', arg:'reboot'}) + R('power:off', 'Выключить', '', {act:'power', arg:'off'}) : '')
+      + G('Режим «система»') + (typeof B.owner === 'function'
+          ? R('own', 'Media Station — система', B.owner() ? '<span class="ok">Включён</span>' : 'Выключен', {plain:true})
+            + (B.owner() ? H('Приставка загружается сразу в Media Station, обновления ставятся без подтверждения, разрешения выдаются сами.') + R('ownLeave', 'Выключить режим «система»', '', {act:'ownLeave'})
+                         : H('Включается один раз с компьютера скриптом «Media Station — система» (я прислал его в чат). После этого — тихие обновления и никакого Android на экране.'))
+          : H('Обнови приложение до 1.6, чтобы включить режим «система».'))
       + G('В Android') + R('android:date', 'Дата и время', '', {act:'android', arg:'date', chev:true}) + R('android:lang', 'Язык', '', {act:'android', arg:'lang', chev:true})
       + R('android:dev', 'Для разработчиков', '', {act:'android', arg:'dev', chev:true}) + R('android:all', 'Все настройки Android', '', {act:'android', arg:'all', chev:true})
       + H('Язык, дату и время Android разрешает менять только своему экрану настроек.');
@@ -728,7 +733,12 @@ const SP = {
       + (mtest.g ? H('Пришёл сигнал от кнопки: ' + esc(mtest.g) + '. Скажи мне, какую кнопку ты нажал, — назначу ей действие.', true) : '')
       + H('Нажми на строку со значением, чтобы поменять, что делает кнопка. Номера на строках совпадают с номерами на схеме. Боковые кнопки 7 и 8 — на боковой стороне мыши, под колесом для большого пальца.')
       + H('Верхняя кнопка по умолчанию переключает колесо между щелчками и свободным вращением — это делает сама мышь. Тактильная панель жестов и Actions Ring работают через программу Logitech, а её для Android нет.')
-      + G('В сайтах и приложениях') + H('«Назад» и правая кнопка — шаг назад, долгое «Назад» — сразу на главный экран, «Вперёд» — вперёд по страницам, колесо — прокрутка.');
+      + G('Громкость в других приложениях') + (typeof B.gvol === 'function'
+          ? (B.gvolService() ? R('gvolTog', 'Кнопка «Вперёд» → громкость', B.gvol() ? '<span class="ok">Вкл</span>' : 'Выкл', {act:'gvolTog'})
+              + H('В HDRezka, SmartTube и любом другом приложении нажми «Вперёд» — сверху появится громкость, крути любое колесо. Исчезает сама через 2,5 с или по клику.')
+             : R('gvolOn', 'Включить громкость поверх приложений', '', {act:'gvolOn', chev:true}) + H('Android откроет «Спец. возможности» — включи там «Media Station: громкость мышью». Или запусти скрипт «система» — он включит сам.'))
+          : H('Обнови приложение до 1.6.'))
+      + G('В сайтах и приложениях') + H('«Назад» и правая кнопка — шаг назад, долгое «Назад» — сразу на главный экран, колесо — прокрутка.');
   },
   upd(){
     const I = J('info', {}), rv = remote.v;
@@ -877,6 +887,9 @@ $('#spBody').addEventListener('click', async e => {
     case 'unhide': S.hidden = []; save(); renderApps(); spRefresh('home'); break;
     case 'android': B.settings(arg); break;
     case 'fps': runDiag(); break;
+    case 'ownLeave': confirmDlg('Выключить режим «система»? Media Station останется главным экраном, но обновления снова будут спрашивать подтверждение.', () => { toast(B.ownerLeave() ? 'Режим «система» выключен' : 'Не получилось'); spLast = ''; spRefresh('device'); }); break;
+    case 'gvolTog': B.setGvol(!B.gvol()); spLast = ''; spRefresh('mouse'); break;
+    case 'gvolOn': if (B.gvolEnable()) toast('Служба громкости включена'); spLast = ''; spRefresh('mouse'); break;
     case 'power': confirmDlg(arg === 'reboot' ? 'Перезагрузить приставку?' : 'Выключить приставку?', () => B.power(arg === 'reboot' ? 'reboot' : 'off')); break;
     case 'updInst': B.installUpdate(); upd.state = 'install'; toast('Устанавливаю… Android попросит подтвердить'); break;
     case 'updNow': upd.state = 'checking'; spLast = ''; spRefresh('upd'); B.checkUpdates(); remoteCheck(); break;

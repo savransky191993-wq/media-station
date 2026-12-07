@@ -273,7 +273,21 @@ public class Box {
     }
 
     // ---------- свои системные настройки (версия моста 2) ----------
-    @JavascriptInterface public int caps() { return 4; }
+    @JavascriptInterface public int caps() { return 5; }
+    // ---- режим «система» и громкость поверх приложений ----
+    @JavascriptInterface public boolean owner() { return Admin.isOwner(a); }
+    @JavascriptInterface public boolean ownerLeave() { return Admin.leave(a); }
+    @JavascriptInterface public boolean secure() { return Admin.canSecure(a); }
+    @JavascriptInterface public boolean gvolService() { return VolumeService.isOn(a); }
+    @JavascriptInterface public boolean gvolEnable() {
+        if (VolumeService.ensureEnabled(a)) return true;
+        Intent i = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        start(i);
+        return false;
+    }
+    @JavascriptInterface public boolean gvol() { return VolumeService.enabledPref(a); }
+    @JavascriptInterface public void setGvol(boolean on) { Updater.prefs(a).edit().putBoolean("gvol", on).apply(); }
     static boolean cold = true;
     /** true только при первом запуске оболочки после включения — для заставки. */
     @JavascriptInterface public boolean coldStart() { boolean c = cold; cold = false; return c; }

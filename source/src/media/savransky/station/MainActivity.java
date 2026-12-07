@@ -101,6 +101,7 @@ public class MainActivity extends Activity {
         setContentView(web);
         SysCtl.applyMode(this);
         Events.web = web;
+        Admin.apply(this);
         loadUi();
         web.requestFocus();
 
