@@ -148,13 +148,12 @@ public class VolumeService extends AccessibilityService {
     }
 
     private boolean held = false;
-    /** Удержание «Вперёд» в любом приложении — открыть настройки Media Station. */
+    /** Удержание «Вперёд» в любом приложении — на главный экран Media Station. */
     private final Runnable hold = new Runnable() {
         @Override public void run() {
             held = true;
             close();
             android.content.Intent i = new android.content.Intent(VolumeService.this, MainActivity.class);
-            i.putExtra("settings", true);
             i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP | android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
             try { startActivity(i); } catch (Throwable ignored) { }
         }

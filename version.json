@@ -1,8 +1,8 @@
 {
- "ui": 17,
- "apk": 20,
- "ui_file": "ui/index-17.html",
- "apk_file": "app/media-station-20.apk",
- "notes": "Громкость колесом на главном экране больше не двоится",
- "released": "2026-12-07 15:45"
+ "ui": 18,
+ "apk": 21,
+ "ui_file": "ui/index-18.html",
+ "apk_file": "app/media-station-21.apk",
+ "notes": "Удержание «Вперёд» в приложении или на сайте — на главный экран",
+ "released": "2026-12-07 15:48"
 }

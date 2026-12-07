@@ -242,10 +242,24 @@ public class SiteActivity extends Activity {
         return super.onKeyLongPress(code, e);
     }
 
+    private final android.os.Handler fh = new android.os.Handler();
+    private boolean fwdHeld = false;
+    private final Runnable fwdHold = new Runnable() { public void run() { fwdHeld = true; finish(); } };
+
+    @Override
+    public boolean onKeyUp(int code, KeyEvent e) {
+        if (code == KeyEvent.KEYCODE_FORWARD) {
+            fh.removeCallbacks(fwdHold);
+            if (!fwdHeld && web.canGoForward()) web.goForward();
+            return true;
+        }
+        return super.onKeyUp(code, e);
+    }
+
     @Override
     public boolean onKeyDown(int code, KeyEvent e) {
-        if (code == KeyEvent.KEYCODE_FORWARD) {           // боковая кнопка мыши «Вперёд»
-            if (web.canGoForward()) web.goForward();
+        if (code == KeyEvent.KEYCODE_FORWARD) {           // «Вперёд»: удержание — на главный экран, нажатие — вперёд по сайту
+            if (e.getRepeatCount() == 0) { fwdHeld = false; fh.removeCallbacks(fwdHold); fh.postDelayed(fwdHold, 450); }
             return true;
         }
         if (code == KeyEvent.KEYCODE_BACK) e.startTracking();
