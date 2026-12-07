@@ -20,7 +20,9 @@ final class Ambient {
 
     void start() {
         if (kind.length() == 0 || "none".equals(kind)) return;
-        t = new Thread(new Runnable() { public void run() { loop(); } }, "ambient");
+        t = new Thread(new Runnable() { public void run() {
+            try { loop(); } catch (Throwable e) { android.util.Log.w("MediaStation", "ambient", e); }   // звук не должен ронять приложение
+        } }, "ambient");
         t.setPriority(Thread.MAX_PRIORITY);
         t.start();
     }
@@ -29,8 +31,11 @@ final class Ambient {
 
     private void loop() {
         int min = AudioTrack.getMinBufferSize(SR, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT);
+        int bytes = Math.max(min, SR * 4 / 2);                 // ~0,5 с стерео 16 бит; размер в байтах, кратный кадру (4 байта)
+        bytes -= bytes % 4;
         AudioTrack at = new AudioTrack(AudioManager.STREAM_MUSIC, SR, AudioFormat.CHANNEL_OUT_STEREO,
-                AudioFormat.ENCODING_PCM_16BIT, Math.max(min, SR / 2), AudioTrack.MODE_STREAM);
+                AudioFormat.ENCODING_PCM_16BIT, bytes, AudioTrack.MODE_STREAM);
+        if (at.getState() != AudioTrack.STATE_INITIALIZED) { at.release(); return; }
         try { at.play(); } catch (Throwable e) { at.release(); return; }
         Random r = new Random();
         short[] buf = new short[2048];

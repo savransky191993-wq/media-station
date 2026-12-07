@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="ui-ver" content="15">
+<meta name="ui-ver" content="16">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Savransky Media Station</title>
 <style>
@@ -1243,6 +1243,12 @@ $('#bannerLater').onclick = () => { $('#banner').classList.remove('show'); focus
 let lastBackAt = 0;
 window.boxEvent = function(name, d){
   d = d || {};
+  if (name === 'hover') {                                 // наведение мыши от Android (физические пиксели)
+    const r = window.devicePixelRatio || 1, el = document.elementFromPoint(d.x / r, d.y / r); if (!el) return;
+    hoverEl = el; const f = el.closest && el.closest('.f');
+    if (f && f !== cur && (dlgOpen ? f.closest('#dlg') : spOpen ? f.closest('#sp') : true)) setFocus(f);
+    return;
+  }
   if (name === 'http') { const f = HTTP_WAIT[d.id]; if (f) f(d); return; }
   if (name === 'opensettings') { hideSaver(); closeDlg(); if (!spOpen) openSP(); return; }
   if (name === 'mouse') {

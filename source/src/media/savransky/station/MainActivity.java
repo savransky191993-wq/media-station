@@ -209,6 +209,7 @@ public class MainActivity extends Activity {
         return super.dispatchKeyEvent(e);
     }
 
+    private long lastHover = 0;
     private boolean fwdHeld = false;
     private final Runnable fwdHold = new Runnable() {
         @Override public void run() { fwdHeld = true; Events.emit("mouse", "{\"btn\":\"fwdhold\"}"); }
@@ -223,6 +224,17 @@ public class MainActivity extends Activity {
     @Override
     public boolean dispatchGenericMotionEvent(android.view.MotionEvent ev) {
         mouseButton(ev);
+        // наведение мыши: передаём интерфейсу сами — при включённых спецвозможностях WebView может его не получать
+        int act = ev.getActionMasked();
+        if (act == android.view.MotionEvent.ACTION_HOVER_MOVE || act == android.view.MotionEvent.ACTION_HOVER_ENTER) {
+            long now = android.os.SystemClock.uptimeMillis();
+            if (now - lastHover > 40) {
+                lastHover = now;
+                int[] loc = new int[2];
+                web.getLocationOnScreen(loc);
+                Events.emit("hover", "{\"x\":" + (ev.getRawX() - loc[0]) + ",\"y\":" + (ev.getRawY() - loc[1]) + "}");
+            }
+        }
         return super.dispatchGenericMotionEvent(ev);
     }
 
