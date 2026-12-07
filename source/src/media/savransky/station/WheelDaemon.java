@@ -18,6 +18,15 @@ public final class WheelDaemon {
     static final int PORT = 47123;
     private static final Set<String> watched = new HashSet<String>();
     private static DatagramSocket sock;
+    private static volatile long press = 0;
+    private static volatile boolean fwdDown = false;
+
+    private static void send(InetAddress lo, String msg) {
+        try {
+            byte[] b = msg.getBytes("UTF-8");
+            sock.send(new DatagramPacket(b, b.length, lo, PORT));
+        } catch (Exception ignored) { }
+    }
 
     public static void main(String[] args) throws Exception {
         sock = new DatagramSocket();
@@ -54,8 +63,22 @@ public final class WheelDaemon {
                 int code = (ev[18] & 0xff) | (ev[19] & 0xff) << 8;
                 int val = (ev[20] & 0xff) | (ev[21] & 0xff) << 8 | (ev[22] & 0xff) << 16 | ev[23] << 24;
                 if (type == 2 && code == 6 && val != 0) {          // EV_REL / REL_HWHEEL
-                    byte[] b = ("h" + val).getBytes("UTF-8");
-                    try { sock.send(new DatagramPacket(b, b.length, lo, PORT)); } catch (Exception ignored) { }
+                    send(lo, "h" + val);
+                } else if (type == 1 && (code == 0x115 || code == 0x114)) {   // BTN_FORWARD / BTN_EXTRA — кнопка 7
+                    if (val == 1) {
+                        final long id = ++press;
+                        final InetAddress l = lo;
+                        Thread t = new Thread(new Runnable() { public void run() {
+                            try { Thread.sleep(450); } catch (InterruptedException ignored) { }
+                            if (press == id && fwdDown) send(l, "home");   // держат дольше полсекунды — домой
+                        } });
+                        t.setDaemon(true);
+                        fwdDown = true;
+                        t.start();
+                    } else if (val == 0) {
+                        fwdDown = false;
+                        press++;
+                    }
                 }
             }
         } catch (Throwable t) {

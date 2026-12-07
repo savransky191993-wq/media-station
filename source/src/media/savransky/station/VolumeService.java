@@ -106,7 +106,8 @@ public class VolumeService extends AccessibilityService {
             h.postDelayed(hold, 450);
         } else if (e.getAction() == KeyEvent.ACTION_UP) {
             h.removeCallbacks(hold);
-            if (!held) { if (hud == null) open(); else close(); }
+            boolean wasHome = System.currentTimeMillis() - homeAt < 3000;   // удержание уже обработала служба колеса
+            if (!held && !wasHome) { if (hud == null) open(); else close(); }
         }
         return true;
     }
@@ -115,6 +116,7 @@ public class VolumeService extends AccessibilityService {
     private volatile java.net.DatagramSocket wheelSock;
     private float wheelAcc = 0;
     static volatile long lastWheel = 0;
+    static volatile long homeAt = 0;                      // когда служба колеса последний раз отправила «домой»
 
     private void listenWheel() {
         if (wheelSock != null) return;
@@ -127,6 +129,11 @@ public class VolumeService extends AccessibilityService {
                         java.net.DatagramPacket p = new java.net.DatagramPacket(b, b.length);
                         wheelSock.receive(p);
                         String s = new String(p.getData(), 0, p.getLength(), "UTF-8");
+                        if (s.equals("home")) {
+                            homeAt = System.currentTimeMillis();
+                            h.post(new Runnable() { public void run() { if (ownScreens == 0) hold.run(); } });
+                            continue;
+                        }
                         if (!s.startsWith("h")) continue;
                         final int v = Integer.parseInt(s.substring(1).trim());
                         lastWheel = System.currentTimeMillis();
