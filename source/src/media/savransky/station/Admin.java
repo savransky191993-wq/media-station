@@ -86,4 +86,44 @@ public class Admin extends DeviceAdminReceiver {
             return false;
         }
     }
+
+    static final String SYSUI = "com.android.systemui";
+
+    /** Панели Android (часы, значки, кнопки снизу): "on" — видны, "off" — убраны, "?" — не знаем. */
+    static String sysUiState(Context c) {
+        try {
+            android.content.pm.PackageManager pm = c.getPackageManager();
+            int st = pm.getApplicationEnabledSetting(SYSUI);
+            if (st == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER
+                    || st == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED) return "off";
+            if (isOwner(c)) {
+                android.app.admin.DevicePolicyManager dpm = (android.app.admin.DevicePolicyManager) c.getSystemService(Context.DEVICE_POLICY_SERVICE);
+                if (dpm.isApplicationHidden(who(c), SYSUI)) return "off";
+            }
+            return "on";
+        } catch (Throwable t) {
+            return "?";
+        }
+    }
+
+    /** Показать или убрать панели Android во всех приложениях (нужен режим «система»). */
+    static String setSysUi(Context c, boolean show) {
+        if (!isOwner(c)) return "нужен режим «система»";
+        try {
+            android.app.admin.DevicePolicyManager dpm = (android.app.admin.DevicePolicyManager) c.getSystemService(Context.DEVICE_POLICY_SERVICE);
+            ComponentName a = who(c);
+            if (show) {
+                dpm.setApplicationHidden(a, SYSUI, false);
+                try { dpm.enableSystemApp(a, SYSUI); } catch (Throwable ignored) { }
+            } else {
+                dpm.setApplicationHidden(a, SYSUI, true);
+            }
+            String st = sysUiState(c);
+            if (show && "off".equals(st)) return "Android не дал вернуть панели отсюда — нужна команда с Mac";
+            if (!show && !"off".equals(st)) return "Android не дал убрать панели";
+            return "";
+        } catch (Throwable t) {
+            return String.valueOf(t.getMessage());
+        }
+    }
 }

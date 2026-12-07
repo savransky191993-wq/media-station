@@ -141,6 +141,9 @@ public class Box {
         return start(i);
     }
 
+    @JavascriptInterface public String sysUi() { return Admin.sysUiState(a); }
+    @JavascriptInterface public String setSysUi(boolean show) { return Admin.setSysUi(a, show); }
+
     /** Настроение в родном плеере: spec = {"name","sound","clips":[[pexelsId,fps],...]}. */
     @JavascriptInterface
     public boolean mood(String spec) {
@@ -323,7 +326,7 @@ public class Box {
     }
 
     // ---------- свои системные настройки (версия моста 2) ----------
-    @JavascriptInterface public int caps() { return 8; }
+    @JavascriptInterface public int caps() { return 9; }
     /** Открыть ссылку в подходящем приложении (YouTube-ссылки — в SmartTube, если он есть). */
     @JavascriptInterface public boolean view(String url, String pkgs) {
         Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));

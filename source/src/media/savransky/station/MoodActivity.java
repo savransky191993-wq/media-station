@@ -42,7 +42,10 @@ public class MoodActivity extends Activity implements SurfaceHolder.Callback {
     private FrameLayout root;
     private SurfaceView sv;
     private TextView title, msg;
-    private LinearLayout bar;
+    private LinearLayout bar, vol;
+    private android.widget.ProgressBar volBar;
+    private TextView volPct;
+    private float wheelAcc = 0;
     private MediaPlayer mp;
     private Ambient amb;
     private boolean surfaceReady = false;
@@ -91,6 +94,12 @@ public class MoodActivity extends Activity implements SurfaceHolder.Callback {
         root.addView(msg, ml);
         msg.setText("Загрузка…");
 
+        vol = buildVol();
+        FrameLayout.LayoutParams vl = new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL | Gravity.TOP);
+        vl.topMargin = dp(40);
+        root.addView(vol, vl);
+        vol.setAlpha(0f);
+
         bar = buildBar();
         FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM);
         bl.bottomMargin = dp(48);
@@ -115,6 +124,66 @@ public class MoodActivity extends Activity implements SurfaceHolder.Callback {
     private SharedPreferences prefs() { return Updater.prefs(this); }
 
     private boolean uhd() { return !"hd".equals(prefs().getString("mood_q", "4k")); }
+
+    // ---------- громкость колёсами мыши ----------
+    private LinearLayout buildVol() {
+        LinearLayout l = new LinearLayout(this);
+        l.setOrientation(LinearLayout.HORIZONTAL);
+        l.setGravity(Gravity.CENTER_VERTICAL);
+        l.setPadding(dp(22), dp(14), dp(22), dp(14));
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(0xB0161A22);
+        g.setCornerRadius(dp(30));
+        g.setStroke(1, 0x33FFFFFF);
+        l.setBackground(g);
+        TextView ic = new TextView(this);
+        ic.setText("\uD83D\uDD0A");
+        ic.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 20);
+        l.addView(ic);
+        volBar = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        volBar.setMax(100);
+        volBar.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFF2FD795));
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(dp(260), dp(10));
+        bl.leftMargin = dp(16); bl.rightMargin = dp(16);
+        l.addView(volBar, bl);
+        volPct = new TextView(this);
+        volPct.setTextColor(0xEEFFFFFF);
+        volPct.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
+        volPct.setMinWidth(dp(52));
+        l.addView(volPct);
+        return l;
+    }
+
+    private final Runnable hideVol = new Runnable() { public void run() { vol.animate().alpha(0f).setDuration(300).start(); } };
+
+    private void volStep(int d) {
+        android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+        int max = am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC);
+        int v = Math.max(0, Math.min(max, am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) + d));
+        am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, v, 0);
+        int p = max > 0 ? Math.round(v * 100f / max) : 0;
+        volBar.setProgress(p);
+        volPct.setText(p + "%");
+        vol.animate().cancel();
+        vol.setAlpha(1f);
+        h.removeCallbacks(hideVol);
+        h.postDelayed(hideVol, 1500);
+    }
+
+    /** Оба колеса MX Master (и обычное, и боковое) меняют громкость. */
+    @Override
+    public boolean onGenericMotionEvent(MotionEvent e) {
+        if (e.getActionMasked() == MotionEvent.ACTION_SCROLL) {
+            float dv = e.getAxisValue(MotionEvent.AXIS_VSCROLL), dh = e.getAxisValue(MotionEvent.AXIS_HSCROLL);
+            wheelAcc += Math.abs(dh) > Math.abs(dv) ? dh : dv;
+            if (Math.abs(wheelAcc) >= 1f) {
+                volStep(wheelAcc > 0 ? 1 : -1);
+                wheelAcc = 0;
+            }
+            return true;
+        }
+        return super.onGenericMotionEvent(e);
+    }
 
     // ---------- панель качества (по клику мыши) ----------
     private LinearLayout buildBar() {
@@ -344,6 +413,8 @@ public class MoodActivity extends Activity implements SurfaceHolder.Callback {
 
     @Override public boolean onKeyDown(int code, KeyEvent e) {
         if (code == KeyEvent.KEYCODE_FORWARD) { finish(); return true; }
+        if (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_DPAD_UP) { volStep(1); return true; }
+        if (code == KeyEvent.KEYCODE_VOLUME_DOWN || code == KeyEvent.KEYCODE_DPAD_DOWN) { volStep(-1); return true; }
         if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER) { showBar(); return true; }
         if ((code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT) && bar.getVisibility() == View.VISIBLE) {
             prefs().edit().putString("mood_q", uhd() ? "hd" : "4k").apply();

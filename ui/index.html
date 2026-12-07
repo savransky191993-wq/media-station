@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="ui-ver" content="16">
+<meta name="ui-ver" content="17">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Savransky Media Station</title>
 <style>
@@ -762,8 +762,11 @@ const SP = {
       + R('frost', 'Стекло', S.frost ? 'С размытием' : 'Лёгкое', {act:'frost'})
       + H('Стекло «с размытием» красивее, но нагружает видеочип. Если анимации станут рваными — верни «Лёгкое».')
       + G('Сверху') + R('city', 'Город для погоды', esc((S.city||DEF.city).name), {act:'city', chev:true})
-      + G('Панели Android в приложениях') + R('navBars', 'Убрать нижнюю панель кнопок', 'навигация жестами', {act:'navBars', chev:true})
-      + H('Откроются настройки Android: выбери «Навигация жестами» — нижняя полоса с кнопками исчезнет во всех приложениях. Если экран не открылся: Настройки → Система → Жесты → Навигация в системе.')
+      + G('Панели Android в приложениях') + (typeof B.sysUi === 'function' && B.owner()
+          ? R('sysUi', 'Часы, значки и кнопки Android', B.sysUi() === 'off' ? '<span class="ok">Убраны</span>' : 'Показаны', {act:'sysUi'})
+            + H('Когда убраны — приложения на весь экран, без часов, Wi-Fi и кнопок снизу. Пропадают также шторка уведомлений и окно громкости Android; громкость — колесом мыши и кнопкой «Вперёд».')
+          : R('navBars', 'Убрать нижнюю панель кнопок', 'навигация жестами', {act:'navBars', chev:true})
+            + H('Откроются настройки Android: выбери «Навигация жестами» — нижняя полоса с кнопками исчезнет во всех приложениях. Полностью убрать панели можно в режиме «система».'))
       + G('Приложения') + R('sysTog', 'Системные приложения', S.showSys ? 'Показывать' : 'Скрывать', {act:'sysTog'})
       + (S.hidden.length ? R('unhide', 'Скрытые приложения', S.hidden.length + ' · вернуть', {act:'unhide'}) : '')
       + G('Android') + R('android:home', 'Сделать главным экраном', '', {act:'android', arg:'home', chev:true});
@@ -981,6 +984,7 @@ $('#spBody').addEventListener('click', async e => {
     case 'gvolOn': if (B.gvolEnable()) toast('Служба громкости включена'); spLast = ''; spRefresh('mouse'); break;
     case 'gvolAllow': B.settings('app'); break;
     case 'navBars': B.settings('nav'); break;
+    case 'sysUi': { const show = B.sysUi() === 'off'; const err = B.setSysUi(show); toast(err || (show ? 'Панели Android возвращены' : 'Панели Android убраны')); spLast = ''; spRefresh('home'); break; }
     case 'power': confirmDlg(arg === 'reboot' ? 'Перезагрузить приставку?' : 'Выключить приставку?', () => B.power(arg === 'reboot' ? 'reboot' : 'off')); break;
     case 'updInst': B.installUpdate(); upd.state = 'install'; toast('Устанавливаю… Android попросит подтвердить'); break;
     case 'updNow': upd.state = 'checking'; spLast = ''; spRefresh('upd'); B.checkUpdates(); remoteCheck(); break;
