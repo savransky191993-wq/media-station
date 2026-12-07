@@ -141,6 +141,30 @@ public class Box {
         return start(i);
     }
 
+    /** Настроение в родном плеере: spec = {"name","sound","clips":[[pexelsId,fps],...]}. */
+    @JavascriptInterface
+    public boolean mood(String spec) {
+        Intent i = new Intent(a, MoodActivity.class);
+        i.putExtra("spec", spec);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        return start(i);
+    }
+
+    /** Загрузка текста через приложение (без ограничений браузера): ответ придёт событием "http" {id, ok, body}. */
+    @JavascriptInterface
+    public void httpGet(final String url, final String id) {
+        new Thread(new Runnable() {
+            @Override public void run() {
+                try {
+                    String body = Net.text(url);
+                    Events.emit("http", "{\"id\":" + Json.q(id) + ",\"ok\":true,\"body\":" + Json.q(body) + "}");
+                } catch (Throwable t) {
+                    Events.emit("http", "{\"id\":" + Json.q(id) + ",\"ok\":false,\"body\":" + Json.q(String.valueOf(t.getMessage())) + "}");
+                }
+            }
+        }, "http").start();
+    }
+
     // ---------- сайты ----------
     /** mode: "inside" — встроенный просмотрщик на весь экран; "browser" — установленный браузер. */
     @JavascriptInterface
@@ -299,7 +323,7 @@ public class Box {
     }
 
     // ---------- свои системные настройки (версия моста 2) ----------
-    @JavascriptInterface public int caps() { return 7; }
+    @JavascriptInterface public int caps() { return 8; }
     /** Открыть ссылку в подходящем приложении (YouTube-ссылки — в SmartTube, если он есть). */
     @JavascriptInterface public boolean view(String url, String pkgs) {
         Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));

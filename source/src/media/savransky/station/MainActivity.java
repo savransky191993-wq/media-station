@@ -172,7 +172,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        Events.emit("home", "{}");
+        if (intent != null && intent.getBooleanExtra("settings", false)) Events.emit("opensettings", "{}");
+        else Events.emit("home", "{}");
     }
 
     @Override
@@ -191,8 +192,15 @@ public class MainActivity extends Activity {
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         boolean mouse = (e.getSource() & android.view.InputDevice.SOURCE_MOUSE) == android.view.InputDevice.SOURCE_MOUSE;
-        if (e.getKeyCode() == KeyEvent.KEYCODE_FORWARD) {
-            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) Events.emit("mouse", "{\"btn\":\"fwd\"}");
+        if (e.getKeyCode() == KeyEvent.KEYCODE_FORWARD) {   // «Вперёд»: короткое — действие кнопки, удержание — настройки
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
+                fwdHeld = false;
+                h.removeCallbacks(fwdHold);
+                h.postDelayed(fwdHold, 450);
+            } else if (e.getAction() == KeyEvent.ACTION_UP) {
+                h.removeCallbacks(fwdHold);
+                if (!fwdHeld) Events.emit("mouse", "{\"btn\":\"fwd\"}");
+            }
             return true;
         }
         if (mouse && e.getKeyCode() == KeyEvent.KEYCODE_BACK && e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
@@ -200,6 +208,11 @@ public class MainActivity extends Activity {
         }
         return super.dispatchKeyEvent(e);
     }
+
+    private boolean fwdHeld = false;
+    private final Runnable fwdHold = new Runnable() {
+        @Override public void run() { fwdHeld = true; Events.emit("mouse", "{\"btn\":\"fwdhold\"}"); }
+    };
 
     private void mouseButton(android.view.MotionEvent ev) {
         if (android.os.Build.VERSION.SDK_INT >= 23 && ev.getActionMasked() == android.view.MotionEvent.ACTION_BUTTON_PRESS) {

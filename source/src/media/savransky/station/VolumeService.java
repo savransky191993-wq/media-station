@@ -79,10 +79,28 @@ public class VolumeService extends AccessibilityService {
         if (getPackageName().equals(fg)) return false;        // в Media Station кнопки обрабатывает интерфейс
         if (!enabledPref(this)) return false;
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
-            if (hud == null) open(); else close();
+            held = false;
+            h.removeCallbacks(hold);
+            h.postDelayed(hold, 450);
+        } else if (e.getAction() == KeyEvent.ACTION_UP) {
+            h.removeCallbacks(hold);
+            if (!held) { if (hud == null) open(); else close(); }
         }
         return true;
     }
+
+    private boolean held = false;
+    /** Удержание «Вперёд» в любом приложении — открыть настройки Media Station. */
+    private final Runnable hold = new Runnable() {
+        @Override public void run() {
+            held = true;
+            close();
+            android.content.Intent i = new android.content.Intent(VolumeService.this, MainActivity.class);
+            i.putExtra("settings", true);
+            i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP | android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+            try { startActivity(i); } catch (Throwable ignored) { }
+        }
+    };
 
     private void open() {
         if (wm == null) return;
