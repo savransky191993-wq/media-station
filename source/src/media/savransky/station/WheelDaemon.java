@@ -39,6 +39,7 @@ public final class WheelDaemon {
     private static synchronized void micStart() {
         micUntil = System.currentTimeMillis() + 30000;
         if (cap != null) return;
+        boostMic();
         try {
             File fifo = new File("/data/local/tmp/msmic.fifo");
             fifo.delete();
@@ -52,6 +53,23 @@ public final class WheelDaemon {
         } catch (Throwable e) {
             System.out.println("mswheel: mic failed " + e);
             cap = null;
+        }
+    }
+
+    /** Предусилитель микрофона платы на максимум (по умолчанию стоит 0 — слышно только вплотную). */
+    private static void boostMic() {
+        for (String ctl : new String[]{"ADCL PGA Volume", "ADCR PGA Volume"}) {
+            try {
+                Process q = Runtime.getRuntime().exec(new String[]{"tinymix", "-D", "1", ctl});
+                java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(q.getInputStream()));
+                String line, all = "";
+                while ((line = r.readLine()) != null) all += line;
+                q.waitFor();
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("->\\s*(\\d+)").matcher(all);
+                String max = m.find() ? m.group(1) : "31";
+                Runtime.getRuntime().exec(new String[]{"tinymix", "-D", "1", ctl, max}).waitFor();
+                System.out.println("mswheel: " + ctl + " = " + max);
+            } catch (Throwable e) { System.out.println("mswheel: boost " + e); }
         }
     }
 
