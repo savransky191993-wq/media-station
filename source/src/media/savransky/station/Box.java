@@ -1,0 +1,284 @@
+package media.savransky.station;
+
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
+import android.net.Uri;
+import android.provider.Settings;
+import android.util.Base64;
+import android.webkit.JavascriptInterface;
+
+import java.io.ByteArrayOutputStream;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+
+/** Мост между интерфейсом (JS) и Android. В JS доступен как window.Box. */
+public class Box {
+    private final MainActivity a;
+    private final HashMap<String, String> iconCache = new HashMap<String, String>();
+
+    Box(MainActivity a) {
+        this.a = a;
+    }
+
+    // ---------- приложения ----------
+    @JavascriptInterface
+    public String apps() {
+        PackageManager pm = a.getPackageManager();
+        List<ResolveInfo> all = new ArrayList<ResolveInfo>();
+        String[] cats = {Intent.CATEGORY_LAUNCHER, "android.intent.category.LEANBACK_LAUNCHER"};
+        for (String cat : cats) {
+            Intent i = new Intent(Intent.ACTION_MAIN);
+            i.addCategory(cat);
+            try {
+                all.addAll(pm.queryIntentActivities(i, 0));
+            } catch (Exception ignored) {
+            }
+        }
+        StringBuilder b = new StringBuilder("[");
+        HashMap<String, Boolean> seen = new HashMap<String, Boolean>();
+        for (ResolveInfo r : all) {
+            String pkg = r.activityInfo.packageName;
+            if (pkg.equals(a.getPackageName()) || seen.containsKey(pkg)) continue;
+            seen.put(pkg, true);
+            String label;
+            try {
+                label = String.valueOf(r.loadLabel(pm));
+            } catch (Exception e) {
+                label = pkg;
+            }
+            boolean sys = (r.activityInfo.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
+            if (b.length() > 1) b.append(',');
+            b.append("{\"pkg\":").append(Json.q(pkg))
+             .append(",\"name\":").append(Json.q(label))
+             .append(",\"sys\":").append(sys)
+             .append(",\"icon\":").append(Json.q(icon(pm, r, pkg)))
+             .append('}');
+        }
+        return b.append(']').toString();
+    }
+
+    private String icon(PackageManager pm, ResolveInfo r, String pkg) {
+        String c = iconCache.get(pkg);
+        if (c != null) return c;
+        String out = "";
+        try {
+            Drawable d = r.loadIcon(pm);
+            int s = 128;
+            Bitmap bmp;
+            if (d instanceof BitmapDrawable && ((BitmapDrawable) d).getBitmap() != null) {
+                bmp = Bitmap.createScaledBitmap(((BitmapDrawable) d).getBitmap(), s, s, true);
+            } else {
+                bmp = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
+                Canvas cv = new Canvas(bmp);
+                d.setBounds(0, 0, s, s);
+                d.draw(cv);
+            }
+            ByteArrayOutputStream o = new ByteArrayOutputStream();
+            bmp.compress(Bitmap.CompressFormat.PNG, 100, o);
+            out = "data:image/png;base64," + Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP);
+        } catch (Throwable ignored) {
+        }
+        iconCache.put(pkg, out);
+        return out;
+    }
+
+    @JavascriptInterface
+    public boolean has(String pkg) {
+        try {
+            a.getPackageManager().getPackageInfo(pkg, 0);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    @JavascriptInterface
+    public boolean launch(String pkg) {
+        PackageManager pm = a.getPackageManager();
+        Intent i = pm.getLaunchIntentForPackage(pkg);
+        if (i == null) {
+            try {
+                i = pm.getLeanbackLaunchIntentForPackage(pkg);
+            } catch (Throwable ignored) {
+            }
+        }
+        if (i == null) return false;
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        return start(i);
+    }
+
+    @JavascriptInterface
+    public void appInfo(String pkg) {
+        Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg));
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        start(i);
+    }
+
+    @JavascriptInterface
+    public void uninstall(String pkg) {
+        Intent i = new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + pkg));
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        start(i);
+    }
+
+    // ---------- сайты ----------
+    /** mode: "inside" — встроенный просмотрщик на весь экран; "browser" — установленный браузер. */
+    @JavascriptInterface
+    public void openUrl(String url, String mode, boolean desktop) {
+        if ("browser".equals(mode)) {
+            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            String[] prefer = {"org.mozilla.firefox", "com.android.chrome", "com.opera.browser", "com.brave.browser"};
+            for (String p : prefer) {
+                if (has(p)) {
+                    i.setPackage(p);
+                    break;
+                }
+            }
+            if (start(i)) return;
+        }
+        Intent s = new Intent(a, SiteActivity.class);
+        s.putExtra("url", url);
+        s.putExtra("desktop", desktop);
+        start(s);
+    }
+
+    // ---------- системные настройки ----------
+    @JavascriptInterface
+    public void settings(String which) {
+        String act = Settings.ACTION_SETTINGS;
+        if ("wifi".equals(which)) act = Settings.ACTION_WIFI_SETTINGS;
+        else if ("bt".equals(which)) act = Settings.ACTION_BLUETOOTH_SETTINGS;
+        else if ("display".equals(which)) act = Settings.ACTION_DISPLAY_SETTINGS;
+        else if ("sound".equals(which)) act = Settings.ACTION_SOUND_SETTINGS;
+        else if ("date".equals(which)) act = Settings.ACTION_DATE_SETTINGS;
+        else if ("lang".equals(which)) act = Settings.ACTION_LOCALE_SETTINGS;
+        else if ("home".equals(which)) act = Settings.ACTION_HOME_SETTINGS;
+        else if ("unknown".equals(which)) act = "android.settings.MANAGE_UNKNOWN_APP_SOURCES";
+        Intent i = new Intent(act);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        if (!start(i)) {
+            Intent f = new Intent(Settings.ACTION_SETTINGS);
+            f.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            start(f);
+        }
+    }
+
+    // ---------- хранилище настроек интерфейса ----------
+    @JavascriptInterface
+    public String load() {
+        return Updater.prefs(a).getString("store", "");
+    }
+
+    @JavascriptInterface
+    public void save(String json) {
+        Updater.prefs(a).edit().putString("store", json).apply();
+    }
+
+    // ---------- состояние и обновления ----------
+    @JavascriptInterface
+    public String info() {
+        String net = "offline";
+        try {
+            ConnectivityManager cm = (ConnectivityManager) a.getSystemService(Activity.CONNECTIVITY_SERVICE);
+            NetworkInfo ni = cm.getActiveNetworkInfo();
+            if (ni != null && ni.isConnected()) {
+                net = ni.getType() == ConnectivityManager.TYPE_WIFI ? "wifi"
+                        : ni.getType() == ConnectivityManager.TYPE_ETHERNET ? "lan" : "online";
+            }
+        } catch (Exception ignored) {
+        }
+        return "{\"app\":" + Json.q(Updater.apkName(a))
+                + ",\"code\":" + Updater.apkVersion(a)
+                + ",\"ui\":" + Updater.uiVersion(a)
+                + ",\"source\":" + Json.q(Updater.source(a))
+                + ",\"apkReady\":" + Updater.apkReady(a)
+                + ",\"busy\":" + Updater.busy
+                + ",\"lastCheck\":" + Updater.lastCheck
+                + ",\"lastError\":" + Json.q(Updater.lastError)
+                + ",\"net\":" + Json.q(net)
+                + ",\"android\":" + Json.q(android.os.Build.VERSION.RELEASE)
+                + ",\"model\":" + Json.q(android.os.Build.MODEL)
+                + "}";
+    }
+
+    @JavascriptInterface
+    public void setSource(String url) {
+        Updater.prefs(a).edit().putString("source", url == null ? "" : url.trim()).apply();
+    }
+
+    @JavascriptInterface
+    public void checkUpdates() {
+        Updater.checkAsync(a, true);
+    }
+
+    @JavascriptInterface
+    public void installUpdate() {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                Installer.install(a, Updater.updateApk(a));
+            }
+        }).start();
+    }
+
+    @JavascriptInterface
+    public void installFrom(String spec, String title) {
+        Updater.installFromAsync(a, spec, title);
+    }
+
+    @JavascriptInterface
+    public boolean root() {
+        return Installer.hasRoot();
+    }
+
+    @JavascriptInterface
+    public void reload() {
+        a.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                a.loadUi();
+            }
+        });
+    }
+
+    /** Вернуть встроенный интерфейс (если скачанный оказался сломанным). */
+    @JavascriptInterface
+    public void resetUi() {
+        Updater.uiFile(a).delete();
+        Updater.prefs(a).edit().putInt("ui_ver", 0).apply();
+        reload();
+    }
+
+    @JavascriptInterface
+    public void toast(final String msg) {
+        a.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                android.widget.Toast.makeText(a, msg, android.widget.Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private boolean start(Intent i) {
+        try {
+            a.startActivity(i);
+            return true;
+        } catch (ActivityNotFoundException e) {
+            return false;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+}

@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Savransky Media Station</title>
+<style>
+:root{--bg:#0d0f14;--panel:#171a22;--tile:#1f232d;--tile2:#262b37;--ink:#f2f3f7;--muted:#9097a8;--line:#2c3140;--acc:#e8612c;--ok:#3fbf7f;--warn:#f0b43c;--r:.9rem}
+html{font-size:calc(100vw / 80);background:var(--bg)}
+@media (min-aspect-ratio:21/9){html{font-size:calc(100vh / 34)}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Roboto,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;overflow-x:hidden;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:default}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(70rem 40rem at 85% -10%,rgba(232,97,44,.16),transparent 60%),radial-gradient(50rem 30rem at -10% 110%,rgba(80,110,255,.10),transparent 60%)}
+main{position:relative;padding:2.2rem 3rem 3rem}
+button,input,select{font:inherit;color:inherit}
+.f{outline:none;transition:transform .16s cubic-bezier(.2,.8,.3,1.2),box-shadow .16s,background .16s}
+.f.on{box-shadow:0 0 0 .2rem var(--bg),0 0 0 .38rem #fff;transform:scale(1.045);z-index:2}
+/* шапка */
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:2rem;margin-bottom:2rem}
+.brand{display:flex;flex-direction:column;gap:.15rem}
+.brand small{font-size:.62rem;letter-spacing:.42em;color:var(--acc);font-weight:700}
+.brand b{font-size:1.5rem;font-weight:600;letter-spacing:.01em}
+.clock{text-align:right;display:flex;align-items:flex-end;gap:1.6rem}
+.clock .t{font-size:3.2rem;font-weight:300;line-height:.9;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.clock .d{font-size:.8rem;color:var(--muted);text-align:right;line-height:1.5}
+.clock .d b{color:var(--ink);font-weight:500;font-size:.95rem}
+.icons{display:flex;gap:.5rem}
+.ib{width:2.6rem;height:2.6rem;border-radius:50%;background:var(--tile);border:0;display:grid;place-items:center;position:relative;cursor:pointer}
+.ib svg{width:1.25rem;height:1.25rem}
+.ib .dot{position:absolute;top:.35rem;right:.35rem;width:.55rem;height:.55rem;border-radius:50%;background:var(--acc);display:none}
+.ib.has .dot{display:block}
+/* баннер обновления */
+.banner{display:none;align-items:center;gap:1rem;background:var(--panel);border:1px solid var(--line);border-left:.3rem solid var(--acc);
+  border-radius:var(--r);padding:.8rem 1rem .8rem 1.2rem;margin:-0.6rem 0 1.6rem;font-size:.85rem}
+.banner.show{display:flex}.banner span{flex:1}
+/* секции */
+h2{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 .8rem;display:flex;align-items:center;gap:1rem}
+h2 .sp{flex:1}
+h2 button{font-size:.7rem;letter-spacing:.06em;text-transform:none;background:var(--tile);border:0;border-radius:99rem;padding:.35rem .9rem;color:var(--muted);cursor:pointer}
+h2 button.f.on{color:var(--ink)}
+section{margin-bottom:2rem}
+/* плитки «Смотреть» */
+.watch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:8.6rem;gap:1rem}
+.watch .tile:first-child{grid-column:span 2;grid-row:span 2}
+.tile{position:relative;border:0;border-radius:var(--r);background:var(--tile);min-height:0;padding:1rem 1.1rem;text-align:left;
+  display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;cursor:pointer}
+.tile .ic{width:2.4rem;height:2.4rem;border-radius:.6rem;display:grid;place-items:center;font-weight:700;font-size:1.15rem;background:rgba(255,255,255,.14)}
+.tile .ic img{width:100%;height:100%;border-radius:.6rem}
+.tile .nm{font-size:1.05rem;font-weight:600;line-height:1.2}
+.tile .sub{font-size:.68rem;opacity:.75;margin-top:.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.watch .tile:first-child .nm{font-size:1.9rem}
+.watch .tile:first-child .ic{width:3.4rem;height:3.4rem;font-size:1.6rem;border-radius:.8rem}
+.tile .glyph{position:absolute;right:-.6rem;bottom:-1.4rem;font-size:7rem;font-weight:800;opacity:.10;line-height:1;pointer-events:none}
+.watch .tile:first-child .glyph{font-size:14rem;bottom:-3rem}
+.tile.add{background:transparent;border:.12rem dashed var(--line);color:var(--muted);align-items:center;justify-content:center;gap:.4rem;font-size:.9rem}
+.tile.add .plus{font-size:2rem;line-height:1}
+.ed{position:absolute;top:.5rem;right:.5rem;display:none;gap:.3rem}
+.editing .ed{display:flex}
+.ed button{width:2rem;height:2rem;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:.9rem;cursor:pointer}
+.ed button.f.on{background:#fff;color:#000;transform:scale(1.12)}
+.editing .watch .tile:not(.add){animation:wig .5s ease-in-out infinite alternate}
+@keyframes wig{from{transform:rotate(-.4deg)}to{transform:rotate(.4deg)}}
+/* приложения */
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.2rem,1fr));gap:.8rem}
+.app{border:0;background:var(--tile);border-radius:var(--r);padding:.9rem .5rem .7rem;display:flex;flex-direction:column;align-items:center;gap:.5rem;cursor:pointer;min-width:0}
+.app img,.app .ph{width:3rem;height:3rem;border-radius:.7rem}
+.app .ph{background:var(--tile2);display:grid;place-items:center;font-weight:700}
+.app span{font-size:.7rem;color:var(--muted);text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app.f.on span{color:var(--ink)}
+.empty{color:var(--muted);font-size:.8rem;padding:.6rem 0}
+/* система */
+.sys{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.6rem,1fr));gap:.8rem}
+.sys button{border:0;background:var(--tile);border-radius:var(--r);padding:.85rem 1rem;display:flex;align-items:center;gap:.7rem;font-size:.8rem;cursor:pointer;text-align:left}
+.sys svg{width:1.2rem;height:1.2rem;flex:none;color:var(--muted)}
+.sys .f.on svg{color:var(--acc)}
+/* окна */
+.scrim{position:fixed;inset:0;background:rgba(5,6,9,.72);display:none;align-items:center;justify-content:center;z-index:20;backdrop-filter:blur(6px)}
+.scrim.show{display:flex}
+.dlg{background:var(--panel);border:1px solid var(--line);border-radius:1.2rem;padding:1.6rem 1.8rem;width:min(44rem,92vw);max-height:88vh;overflow:auto;animation:pop .22s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.dlg h3{font-size:1.3rem;font-weight:600;margin-bottom:1rem}
+.dlg h4{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:1.2rem 0 .5rem}
+.dlg p{font-size:.8rem;color:var(--muted);line-height:1.5;margin:.3rem 0}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.btn{border:0;background:var(--tile2);border-radius:.7rem;padding:.6rem 1.1rem;font-size:.82rem;cursor:pointer}
+.btn.pri{background:var(--acc);color:#fff;font-weight:600}
+.btn.sel{background:#fff;color:#000}
+label.fld{display:block;font-size:.72rem;color:var(--muted);margin:.7rem 0 .3rem}
+input.in{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:.7rem;padding:.65rem .9rem;font-size:.9rem;-webkit-user-select:text;user-select:text}
+input.in.f.on{transform:none;box-shadow:0 0 0 .18rem var(--acc)}
+.colors{display:flex;gap:.5rem}
+.colors button{width:2.1rem;height:2.1rem;border-radius:50%;border:0;cursor:pointer}
+.colors button.sel{box-shadow:0 0 0 .18rem var(--panel),0 0 0 .32rem #fff}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.4rem,1fr));gap:.6rem;max-height:18rem;overflow:auto;padding:.4rem}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:.25rem 1rem;font-size:.78rem;margin:.4rem 0}
+.kv span:nth-child(odd){color:var(--muted)}
+.cat{display:flex;align-items:center;gap:1rem;background:var(--tile);border-radius:var(--r);padding:.8rem 1rem;margin:.5rem 0}
+.cat div{flex:1}.cat b{font-size:.9rem}.cat p{margin:.1rem 0 0}
+/* уведомления */
+.toast{position:fixed;left:50%;bottom:2rem;transform:translate(-50%,1.5rem);opacity:0;visibility:hidden;background:#fff;color:#111;border-radius:99rem;padding:.7rem 1.4rem;font-size:.85rem;font-weight:500;
+  transition:transform .3s cubic-bezier(.2,.9,.3,1.2),opacity .2s,visibility 0s linear .3s;z-index:40;max-width:80vw;text-align:center}
+.toast.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .3s cubic-bezier(.2,.9,.3,1.2),opacity .2s,visibility 0s}
+.prog{height:.25rem;background:rgba(0,0,0,.12);border-radius:99rem;margin-top:.4rem;overflow:hidden;display:none}.prog i{display:block;height:100%;background:var(--acc);width:0}
+/* заставка */
+.saver{position:fixed;inset:0;background:#000;z-index:50;display:none;cursor:none}
+.saver.show{display:block;animation:fade 1.2s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.saver .c{position:absolute;text-align:center;transition:left 4s ease,top 4s ease}
+.saver .c .t{font-size:7rem;font-weight:200;font-variant-numeric:tabular-nums;color:#ddd}
+.saver .c .d{font-size:1rem;color:#777;margin-top:.3rem}
+.saver .c small{display:block;margin-top:1.4rem;font-size:.55rem;letter-spacing:.42em;color:var(--acc);opacity:.7}
+</style>
+</head>
+<body>
+<main id="app">
+  <header>
+    <div class="brand"><small>SAVRANSKY MEDIA</small><b>Media Station</b></div>
+    <div class="clock">
+      <div class="d"><b id="wx">—</b><br><span id="date"></span></div>
+      <div class="t" id="time">--:--</div>
+      <div class="icons">
+        <button class="ib f" id="netBtn" aria-label="Сеть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r=".8" fill="currentColor"/></svg></button>
+        <button class="ib f" id="gearBtn" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><i class="dot"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="banner" id="banner"><span id="bannerText"></span><button class="btn pri f" id="bannerBtn">Установить</button><button class="btn f" id="bannerLater">Позже</button></div>
+
+  <section id="watchSec">
+    <h2>Смотреть <span class="sp"></span><button class="f" id="editBtn">Изменить</button></h2>
+    <div class="watch" id="watch"></div>
+  </section>
+
+  <section>
+    <h2>Приложения</h2>
+    <div class="apps" id="apps"></div>
+  </section>
+
+  <section>
+    <h2>Система</h2>
+    <div class="sys" id="sys"></div>
+  </section>
+</main>
+
+<div class="scrim" id="scrim"><div class="dlg" id="dlg"></div></div>
+<div class="toast" id="toast"><span id="toastText"></span><div class="prog" id="prog"><i></i></div></div>
+<div class="saver" id="saver"><div class="c" id="saverC"><div class="t" id="sTime"></div><div class="d" id="sDate"></div><small>SAVRANSKY MEDIA STATION</small></div></div>
+
+<script>
+"use strict";
+/* ---------- мост к Android (в браузере — заглушка для проверки) ---------- */
+const B = window.Box || (function(){
+  let store = localStorage.getItem('ms_store') || '';
+  const fakeApps = [
+    {pkg:'com.teamsmart.videomanager.tv',name:'SmartTube',sys:false,icon:''},
+    {pkg:'org.videolan.vlc',name:'VLC',sys:false,icon:''},
+    {pkg:'org.mozilla.firefox',name:'Firefox',sys:false,icon:''},
+    {pkg:'com.android.settings',name:'Настройки',sys:true,icon:''},
+    {pkg:'com.android.documentsui',name:'Файлы',sys:true,icon:''}];
+  return {apps:()=>JSON.stringify(fakeApps),has:p=>fakeApps.some(a=>a.pkg===p),launch:p=>{console.log('launch',p);return true},
+    openUrl:(u,m,d)=>console.log('open',u,m,d),settings:w=>console.log('settings',w),load:()=>store,
+    save:j=>{store=j;localStorage.setItem('ms_store',j)},
+    info:()=>JSON.stringify({app:'1.0',code:1,ui:0,source:'',apkReady:false,busy:false,lastCheck:0,lastError:'',net:'wifi',android:'13',model:'Orange Pi 4 Pro'}),
+    setSource:s=>console.log('src',s),checkUpdates:()=>setTimeout(()=>window.boxEvent('update',{state:'latest',manual:true}),400),
+    installUpdate:()=>{},installFrom:(s,t)=>console.log('install',s,t),root:()=>false,reload:()=>location.reload(),resetUi:()=>location.reload(),
+    toast:m=>console.log(m),appInfo:p=>console.log('info',p),uninstall:p=>console.log('del',p)};
+})();
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS = ['#c2410c','#b91c1c','#7c3aed','#1d4ed8','#0f766e','#15803d','#a16207','#374151'];
+const YT_APPS = ['com.teamsmart.videomanager.tv','com.liskovsoft.smarttubetv.beta','com.liskovsoft.smarttubetv'];
+
+/* ---------- настройки (хранятся в самом приложении, переживают обновления интерфейса) ---------- */
+const DEF = {
+  tiles:[
+    {id:'t1',type:'site',name:'HDRezka',url:'https://rezka.ag/',color:'#c2410c',desktop:true,mode:'inside'},
+    {id:'t2',type:'yt',name:'YouTube',url:'https://www.youtube.com/',color:'#b91c1c'},
+    {id:'t3',type:'site',name:'Поиск',url:'https://www.google.com/',color:'#1d4ed8',desktop:true,mode:'inside'}],
+  showSys:false, hidden:[], saver:10, city:{name:'Хайфа',lat:32.79,lon:34.99}
+};
+let S;
+try { S = Object.assign({}, DEF, JSON.parse(B.load() || '{}')); } catch(e) { S = Object.assign({}, DEF); }
+const save = () => B.save(JSON.stringify(S));
+
+/* ---------- часы, дата, погода ---------- */
+const DAYS = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+const MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+function tick(){
+  const d = new Date(), t = d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+  const ds = DAYS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()];
+  $('#time').textContent = t; $('#date').textContent = ds;
+  $('#sTime').textContent = t; $('#sDate').textContent = ds + (wxText ? ' · ' + wxText : '');
+}
+let wxText = '';
+const WMO = c => c===0?'☀️':c<=2?'🌤':c===3?'☁️':c<=48?'🌫':c<=57?'🌦':c<=67?'🌧':c<=77?'🌨':c<=82?'🌧':c<=86?'🌨':'⛈';
+async function weather(){
+  try{
+    const c = S.city || DEF.city;
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,weather_code&timezone=auto`);
+    const j = await r.json();
+    wxText = `${WMO(j.current.weather_code)} ${c.name} ${Math.round(j.current.temperature_2m)}°`;
+    $('#wx').textContent = wxText;
+  }catch(e){ $('#wx').textContent = (S.city||DEF.city).name; }
+}
+
+/* ---------- плитки «Смотреть» ---------- */
+let editing = false;
+function tileHTML(t, i){
+  let sub = '', icon = '';
+  if (t.type === 'app') {
+    const a = appsList.find(x => x.pkg === t.pkg);
+    icon = a && a.icon ? `<img src="${a.icon}" alt="">` : esc((t.name||'?')[0]);
+    sub = a ? 'приложение' : 'не установлено';
+  } else if (t.type === 'yt') {
+    sub = YT_APPS.some(p => B.has(p)) ? 'SmartTube · без рекламы' : 'сайт · поставь SmartTube в «Установить приложения»';
+    icon = '▶';
+  } else {
+    try { sub = new URL(t.url).hostname.replace(/^www\./,''); } catch(e) { sub = t.url; }
+    icon = esc((t.name||'?')[0].toUpperCase());
+  }
+  return `<div class="tile f" role="button" data-i="${i}" style="background:${esc(t.color||'#374151')}">
+    <span class="glyph">${esc((t.name||'?')[0].toUpperCase())}</span>
+    <span class="ic">${icon}</span>
+    <span><div class="nm">${esc(t.name)}</div><div class="sub">${esc(sub)}</div></span>
+    <span class="ed"><button class="f" data-act="left" aria-label="Влево">←</button><button class="f" data-act="right" aria-label="Вправо">→</button><button class="f" data-act="edit" aria-label="Изменить">✎</button><button class="f" data-act="del" aria-label="Убрать">✕</button></span>
+  </div>`;
+}
+function renderWatch(){
+  $('#watch').innerHTML = S.tiles.map(tileHTML).join('') +
+    `<div class="tile add f" role="button" id="addTile"><span class="plus">+</span><span>Добавить сайт или приложение</span></div>`;
+  document.body.classList.toggle('editing', editing);
+  $('#editBtn').textContent = editing ? 'Готово' : 'Изменить';
+}
+function openTile(t){
+  if (t.type === 'app') { if (!B.launch(t.pkg)) toast('Приложение не установлено'); return; }
+  if (t.type === 'yt') { const p = YT_APPS.find(x => B.has(x)); if (p) { B.launch(p); return; } }
+  B.openUrl(t.url, t.mode || 'inside', t.desktop !== false);
+}
+$('#watch').addEventListener('click', e => {
+  const act = e.target.closest('[data-act]'), tile = e.target.closest('.tile');
+  if (!tile) return;
+  if (tile.id === 'addTile') { addDialog(); return; }
+  const i = +tile.dataset.i, t = S.tiles[i];
+  if (act) {
+    e.stopPropagation();
+    const a = act.dataset.act;
+    if (a === 'left' && i > 0) { [S.tiles[i-1], S.tiles[i]] = [S.tiles[i], S.tiles[i-1]]; save(); renderWatch(); focusSel(`.tile[data-i="${i-1}"] [data-act="left"]`); }
+    if (a === 'right' && i < S.tiles.length-1) { [S.tiles[i+1], S.tiles[i]] = [S.tiles[i], S.tiles[i+1]]; save(); renderWatch(); focusSel(`.tile[data-i="${i+1}"] [data-act="right"]`); }
+    if (a === 'edit') addDialog(i);
+    if (a === 'del') confirmDlg(`Убрать «${t.name}» с главного экрана?`, () => { S.tiles.splice(i,1); save(); renderWatch(); focusSel('#editBtn'); });
+    return;
+  }
+  if (editing) { addDialog(i); return; }
+  openTile(t);
+});
+$('#editBtn').onclick = () => { editing = !editing; renderWatch(); };
+
+/* ---------- приложения ---------- */
+let appsList = [];
+function loadApps(){
+  try { appsList = JSON.parse(B.apps()); } catch(e) { appsList = []; }
+  appsList.sort((a,b) => a.name.localeCompare(b.name, 'ru'));
+}
+function renderApps(){
+  const list = appsList.filter(a => (S.showSys || !a.sys) && !S.hidden.includes(a.pkg));
+  $('#apps').innerHTML = list.length ? list.map(a =>
+    `<button class="app f" data-pkg="${esc(a.pkg)}">${a.icon ? `<img src="${a.icon}" alt="">` : `<span class="ph">${esc(a.name[0])}</span>`}<span>${esc(a.name)}</span></button>`).join('')
+    : `<div class="empty">Своих приложений пока нет. Поставь SmartTube или другие в «Система → Установить приложения».</div>`;
+}
+$('#apps').addEventListener('click', e => { const b = e.target.closest('.app'); if (b) B.launch(b.dataset.pkg); });
+let pressT = null;
+$('#apps').addEventListener('pointerdown', e => { const b = e.target.closest('.app'); if (!b) return; pressT = setTimeout(() => { pressT = 'done'; appMenu(b.dataset.pkg); }, 700); });
+document.addEventListener('pointerup', () => { if (pressT && pressT !== 'done') clearTimeout(pressT); setTimeout(() => pressT = null, 0); }, true);
+document.addEventListener('click', e => { if (pressT === 'done') { e.stopPropagation(); e.preventDefault(); } }, true);
+
+/* ---------- система ---------- */
+const ICON = {
+  wifi:'<path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r=".8"/>',
+  bt:'<path d="m7 7 10 10-5 5V2l5 5L7 17"/>',
+  display:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  sound:'<path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+  store:'<path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+  upd:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/>',
+  all:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'
+};
+const svg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+const SYS = [
+  ['wifi','Wi-Fi',()=>B.settings('wifi')],
+  ['bt','Bluetooth и пульты',()=>B.settings('bt')],
+  ['display','Экран',()=>B.settings('display')],
+  ['sound','Звук',()=>B.settings('sound')],
+  ['store','Установить приложения',()=>storeDialog()],
+  ['upd','Обновления',()=>updDialog()],
+  ['all','Все настройки',()=>settingsDialog()]];
+$('#sys').innerHTML = SYS.map((s,i) => `<button class="f" data-i="${i}">${svg(s[0])}<span>${s[1]}</span></button>`).join('');
+$('#sys').addEventListener('click', e => { const b = e.target.closest('button'); if (b) SYS[+b.dataset.i][2](); });
+$('#netBtn').onclick = () => B.settings('wifi');
+$('#gearBtn').onclick = () => settingsDialog();
+
+/* ---------- окна ---------- */
+let dlgOpen = false, afterDlg = null;
+function openDlg(html, focus){
+  $('#dlg').innerHTML = html; $('#scrim').classList.add('show'); dlgOpen = true;
+  setTimeout(() => focusSel(focus || '#dlg .f'), 30);
+}
+function closeDlg(){
+  if (!dlgOpen) return false;
+  $('#scrim').classList.remove('show'); dlgOpen = false;
+  const back = lastMainFocus; setTimeout(() => { if (back && document.body.contains(back)) setFocus(back); else focusFirst(); }, 20);
+  if (pendingReload) { pendingReload = false; setTimeout(() => B.reload(), 300); }
+  return true;
+}
+$('#scrim').addEventListener('click', e => { if (e.target.id === 'scrim') closeDlg(); });
+function confirmDlg(text, yes){
+  openDlg(`<h3>${esc(text)}</h3><div class="row" style="margin-top:1.2rem"><button class="btn pri f" id="cy">Да</button><button class="btn f" id="cn">Отмена</button></div>`, '#cn');
+  $('#cy').onclick = () => { closeDlg(); yes(); }; $('#cn').onclick = closeDlg;
+}
+
+function addDialog(index){
+  const t = index != null ? Object.assign({}, S.tiles[index]) : {type:'site',name:'',url:'https://',color:COLORS[(S.tiles.length+1)%COLORS.length],desktop:true,mode:'inside'};
+  const isApp = t.type === 'app';
+  const render = (kind) => {
+    openDlg(`<h3>${index != null ? 'Изменить плитку' : 'Новая плитка'}</h3>
+      <div class="row"><button class="btn f ${kind==='site'?'sel':''}" id="kSite">Сайт</button><button class="btn f ${kind==='app'?'sel':''}" id="kApp">Приложение</button></div>
+      ${kind==='site' ? `
+        <label class="fld">Название</label><input class="in f" id="tName" value="${esc(t.type==='app'?'':t.name)}" placeholder="Например, Кинотеатр">
+        <label class="fld">Адрес сайта</label><input class="in f" id="tUrl" value="${esc(t.type==='app'?'https://':t.url)}" inputmode="url">
+        <label class="fld">Как открывать</label>
+        <div class="row"><button class="btn f ${t.mode!=='browser'?'sel':''}" id="mIn">Встроенный экран (рекомендую)</button><button class="btn f ${t.mode==='browser'?'sel':''}" id="mBr">В браузере</button></div>
+        <label class="fld">Цвет</label><div class="colors">${COLORS.map(c=>`<button class="f ${c===t.color?'sel':''}" data-c="${c}" style="background:${c}"></button>`).join('')}</div>`
+      : `<label class="fld">Выбери приложение</label><div class="pick">${appsList.map(a=>`<button class="app f ${a.pkg===t.pkg?'sel':''}" data-pkg="${esc(a.pkg)}">${a.icon?`<img src="${a.icon}" alt="">`:`<span class="ph">${esc(a.name[0])}</span>`}<span>${esc(a.name)}</span></button>`).join('') || '<div class="empty">Нет установленных приложений</div>'}</div>
+        <label class="fld">Цвет</label><div class="colors">${COLORS.map(c=>`<button class="f ${c===t.color?'sel':''}" data-c="${c}" style="background:${c}"></button>`).join('')}</div>`}
+      <div class="row" style="margin-top:1.4rem"><button class="btn pri f" id="tSave">Сохранить</button><button class="btn f" id="tCancel">Отмена</button></div>`,
+      kind==='site' ? '#tName' : '.pick .app');
+    $('#kSite').onclick = () => render('site'); $('#kApp').onclick = () => render('app');
+    $('#tCancel').onclick = closeDlg;
+    document.querySelectorAll('.colors [data-c]').forEach(b => b.onclick = () => { t.color = b.dataset.c; document.querySelectorAll('.colors [data-c]').forEach(x => x.classList.toggle('sel', x===b)); });
+    if (kind === 'site') {
+      $('#mIn').onclick = () => { t.mode='inside'; $('#mIn').classList.add('sel'); $('#mBr').classList.remove('sel'); };
+      $('#mBr').onclick = () => { t.mode='browser'; $('#mBr').classList.add('sel'); $('#mIn').classList.remove('sel'); };
+    } else {
+      document.querySelectorAll('.pick .app').forEach(b => b.onclick = () => { t.pkg = b.dataset.pkg; document.querySelectorAll('.pick .app').forEach(x => x.classList.toggle('sel', x===b)); });
+    }
+    $('#tSave').onclick = () => {
+      let nt;
+      if (kind === 'site') {
+        let url = $('#tUrl').value.trim(); if (!/^https?:\/\//i.test(url)) url = 'https://' + url.replace(/^\/+/, '');
+        let name = $('#tName').value.trim(); if (!name) { try { name = new URL(url).hostname.replace(/^www\./,''); } catch(e) { toast('Проверь адрес сайта'); return; } }
+        if (url.length < 12) { toast('Впиши адрес сайта'); return; }
+        nt = {id:t.id||('t'+Date.now()), type:t.type==='yt'?'yt':'site', name, url, color:t.color, desktop:true, mode:t.mode||'inside'};
+      } else {
+        const a = appsList.find(x => x.pkg === t.pkg); if (!a) { toast('Выбери приложение'); return; }
+        nt = {id:t.id||('t'+Date.now()), type:'app', pkg:a.pkg, name:a.name, color:t.color};
+      }
+      if (index != null) S.tiles[index] = nt; else S.tiles.push(nt);
+      save(); renderWatch(); closeDlg();
+    };
+  };
+  render(isApp ? 'app' : 'site');
+}
+
+function appMenu(pkg){
+  const a = appsList.find(x => x.pkg === pkg); if (!a) return;
+  openDlg(`<h3>${esc(a.name)}</h3><div class="row">
+    <button class="btn pri f" id="amPin">На главный экран</button>
+    <button class="btn f" id="amHide">Скрыть из списка</button>
+    <button class="btn f" id="amInfo">О приложении</button>
+    <button class="btn f" id="amDel">Удалить</button>
+    <button class="btn f" id="amX">Закрыть</button></div>`);
+  $('#amPin').onclick = () => { S.tiles.push({id:'t'+Date.now(),type:'app',pkg,name:a.name,color:COLORS[S.tiles.length%COLORS.length]}); save(); renderWatch(); closeDlg(); toast('Добавлено в «Смотреть»'); };
+  $('#amHide').onclick = () => { S.hidden.push(pkg); save(); renderApps(); closeDlg(); toast('Вернуть можно в «Все настройки»'); };
+  $('#amInfo').onclick = () => { closeDlg(); B.appInfo(pkg); };
+  $('#amDel').onclick = () => { closeDlg(); B.uninstall(pkg); };
+  $('#amX').onclick = closeDlg;
+}
+
+const CATALOG = [
+  {name:'SmartTube', about:'YouTube для телевизора без рекламы, удобно с пультом и мышкой. Плитка YouTube будет открывать его.', src:'https://github.com/yuliskov/SmartTube/releases/download/latest/smarttube_stable.apk'},
+  {name:'HDRezka', about:'Приложение-клиент для HDRezka под телевизор: закладки, история, выбор озвучки и качества. Неофициальное, с открытым кодом.', src:'codeberg:rezkatv/app'},
+  {name:'F-Droid', about:'Магазин бесплатных приложений без Google-аккаунта. Там VLC (свои фильмы с флешки), Firefox (Fennec), NewPipe и сотни других.', src:'https://f-droid.org/F-Droid.apk'}];
+function storeDialog(){
+  openDlg(`<h3>Установить приложения</h3><p>Скачиваются с официальных сайтов и ставятся одной кнопкой. Если Android спросит разрешение «Устанавливать из этого источника» — включи его один раз для Media Station.</p>
+    ${CATALOG.map((c,i) => `<div class="cat"><div><b>${esc(c.name)}</b><p>${esc(c.about)}</p></div><button class="btn ${c.site?'':'pri'} f" data-i="${i}">${c.site?'Открыть':(appsList.some(a=>a.name.toLowerCase().includes(c.name.toLowerCase()))?'Обновить':'Установить')}</button></div>`).join('')}
+    <div class="row" style="margin-top:1rem"><button class="btn f" id="stUnknown">Разрешить установку</button><button class="btn f" id="stX">Закрыть</button></div>`, '.cat .f');
+  document.querySelectorAll('.cat [data-i]').forEach(b => b.onclick = () => {
+    const c = CATALOG[+b.dataset.i];
+    if (c.site) { closeDlg(); B.openUrl(c.site, 'inside', false); return; }
+    B.installFrom(c.src, c.name); toast('Скачиваю ' + c.name + '…', true);
+  });
+  $('#stUnknown').onclick = () => B.settings('unknown');
+  $('#stX').onclick = closeDlg;
+}
+
+function fmtAgo(ms){ if (!ms) return 'ещё не проверялось'; const m = Math.round((Date.now()-ms)/60000); return m < 1 ? 'только что' : m < 60 ? m + ' мин назад' : Math.round(m/60) + ' ч назад'; }
+function updDialog(){
+  const I = JSON.parse(B.info());
+  openDlg(`<h3>Обновления</h3>
+    <div class="kv"><span>Приложение</span><span>Media Station ${esc(I.app)} (сборка ${I.code})</span>
+    <span>Интерфейс</span><span>версия ${I.ui || 'встроенная'}</span>
+    <span>Проверка</span><span>${fmtAgo(I.lastCheck)}${I.lastError ? ' · ошибка: ' + esc(I.lastError) : ''}</span>
+    <span>Установка</span><span>${B.root() ? 'тихая, без нажатий' : 'одно нажатие «Установить»'}</span>
+    <span>Система</span><span>${esc(I.model)} · Android ${esc(I.android)}</span></div>
+    <p>Обновления проверяются при включении и каждый час. Внешний вид обновляется сам, новые версии приложения — по кнопке.</p>
+    <div class="row" style="margin-top:1rem">${I.apkReady ? '<button class="btn pri f" id="uInst">Установить новую версию</button>' : ''}
+      <button class="btn ${I.apkReady?'':'pri'} f" id="uNow">Проверить сейчас</button><button class="btn f" id="uX">Закрыть</button></div>
+    <h4>Источник обновлений</h4>
+    <input class="in f" id="uSrc" value="${esc(I.source)}" placeholder="https://raw.githubusercontent.com/…/main/">
+    <div class="row" style="margin-top:.6rem"><button class="btn f" id="uSrcSave">Сохранить источник</button><button class="btn f" id="uReset">Вернуть встроенный интерфейс</button></div>`, I.apkReady ? '#uInst' : '#uNow');
+  if (I.apkReady) $('#uInst').onclick = () => { B.installUpdate(); toast('Устанавливаю…'); };
+  $('#uNow').onclick = () => { B.checkUpdates(); toast('Проверяю…'); };
+  $('#uX').onclick = closeDlg;
+  $('#uSrcSave').onclick = () => { B.setSource($('#uSrc').value); toast('Источник сохранён'); B.checkUpdates(); };
+  $('#uReset').onclick = () => confirmDlg('Вернуть встроенный интерфейс? Плитки и настройки сохранятся.', () => B.resetUi());
+}
+
+function settingsDialog(){
+  const saverOpts = [[0,'Выкл'],[5,'5 мин'],[10,'10 мин'],[20,'20 мин'],[40,'40 мин']];
+  openDlg(`<h3>Настройки</h3>
+    <h4>Заставка с часами</h4><div class="row">${saverOpts.map(([v,l]) => `<button class="btn f ${S.saver===v?'sel':''}" data-sv="${v}">${l}</button>`).join('')}</div>
+    <h4>Погода</h4><div class="row"><input class="in f" id="cityIn" value="${esc((S.city||DEF.city).name)}" style="flex:1"><button class="btn f" id="citySave">Найти</button></div>
+    <h4>Приложения</h4><div class="row"><button class="btn f ${S.showSys?'sel':''}" id="sysTog">${S.showSys?'Системные показаны':'Показать системные'}</button>
+      ${S.hidden.length ? `<button class="btn f" id="unhide">Вернуть скрытые (${S.hidden.length})</button>` : ''}</div>
+    <h4>Android</h4><div class="row"><button class="btn f" id="sHome">Сделать главным экраном</button><button class="btn f" id="sDate">Дата и время</button><button class="btn f" id="sLang">Язык</button><button class="btn f" id="sAll">Все настройки Android</button></div>
+    <div class="row" style="margin-top:1.4rem"><button class="btn pri f" id="sX">Готово</button></div>`, '[data-sv].sel');
+  document.querySelectorAll('[data-sv]').forEach(b => b.onclick = () => { S.saver = +b.dataset.sv; save(); document.querySelectorAll('[data-sv]').forEach(x => x.classList.toggle('sel', x===b)); });
+  $('#citySave').onclick = async () => {
+    const q = $('#cityIn').value.trim(); if (!q) return;
+    try {
+      const r = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=ru&name=' + encodeURIComponent(q))).json();
+      const c = r.results && r.results[0]; if (!c) { toast('Город не найден'); return; }
+      S.city = {name:c.name, lat:c.latitude, lon:c.longitude}; save(); weather(); toast('Погода: ' + c.name + (c.country ? ', ' + c.country : ''));
+    } catch(e) { toast('Нет связи с сервисом погоды'); }
+  };
+  $('#sysTog').onclick = () => { S.showSys = !S.showSys; save(); renderApps(); settingsDialog(); };
+  if ($('#unhide')) $('#unhide').onclick = () => { S.hidden = []; save(); renderApps(); settingsDialog(); };
+  $('#sHome').onclick = () => B.settings('home'); $('#sDate').onclick = () => B.settings('date');
+  $('#sLang').onclick = () => B.settings('lang'); $('#sAll').onclick = () => B.settings('all');
+  $('#sX').onclick = closeDlg;
+}
+
+/* ---------- уведомления ---------- */
+let toastT;
+function toast(msg, withProg){
+  $('#toastText').textContent = msg; $('#prog').style.display = withProg ? 'block' : 'none';
+  if (withProg) $('#prog i').style.width = '0';
+  $('#toast').classList.add('show'); clearTimeout(toastT);
+  toastT = setTimeout(() => $('#toast').classList.remove('show'), withProg ? 60000 : 3200);
+}
+let pendingReload = false;
+function showBanner(text, btn, fn){
+  $('#bannerText').textContent = text; $('#bannerBtn').textContent = btn; $('#bannerBtn').onclick = fn;
+  $('#banner').classList.add('show'); $('#gearBtn').classList.add('has');
+}
+$('#bannerLater').onclick = () => { $('#banner').classList.remove('show'); focusFirst(); };
+
+window.boxEvent = function(name, d){
+  d = d || {};
+  if (name === 'back') { if (saverOn) { hideSaver(); return; } if (closeDlg()) return; if (editing) { editing = false; renderWatch(); focusSel('#editBtn'); return; } window.scrollTo({top:0,behavior:'smooth'}); focusFirst(); return; }
+  if (name === 'home') { hideSaver(); closeDlg(); editing = false; renderWatch(); window.scrollTo({top:0}); focusFirst(); return; }
+  if (name === 'menu') { settingsDialog(); return; }
+  if (name === 'resume' || name === 'apps') { loadApps(); renderApps(); renderWatch(); restoreFocus(); return; }
+  if (name === 'net') { refreshNet(); return; }
+  if (name === 'download') {
+    const p = d.total > 0 ? Math.round(d.done * 100 / d.total) : 0;
+    $('#toastText').textContent = `Скачиваю ${d.title}… ${d.total > 0 ? p + '%' : Math.round(d.done/1048576) + ' МБ'}`;
+    $('#prog').style.display = 'block'; $('#prog i').style.width = p + '%'; $('#toast').classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('show'), 60000); return;
+  }
+  if (name === 'install') {
+    if (d.stage === 'start') { toast('Устанавливаю…'); return; }
+    toast(d.ok ? 'Готово, установлено' : 'Не получилось установить' + (d.msg ? ': ' + d.msg : ''));
+    if (d.ok) { $('#banner').classList.remove('show'); $('#gearBtn').classList.remove('has'); loadApps(); renderApps(); renderWatch(); }
+    return;
+  }
+  if (name === 'update') {
+    if (d.state === 'ui') {
+      toast('Пришло обновление интерфейса' + (d.notes ? ': ' + d.notes : ''));
+      if (dlgOpen || document.hidden) pendingReload = true; else setTimeout(() => B.reload(), 2500);
+    } else if (d.state === 'apk') {
+      showBanner('Новая версия Media Station' + (d.notes ? ' — ' + d.notes : ''), 'Установить', () => { B.installUpdate(); toast('Устанавливаю…'); });
+    } else if (d.state === 'latest' && d.manual) toast('У тебя последняя версия');
+    else if (d.state === 'error' && d.manual) toast('Не удалось проверить: ' + d.msg);
+    else if (d.state === 'nosource' ) { if (d.manual) toast('Источник обновлений ещё не задан'); }
+  }
+};
+function refreshNet(){
+  try { const I = JSON.parse(B.info()); $('#netBtn').style.color = I.net === 'offline' ? 'var(--warn)' : 'var(--ink)'; $('#netBtn').title = I.net; } catch(e) {}
+}
+
+/* ---------- навигация пультом (стрелки) и мышью ---------- */
+let cur = null, lastMainFocus = null;
+const scopeEls = () => [...document.querySelectorAll(dlgOpen ? '#dlg .f' : '#app .f')].filter(el => el.offsetParent !== null && el.getBoundingClientRect().width > 0);
+function setFocus(el){
+  if (!el) return;
+  if (cur) cur.classList.remove('on');
+  cur = el; el.classList.add('on');
+  if (!dlgOpen) lastMainFocus = el;
+  if (el.tagName === 'INPUT') el.focus(); else { if (document.activeElement && document.activeElement.tagName === 'INPUT') document.activeElement.blur(); }
+  const r = el.getBoundingClientRect(), pad = innerHeight * .12;
+  if (!dlgOpen && (r.top < pad || r.bottom > innerHeight - pad)) {
+    const sec = el.closest('section, header, .banner');
+    const target = (sec && sec.getBoundingClientRect().height < innerHeight * .8 ? sec : el).getBoundingClientRect();
+    window.scrollBy({top: target.top - pad, behavior: 'smooth'});
+  } else if (dlgOpen) el.scrollIntoView({block:'nearest'});
+}
+const focusSel = s => { const el = document.querySelector(s); if (el) setFocus(el); };
+const focusFirst = () => focusSel('#watch .tile');
+function restoreFocus(){ if (cur && document.body.contains(cur)) setFocus(cur); else focusFirst(); }
+
+function move(dir){
+  const els = scopeEls(); if (!cur || !els.includes(cur)) { setFocus(els[0]); return; }
+  const a = cur.getBoundingClientRect(), ax = a.left + a.width/2, ay = a.top + a.height/2;
+  const horiz = dir === 'L' || dir === 'R';
+  const cands = [];
+  for (const el of els) {
+    if (el === cur || cur.contains(el) || el.contains(cur)) continue;
+    const b = el.getBoundingClientRect(), bx = b.left + b.width/2, by = b.top + b.height/2;
+    let main;
+    if (dir === 'L') { if (b.right > a.left + 4) continue; main = a.left - b.right; }
+    if (dir === 'R') { if (b.left < a.right - 4) continue; main = b.left - a.right; }
+    if (dir === 'U') { if (b.bottom > a.top + 4) continue; main = a.top - b.bottom; }
+    if (dir === 'D') { if (b.top < a.bottom - 4) continue; main = b.top - a.bottom; }
+    const overlap = horiz ? !(b.bottom <= a.top || b.top >= a.bottom) : !(b.right <= a.left || b.left >= a.right);
+    const side = horiz ? Math.abs(by - ay) : Math.abs(bx - ax);
+    cands.push({el, main: Math.max(0, main), side, overlap});
+  }
+  if (!cands.length) return;
+  let pool = cands;
+  if (horiz) {
+    // влево/вправо — только в своём ряду, если там что-то есть
+    const same = cands.filter(c => c.overlap);
+    if (same.length) pool = same;
+    pool.sort((x, y) => (x.main + x.side * 2) - (y.main + y.side * 2));
+  } else {
+    // вверх/вниз — сначала ближайший ряд, в нём — ближайший по горизонтали
+    const near = Math.min(...cands.map(c => c.main));
+    pool = cands.filter(c => c.main <= near + a.height * 0.6);
+    pool.sort((x, y) => x.side - y.side);
+  }
+  setFocus(pool[0].el);
+}
+document.addEventListener('keydown', e => {
+  wake();
+  const k = e.key, inInput = document.activeElement && document.activeElement.tagName === 'INPUT';
+  const map = {ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D'};
+  if (map[k]) {
+    if (inInput && (k === 'ArrowLeft' || k === 'ArrowRight')) return;
+    e.preventDefault(); move(map[k]); return;
+  }
+  if ((k === 'Enter' || k === ' ' || k === 'NumpadEnter') && cur && !inInput) { e.preventDefault(); cur.click(); return; }
+  if (k === 'Enter' && inInput) { e.preventDefault(); move('D'); return; }
+  if (k === 'Escape' || k === 'Backspace' && !inInput) { e.preventDefault(); window.boxEvent('back'); }
+});
+document.addEventListener('mouseover', e => { const f = e.target.closest('.f'); if (f && f !== cur && (!dlgOpen || f.closest('#dlg'))) setFocus(f); });
+document.addEventListener('focusin', e => { if (e.target.classList && e.target.classList.contains('f') && e.target !== cur) setFocus(e.target); });
+
+/* ---------- заставка ---------- */
+let idleAt = Date.now(), saverOn = false;
+function wake(){ idleAt = Date.now(); if (saverOn) hideSaver(); }
+function hideSaver(){ if (!saverOn) return; saverOn = false; $('#saver').classList.remove('show'); }
+['mousemove','mousedown','wheel','touchstart'].forEach(ev => document.addEventListener(ev, wake, {passive:true}));
+function saverTick(){
+  if (!saverOn && S.saver > 0 && !document.hidden && Date.now() - idleAt > S.saver * 60000) { saverOn = true; $('#saver').classList.add('show'); drift(); }
+  if (saverOn && Math.floor(Date.now()/1000) % 20 === 0) drift();
+}
+function drift(){ const c = $('#saverC'); c.style.left = (8 + Math.random() * 50) + 'vw'; c.style.top = (10 + Math.random() * 55) + 'vh'; }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { idleAt = Date.now(); hideSaver(); } });
+
+/* ---------- старт ---------- */
+loadApps(); renderWatch(); renderApps(); refreshNet(); tick(); weather();
+setInterval(tick, 1000); setInterval(saverTick, 1000); setInterval(weather, 30 * 60000);
+setTimeout(focusFirst, 50);
+try { const I = JSON.parse(B.info()); if (I.apkReady) showBanner('Новая версия Media Station уже скачана', 'Установить', () => { B.installUpdate(); toast('Устанавливаю…'); }); } catch(e) {}
+</script>
+</body>
+</html>
