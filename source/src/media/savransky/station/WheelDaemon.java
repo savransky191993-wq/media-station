@@ -22,6 +22,7 @@ public final class WheelDaemon {
     private static volatile boolean fwdDown = false;
     private static volatile long pressB = 0;
     private static volatile boolean backDown = false;
+    private static volatile boolean voiceSent = false;
 
     private static void send(InetAddress lo, String msg) {
         try {
@@ -79,12 +80,14 @@ public final class WheelDaemon {
                         backDown = true;
                         Thread t = new Thread(new Runnable() { public void run() {
                             try { Thread.sleep(500); } catch (InterruptedException ignored) { }
-                            if (pressB == id && backDown) send(l, "voice");  // держат полсекунды — голос
+                            if (pressB == id && backDown) { voiceSent = true; send(l, "voice"); }  // держат полсекунды — голос
                         } });
                         t.setDaemon(true);
                         t.start();
                     } else if (val == 0) {
+                        if (backDown && voiceSent) send(lo, "voiceup");   // отпустили после голоса — фраза закончена
                         backDown = false;
+                        voiceSent = false;
                         pressB++;
                     }
                 } else if (type == 1 && (code == 0x115 || code == 0x114)) {   // BTN_FORWARD / BTN_EXTRA — кнопка 7

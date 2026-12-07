@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="ui-ver" content="22">
+<meta name="ui-ver" content="23">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Savransky Media Station</title>
 <style>
@@ -1415,7 +1415,11 @@ window.boxEvent = function(name, d){
   if (name === 'http') { const f = HTTP_WAIT[d.id]; if (f) f(d); return; }
   if (name === 'opensettings') { hideSaver(); closeDlg(); if (!spOpen) openSP(); return; }
   if (name === 'mouse') {
-    if (d.btn === 'voice') { wake(); if (!V.on) voiceToggle(); return; }
+    if (d.btn === 'voice') { wake(); V.pressAt = Date.now(); if (!V.on) voiceToggle(); return; }
+    if (d.btn === 'voiceup') {               // «рация»: держали и говорили — отпустил, фраза готова
+      if (V.on && V.rec && V.heard && Date.now() - (V.pressAt || 0) > 1200) { try { V.rec.retrieveFinalResult(); } catch(e) {} }
+      return;
+    }
     if (d.btn === 'fwdhold') { if (mlight('F')) return; wake(); if (spOpen) closeSP(); else openSP(); return; }
     if (d.btn === 'fwd') mouseDo('fwd');
     else if (d.btn === 'back') mlight('B');

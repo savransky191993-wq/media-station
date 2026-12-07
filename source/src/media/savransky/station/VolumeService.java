@@ -100,7 +100,8 @@ public class VolumeService extends AccessibilityService {
         // кнопка 8 мыши («Назад»): короткое нажатие — «Назад», удержание — голос (удержание ловит служба колеса)
         if (e.getKeyCode() == KeyEvent.KEYCODE_BACK && (e.getSource() & android.view.InputDevice.SOURCE_MOUSE) == android.view.InputDevice.SOURCE_MOUSE
                 && WheelDaemonSeen.alive()) {
-            if (e.getAction() == KeyEvent.ACTION_UP && System.currentTimeMillis() - voiceAt > 2500) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) backDownAt = System.currentTimeMillis();
+            else if (e.getAction() == KeyEvent.ACTION_UP && voiceAt < backDownAt) {   // держали ради голоса — «Назад» не нужен
                 try { performGlobalAction(GLOBAL_ACTION_BACK); } catch (Throwable ignored) { }
             }
             return true;
@@ -118,7 +119,8 @@ public class VolumeService extends AccessibilityService {
     private float wheelAcc = 0;
     static volatile long lastWheel = 0;
     static volatile long homeAt = 0;
-    static volatile long voiceAt = 0;                     // когда служба колеса последний раз включила голос
+    static volatile long voiceAt = 0;
+    private static volatile long backDownAt = 0;                     // когда служба колеса последний раз включила голос
     private static long lastHoldAt = 0;
     /** Удержание кнопки 7 могут поймать и Android, и служба колеса — срабатываем один раз. */
     static synchronized boolean claimHold() {
@@ -152,6 +154,7 @@ public class VolumeService extends AccessibilityService {
                             } });
                             continue;
                         }
+                        if (s.equals("voiceup")) { Events.emit("mouse", "{\"btn\":\"voiceup\"}"); continue; }
                         if (s.equals("home")) {
                             homeAt = System.currentTimeMillis();
                             h.post(new Runnable() { public void run() {

@@ -1,8 +1,8 @@
 {
- "ui": 22,
- "apk": 28,
- "ui_file": "ui/index-22.html",
- "apk_file": "app/media-station-28.apk",
- "notes": "Удержание кнопки «Назад» на мыши — голос, из любого приложения",
- "released": "2026-12-07 19:12"
+ "ui": 23,
+ "apk": 29,
+ "ui_file": "ui/index-23.html",
+ "apk_file": "app/media-station-29.apk",
+ "notes": "Голос как рация: держи «Назад» и говори, отпустил — выполняется",
+ "released": "2026-12-07 19:15"
 }
