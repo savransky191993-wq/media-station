@@ -176,6 +176,23 @@ public class Box {
         else if ("home".equals(which)) act = Settings.ACTION_HOME_SETTINGS;
         else if ("dev".equals(which)) act = Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS;
         else if ("unknown".equals(which)) act = "android.settings.MANAGE_UNKNOWN_APP_SOURCES";
+        else if ("access".equals(which)) act = Settings.ACTION_ACCESSIBILITY_SETTINGS;
+        if ("app".equals(which)) {                       // «О приложении» Media Station — там «Разрешить ограниченные настройки»
+            Intent d = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.getPackageName()));
+            d.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (start(d)) return;
+        }
+        if ("nav".equals(which)) {                       // Система → Жесты → Навигация в системе
+            String[] cls = {"com.android.settings.Settings$SystemNavigationSettingsActivity",
+                    "com.android.settings.Settings$GestureNavigationSettingsActivity",
+                    "com.android.settings.Settings$SystemNavigationGestureSettingsActivity"};
+            for (String c : cls) {
+                Intent n = new Intent();
+                n.setClassName("com.android.settings", c);
+                n.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                if (start(n)) return;
+            }
+        }
         Intent i = new Intent(act);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         if (!start(i)) {

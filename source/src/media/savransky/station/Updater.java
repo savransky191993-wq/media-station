@@ -102,7 +102,14 @@ final class Updater {
             if (ui > uiVersion(ctx)) {
                 File dst = uiFile(ctx);
                 dst.getParentFile().mkdirs();
-                Net.file(src + v.optString("ui_file", "ui/index.html") + "?v=" + ui, dst, null);
+                File tmp = new File(dst.getParentFile(), "index.tmp");
+                Net.file(src + v.optString("ui_file", "ui/index.html") + "?v=" + ui, tmp, null);
+                int got = metaVer(new java.io.FileInputStream(tmp));
+                if (got < ui) {                       // кэш GitHub отдал старый файл — не принимаем, попробуем позже
+                    tmp.delete();
+                    throw new Exception("GitHub ещё раздаёт прошлую версию — проверь снова через 5 минут");
+                }
+                if (!tmp.renameTo(dst)) throw new Exception("не удалось сохранить интерфейс");
                 prefs(ctx).edit().putInt("ui_ver", ui).apply();
                 uiChanged = true;
                 any = true;
@@ -125,6 +132,9 @@ final class Updater {
                     Net.file(src + apkFile + "?v=" + apk, f, null);
                 }
                 if (f.length() < 10000) throw new Exception("файл обновления повреждён");
+                android.content.pm.PackageInfo pi = ctx.getPackageManager().getPackageArchiveInfo(f.getAbsolutePath(), 0);
+                if (pi == null) throw new Exception("файл обновления повреждён");
+                if (pi.versionCode < apk) { f.delete(); throw new Exception("GitHub ещё раздаёт прошлую версию — проверь снова через 5 минут"); }
                 prefs(ctx).edit().putInt("apk_ready", apk).putString("apk_notes", notes).apply();
                 if (Installer.silent(f)) {
                     Installer.report(ctx, true, ctx.getPackageName(), "silent");
@@ -204,5 +214,21 @@ final class Updater {
         }
         if (best == null) throw new Exception("В релизе " + rest + " нет подходящего .apk");
         return best;
+    }
+
+    /** Номер версии интерфейса из <meta name="ui-ver" content="N"> в начале файла (0 — нет). */
+    static int metaVer(java.io.InputStream in) {
+        try {
+            byte[] b = new byte[4096];
+            int n = 0, r;
+            while (n < b.length && (r = in.read(b, n, b.length - n)) > 0) n += r;
+            String h = new String(b, 0, n, "UTF-8");
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("name=\"ui-ver\" content=\"(\\d+)\"").matcher(h);
+            return m.find() ? Integer.parseInt(m.group(1)) : 0;
+        } catch (Exception e) {
+            return 0;
+        } finally {
+            try { in.close(); } catch (Exception ignored) { }
+        }
     }
 }

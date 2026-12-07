@@ -120,9 +120,12 @@ public class MainActivity extends Activity {
 
     void loadUi() {
         File f = Updater.uiFile(this);
-        String url = f.exists() && f.length() > 500
-                ? "file://" + f.getAbsolutePath()
-                : "file:///android_asset/ui/index.html";
+        int fv = 0, av = 0;
+        try { if (f.exists() && f.length() > 500) fv = Updater.metaVer(new java.io.FileInputStream(f)); } catch (Exception ignored) { }
+        try { av = Updater.metaVer(getAssets().open("ui/index.html")); } catch (Exception ignored) { }
+        // берём более новый интерфейс: скачанный или встроенный в приложение
+        String url = fv > av ? "file://" + f.getAbsolutePath() : "file:///android_asset/ui/index.html";
+        if (fv <= av && Updater.uiVersion(this) < av) Updater.prefs(this).edit().putInt("ui_ver", av).apply();
         Updater.uiChanged = false;
         lastLoad = System.currentTimeMillis();
         web.loadUrl(url);

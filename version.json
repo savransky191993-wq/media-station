@@ -1,8 +1,8 @@
 {
- "ui": 13,
- "apk": 9,
- "ui_file": "ui/index.html",
- "apk_file": "app/media-station.apk",
- "notes": "Настроение: видео сразу на весь экран, без страницы YouTube и без полос",
- "released": "2026-12-07 14:22"
+ "ui": 14,
+ "apk": 10,
+ "ui_file": "ui/index-14.html",
+ "apk_file": "app/media-station-10.apk",
+ "notes": "Обновления больше не застревают на старой версии; подсказки про громкость мышью и нижнюю панель Android",
+ "released": "2026-12-07 14:26"
 }

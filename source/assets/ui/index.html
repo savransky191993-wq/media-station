@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<meta name="ui-ver" content="14">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Savransky Media Station</title>
 <style>
@@ -761,6 +762,8 @@ const SP = {
       + R('frost', 'Стекло', S.frost ? 'С размытием' : 'Лёгкое', {act:'frost'})
       + H('Стекло «с размытием» красивее, но нагружает видеочип. Если анимации станут рваными — верни «Лёгкое».')
       + G('Сверху') + R('city', 'Город для погоды', esc((S.city||DEF.city).name), {act:'city', chev:true})
+      + G('Панели Android в приложениях') + R('navBars', 'Убрать нижнюю панель кнопок', 'навигация жестами', {act:'navBars', chev:true})
+      + H('Откроются настройки Android: выбери «Навигация жестами» — нижняя полоса с кнопками исчезнет во всех приложениях. Если экран не открылся: Настройки → Система → Жесты → Навигация в системе.')
       + G('Приложения') + R('sysTog', 'Системные приложения', S.showSys ? 'Показывать' : 'Скрывать', {act:'sysTog'})
       + (S.hidden.length ? R('unhide', 'Скрытые приложения', S.hidden.length + ' · вернуть', {act:'unhide'}) : '')
       + G('Android') + R('android:home', 'Сделать главным экраном', '', {act:'android', arg:'home', chev:true});
@@ -816,8 +819,11 @@ const SP = {
       + H('Верхняя кнопка по умолчанию переключает колесо между щелчками и свободным вращением — это делает сама мышь. Тактильная панель жестов и Actions Ring работают через программу Logitech, а её для Android нет.')
       + G('Громкость в других приложениях') + (typeof B.gvol === 'function'
           ? (B.gvolService() ? R('gvolTog', 'Кнопка «Вперёд» → громкость', B.gvol() ? '<span class="ok">Вкл</span>' : 'Выкл', {act:'gvolTog'})
-              + H('В HDRezka, SmartTube и любом другом приложении нажми «Вперёд» — сверху появится громкость, крути любое колесо. Исчезает сама через 2,5 с или по клику.')
-             : R('gvolOn', 'Включить громкость поверх приложений', '', {act:'gvolOn', chev:true}) + H('Android откроет «Спец. возможности» — включи там «Media Station: громкость мышью». Или запусти скрипт «система» — он включит сам.'))
+             : R('gvolOn', '1. Включить в «Спец. возможностях»', 'выключено', {act:'gvolOn', chev:true})
+               + H('Откроется экран Android. Найди там «Media Station: громкость мышью» (иногда в разделе «Скачанные приложения») и включи.')
+               + R('gvolAllow', '2. Если переключатель серый', 'разрешить', {act:'gvolAllow', chev:true})
+               + H('Android 13 блокирует это для приложений, установленных из файла. Откроется «О приложении» Media Station: нажми ⋮ в правом верхнем углу → «Разрешить ограниченные настройки», потом вернись к пункту 1.'))
+          + H('Как пользоваться: в любом приложении нажми боковую кнопку «Вперёд» — появится громкость, крути колесо. Само колесо без кнопки Android 13 другим приложениям не отдаёт — так устроена система.')
           : H('Обнови приложение до 1.6.'))
       + G('В сайтах и приложениях') + H('«Назад» и правая кнопка — шаг назад, долгое «Назад» — сразу на главный экран, колесо — прокрутка.');
   },
@@ -972,6 +978,8 @@ $('#spBody').addEventListener('click', async e => {
     case 'ownLeave': confirmDlg('Выключить режим «система»? Media Station останется главным экраном, но обновления снова будут спрашивать подтверждение.', () => { toast(B.ownerLeave() ? 'Режим «система» выключен' : 'Не получилось'); spLast = ''; spRefresh('device'); }); break;
     case 'gvolTog': B.setGvol(!B.gvol()); spLast = ''; spRefresh('mouse'); break;
     case 'gvolOn': if (B.gvolEnable()) toast('Служба громкости включена'); spLast = ''; spRefresh('mouse'); break;
+    case 'gvolAllow': B.settings('app'); break;
+    case 'navBars': B.settings('nav'); break;
     case 'power': confirmDlg(arg === 'reboot' ? 'Перезагрузить приставку?' : 'Выключить приставку?', () => B.power(arg === 'reboot' ? 'reboot' : 'off')); break;
     case 'updInst': B.installUpdate(); upd.state = 'install'; toast('Устанавливаю… Android попросит подтвердить'); break;
     case 'updNow': upd.state = 'checking'; spLast = ''; spRefresh('upd'); B.checkUpdates(); remoteCheck(); break;
