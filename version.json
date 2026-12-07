@@ -1,8 +1,8 @@
 {
  "ui": 23,
- "apk": 33,
+ "apk": 34,
  "ui_file": "ui/index-23.html",
- "apk_file": "app/media-station-33.apk",
- "notes": "Голос: предусилитель микрофона на максимум — слышно с дивана",
- "released": "2026-12-07 19:27"
+ "apk_file": "app/media-station-34.apk",
+ "notes": "Голос: автоуровень микрофона — слышно с расстояния",
+ "released": "2026-12-07 19:30"
 }

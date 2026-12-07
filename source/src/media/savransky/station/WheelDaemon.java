@@ -58,7 +58,8 @@ public final class WheelDaemon {
 
     /** Предусилитель микрофона платы на максимум (по умолчанию стоит 0 — слышно только вплотную). */
     private static void boostMic() {
-        for (String ctl : new String[]{"ADCL PGA Volume", "ADCR PGA Volume"}) {
+        try { Runtime.getRuntime().exec(new String[]{"tinymix", "-D", "1", "ALC Capture Switch", "ALC ON"}).waitFor(); } catch (Throwable ignored) { }   // автоуровень
+        for (String ctl : new String[]{"ADCL PGA Volume", "ADCR PGA Volume", "ALC Capture Max Gain", "ALC Capture Target Level"}) {
             try {
                 Process q = Runtime.getRuntime().exec(new String[]{"tinymix", "-D", "1", ctl});
                 java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(q.getInputStream()));
@@ -66,7 +67,7 @@ public final class WheelDaemon {
                 while ((line = r.readLine()) != null) all += line;
                 q.waitFor();
                 java.util.regex.Matcher m = java.util.regex.Pattern.compile("->\\s*(\\d+)").matcher(all);
-                String max = m.find() ? m.group(1) : "31";
+                String max = m.find() ? m.group(1) : (ctl.startsWith("ALC") ? "7" : "31");
                 Runtime.getRuntime().exec(new String[]{"tinymix", "-D", "1", ctl, max}).waitFor();
                 System.out.println("mswheel: " + ctl + " = " + max);
             } catch (Throwable e) { System.out.println("mswheel: boost " + e); }
