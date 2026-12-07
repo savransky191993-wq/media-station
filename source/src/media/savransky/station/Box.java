@@ -271,6 +271,31 @@ public class Box {
         });
     }
 
+    // ---------- свои системные настройки (версия моста 2) ----------
+    @JavascriptInterface public int caps() { return 2; }
+    @JavascriptInterface public String wifiInfo() { return SysCtl.wifiInfo(a); }
+    @JavascriptInterface public String wifiList() { return SysCtl.wifiList(a); }
+    @JavascriptInterface public void wifiEnable(boolean on) { SysCtl.wifiEnable(a, on); }
+    @JavascriptInterface public void wifiScan() { SysCtl.wifiScan(a); }
+    @JavascriptInterface public boolean wifiConnect(String ssid, String pass, String sec) { return SysCtl.wifiConnect(a, ssid, pass, sec); }
+    @JavascriptInterface public boolean wifiForget(String ssid) { return SysCtl.wifiForget(a, ssid); }
+    @JavascriptInterface public void askLocation() { SysCtl.askLocation(a); }
+    @JavascriptInterface public boolean enableLocation() { return SysCtl.enableLocation(a); }
+    @JavascriptInterface public String btInfo() { return SysCtl.btInfo(a); }
+    @JavascriptInterface public void btEnable(boolean on) { SysCtl.btEnable(on); }
+    @JavascriptInterface public void btScan() { SysCtl.btScan(); }
+    @JavascriptInterface public boolean btPair(String addr) { return SysCtl.btPair(addr); }
+    @JavascriptInterface public boolean btUnpair(String addr) { return SysCtl.btUnpair(addr); }
+    @JavascriptInterface public boolean btConnect(String addr) { return SysCtl.btConnect(addr); }
+    @JavascriptInterface public boolean btDisconnect(String addr) { return SysCtl.btDisconnect(addr); }
+    @JavascriptInterface public String volume() { return SysCtl.volume(a); }
+    @JavascriptInterface public void setVolume(int v) { SysCtl.setVolume(a, v); }
+    @JavascriptInterface public void toggleMute() { SysCtl.toggleMute(a); }
+    @JavascriptInterface public String display() { return SysCtl.display(a); }
+    @JavascriptInterface public boolean setTimeout(int ms) { return SysCtl.setTimeout(a, ms); }
+    @JavascriptInterface public String device() { return SysCtl.device(a); }
+    @JavascriptInterface public boolean power(String what) { return SysCtl.power(what); }
+
     private boolean start(Intent i) {
         try {
             a.startActivity(i);

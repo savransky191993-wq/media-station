@@ -1,8 +1,8 @@
 {
- "ui": 1,
- "apk": 1,
+ "ui": 2,
+ "apk": 2,
  "ui_file": "ui/index.html",
  "apk_file": "app/media-station.apk.b64",
- "notes": "Первая версия",
- "released": "2026-12-07 11:07"
+ "notes": "свои настройки: Wi-Fi, Bluetooth, звук, экран, об устройстве",
+ "released": "2026-12-07 12:35"
 }

@@ -46,6 +46,8 @@ public class MainActivity extends Activity {
         }
     };
 
+    private final BroadcastReceiver sys = SysCtl.receiver();
+
     private final BroadcastReceiver net = new BroadcastReceiver() {
         @Override
         public void onReceive(Context c, Intent i) {
@@ -108,6 +110,8 @@ public class MainActivity extends Activity {
         pf.addDataScheme("package");
         registerReceiver(pkgs, pf);
         registerReceiver(net, new IntentFilter("android.net.conn.CONNECTIVITY_CHANGE"));
+        registerReceiver(sys, SysCtl.filter());
+        SysCtl.btProxies(this);
 
         h.postDelayed(periodic, 15000);
     }
@@ -166,6 +170,12 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        boolean ok = res.length > 0 && res[0] == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        Events.emit("perm", "{\"location\":" + ok + "}");
+    }
+
+    @Override
     public void onBackPressed() {
         // главный экран не закрывается: «Назад» обрабатывает интерфейс (закрыть окно, выйти из режима правки)
         Events.emit("back", "{}");
@@ -185,6 +195,7 @@ public class MainActivity extends Activity {
         h.removeCallbacks(periodic);
         try { unregisterReceiver(pkgs); } catch (Exception ignored) {}
         try { unregisterReceiver(net); } catch (Exception ignored) {}
+        try { unregisterReceiver(sys); } catch (Exception ignored) {}
         if (Events.web == web) Events.web = null;
         web.destroy();
         super.onDestroy();
