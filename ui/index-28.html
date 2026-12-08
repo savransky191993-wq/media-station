@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="ui-ver" content="27">
+<meta name="ui-ver" content="28">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Savransky Media Station</title>
 <style>
@@ -102,7 +102,11 @@ body.frost .ib,body.frost .app .ic,body.frost .sys button,body.frost .banner,bod
 /* окна */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:20}
 .scrim.show{display:flex}
-.dlg{background:rgba(28,30,40,.9);border:1px solid var(--edge);box-shadow:var(--hi),0 2rem 4rem rgba(0,0,0,.5);border-radius:1.6rem;padding:1.6rem 1.8rem;width:min(44rem,92vw);max-height:88vh;overflow:auto;animation:pop .25s cubic-bezier(.2,.9,.3,1.2)}
+.dlg{background:rgba(28,30,40,.9);border:1px solid var(--edge);box-shadow:var(--hi),0 2rem 4rem rgba(0,0,0,.5);border-radius:1.6rem;padding:1.6rem 1.8rem;width:min(44rem,92vw);max-height:88vh;overflow:auto}
+.dlg.in{animation:pop .26s cubic-bezier(.2,.9,.3,1.1);will-change:transform,opacity}
+.prep{visibility:hidden!important;animation:none!important}
+.scrim.busy::after{content:'';position:absolute;left:50%;top:50%;width:2.6rem;height:2.6rem;margin:-1.3rem 0 0 -1.3rem;border:.22rem solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:rot .8s linear infinite}
+body.fv-open main,body.fv-open #ps,body.fv-open #bg,body.fv-open #credit{visibility:hidden}
 @keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
 .dlg h3{font-size:1.3rem;font-weight:700;margin-bottom:1rem}
 .dlg h4,.sp h4{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.55);margin:1.4rem 0 .6rem}
@@ -138,7 +142,8 @@ input.in.f.on{box-shadow:0 0 0 .18rem var(--acc)}
 .ai.add .aic{background:rgba(255,255,255,.1);border:1px dashed rgba(255,255,255,.35)}
 .urlrow{display:flex;gap:.6rem;align-items:center;margin-top:1rem}.urlrow input{flex:1}
 /* экран настроек — как в tvOS: слева большая иконка раздела, справа список строк */
-.sp{position:fixed;inset:0;z-index:15;background:rgba(6,8,13,.7);display:none;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);animation:spIn .3s cubic-bezier(.2,.9,.3,1)}
+.sp{position:fixed;inset:0;z-index:15;background:rgba(6,8,13,.7);display:none;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.sp.in{animation:spIn .3s cubic-bezier(.2,.9,.3,1);will-change:transform,opacity}
 .sp.show{display:grid}
 body.sp-open main,body.sp-open #credit,body.sp-open #ps{visibility:hidden}
 body.saving #ps{visibility:hidden}
@@ -299,8 +304,10 @@ body.lay-ps main{display:none}
 /* полноэкранные окна виджетов */
 .dlg.full{width:100vw;height:100vh;max-height:100vh;max-width:none;border-radius:0;border:0;padding:2.6rem 4rem 3rem;position:relative;
   background:radial-gradient(120% 90% at 0% 0%,rgba(40,60,110,.55),transparent 60%),radial-gradient(90% 80% at 100% 100%,rgba(120,40,90,.35),transparent 60%),#0c0e14;
-  animation:fvin .35s cubic-bezier(.2,.9,.3,1)}
-@keyframes fvin{from{transform:scale(.9) translateY(4%);opacity:0;border-radius:2rem}to{transform:none;opacity:1}}
+  box-shadow:none}
+.dlg.full.in{animation:fvin .32s cubic-bezier(.2,.9,.3,1)}
+@keyframes fvin{from{transform:scale(.95);opacity:0}to{transform:none;opacity:1}}
+body.frost .dlg.full{-webkit-backdrop-filter:none;backdrop-filter:none}
 .fvx{position:absolute;left:1.2rem;top:1.2rem;width:2.8rem;height:2.8rem;border-radius:50%;border:1px solid var(--edge);background:var(--glass);display:grid;place-items:center;cursor:pointer;z-index:2;transition:transform .2s}
 .fvx svg{width:1.3rem;height:1.3rem}.fvx.f.on{background:#fff;color:#111;transform:scale(1.1)}
 .fvh{display:flex;align-items:baseline;gap:1.2rem;margin:0 0 1.6rem 1.6rem}.fvh h2{font-size:2.4rem;font-weight:700;letter-spacing:-.01em;text-transform:none}
@@ -590,13 +597,44 @@ $('#gearBtn').onclick = () => OWN ? openSP() : settingsDialog();
 
 /* ---------- окна ---------- */
 let dlgOpen = false, afterDlg = null;
+/* Плавное открытие: сначала окно собирается невидимым (вёрстка, картинки декодируются),
+   и только когда всё готово — одна лёгкая анимация (только прозрачность и масштаб, на видеочипе). */
+const IMG_OK = new Set();
+function preloadImgs(root, ms){
+  const urls = new Set();
+  root.querySelectorAll('img[src]').forEach(i => urls.add(i.src));
+  root.querySelectorAll('[style*="url("]').forEach(el => { const re = /url\(['"]?([^'")]+)['"]?\)/g; let m; while ((m = re.exec(el.getAttribute('style')))) urls.add(m[1]); });
+  const todo = [...urls].filter(u => u && !IMG_OK.has(u) && !u.startsWith('data:')).slice(0, 14);
+  if (!todo.length) return Promise.resolve();
+  const one = u => new Promise(ok => { const im = new Image(); im.onload = () => { IMG_OK.add(u); (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(ok); }; im.onerror = () => { IMG_OK.add(u); ok(); }; im.src = u; });
+  return Promise.race([Promise.all(todo.map(one)), new Promise(ok => setTimeout(ok, ms || 700))]);
+}
+const frames2 = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+async function reveal(el, busyEl, after){
+  const tok = el._rt = (el._rt || 0) + 1;
+  el.classList.remove('in'); el.classList.add('prep');
+  const spin = setTimeout(() => busyEl && busyEl.classList.add('busy'), 160);   // долго — покажем крутилку, а не дёрганье
+  await preloadImgs(el); await frames2();
+  clearTimeout(spin); if (busyEl) busyEl.classList.remove('busy');
+  if (tok !== el._rt) return false;
+  el.classList.remove('prep'); el.classList.add('in');
+  setTimeout(() => { el.classList.remove('in'); if (after) after(); }, 420);
+  return true;
+}
 function openDlg(html, focus, cls){
-  $('#dlg').innerHTML = html; $('#dlg').className = 'dlg' + (cls ? ' ' + cls : ''); $('#scrim').classList.add('show'); dlgOpen = true;
-  setTimeout(() => focusSel(focus || '#dlg .f'), 30);
+  const d = $('#dlg'), wasOpen = dlgOpen && $('#scrim').classList.contains('show');
+  const wasFull = d.classList.contains('full');
+  d.innerHTML = html; d.className = 'dlg' + (cls ? ' ' + cls : ''); dlgOpen = true;
+  if (!d.classList.contains('full')) document.body.classList.remove('fv-open');
+  const fs = () => setTimeout(() => focusSel(focus || '#dlg .f'), 0);
+  if (wasOpen && wasFull === d.classList.contains('full')) { fs(); return; }       // окно уже на экране — просто меняем содержимое, без повторной анимации
+  $('#scrim').classList.add('show');
+  fs();
+  reveal(d, $('#scrim'), () => { if (dlgOpen && d.classList.contains('full')) document.body.classList.add('fv-open'); });
 }
 function closeDlg(){
   if (!dlgOpen) return false;
-  $('#scrim').classList.remove('show'); dlgOpen = false; fvBack = null; $('#dlg').dataset.fv = '';
+  $('#scrim').classList.remove('show'); dlgOpen = false; fvBack = null; $('#dlg')._rt = ($('#dlg')._rt || 0) + 1; document.body.classList.remove('fv-open'); $('#dlg').dataset.fv = '';
   const back = lastMainFocus; setTimeout(() => { if (back && document.body.contains(back)) setFocus(back); else focusFirst(); }, 20);
   if (pendingReload) { pendingReload = false; setTimeout(() => B.reload(), 300); }
   return true;
@@ -828,8 +866,11 @@ const lbl = (list, cur) => (list.find(x => x[0] === cur) || list[0])[1];
 
 function openSP(sec){
   closeDlg(); spOpen = true; spSec = sec || null; spLast = '';
-  $('#sp').classList.add('show'); document.body.classList.add('sp-open');
+  const was = $('#sp').classList.contains('show');
+  $('#sp').classList.add('show');
+  if (!was) $('#sp').classList.add('prep');
   renderSP(true);
+  if (!was) reveal($('#sp'), null).then(() => document.body.classList.add('sp-open')); else document.body.classList.add('sp-open');
   clearInterval(spTimer); spTimer = setInterval(() => { if (spOpen && !dlgOpen && spSec) renderSP(false, true); }, 4000);
 }
 function closeSP(){
