@@ -350,7 +350,11 @@ public class Box {
     }
 
     // ---------- свои системные настройки (версия моста 2) ----------
-    @JavascriptInterface public int caps() { return 13; }
+    @JavascriptInterface public int caps() { return 14; }
+    @JavascriptInterface public void sfx(String w) { Sfx.play(w); }
+    @JavascriptInterface public void setSfx(boolean on) { Updater.prefs(a).edit().putBoolean("sfx", on).apply(); }
+    @JavascriptInterface public boolean ring() { return VolumeService.ringPref(a); }
+    @JavascriptInterface public void setRing(boolean on) { Updater.prefs(a).edit().putBoolean("ring", on).apply(); }
 
     /** Команда системной службе (root). */
     @JavascriptInterface public void sys(String cmd) { if (cmd != null && cmd.length() < 200) Power.daemon(cmd); }

@@ -215,6 +215,7 @@ final class SysTune {
     /** При загрузке — вернуть выбранный режим. */
     static void restore() {
         try { imeFix(); } catch (Throwable ignored) { }
+        sh("settings put system sound_effects_enabled 0");      // системные щелчки Android — выключены, у Media Station свои мягкие
         String m = read(MODE);
         if (m.length() > 0) apply(m);
     }

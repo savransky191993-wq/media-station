@@ -89,7 +89,125 @@ public class VolumeService extends AccessibilityService {
             if (p.equals(getPackageName()) && !cls.endsWith("Activity")) return;
             if (hud != null && p.equals(getPackageName()) && !cls.startsWith(getPackageName())) return;
             fg = p;
+            h.post(new Runnable() { public void run() { hideRing(); } });
+            return;
         }
+        int t = e.getEventType();
+        if (t == AccessibilityEvent.TYPE_VIEW_FOCUSED) {
+            final android.view.accessibility.AccessibilityNodeInfo n = e.getSource();
+            if (n == null) return;
+            h.post(new Runnable() { public void run() { ringOn(n); } });
+        } else if (t == AccessibilityEvent.TYPE_VIEW_SCROLLED) {
+            h.post(new Runnable() { public void run() { ringRefresh(); } });
+        }
+    }
+
+    // ---------- подсветка выбранного в чужих приложениях ----------
+    private static volatile long lastKeyAt = 0;
+    private View ring;
+    private android.view.accessibility.AccessibilityNodeInfo ringNode;
+    private boolean ringEdit;
+    private final Runnable ringIdle = new Runnable() { public void run() { if (!ringEdit) hideRing(); } };
+
+    static boolean ringPref(Context c) { return Updater.prefs(c).getBoolean("ring", true); }
+
+    private void ringOn(android.view.accessibility.AccessibilityNodeInfo n) {
+        if (wm == null || !ringPref(this)) return;
+        CharSequence pk = n.getPackageName();
+        if (pk != null && pk.toString().equals(getPackageName())) { hideRing(); return; }   // у Media Station своя подсветка
+        boolean edit = n.isEditable();
+        if (!edit && System.currentTimeMillis() - lastKeyAt > 1500) { hideRing(); return; }  // мышью — подсветка не нужна
+        ringNode = n;
+        ringEdit = edit;
+        placeRing();
+    }
+
+    private void ringRefresh() {
+        if (ringNode == null) return;
+        try { if (!ringNode.refresh() || !ringNode.isFocused()) { hideRing(); return; } } catch (Throwable e) { hideRing(); return; }
+        placeRing();
+    }
+
+    private void placeRing() {
+        android.graphics.Rect r = new android.graphics.Rect();
+        ringNode.getBoundsInScreen(r);
+        if (r.width() < 8 || r.height() < 8) { hideRing(); return; }
+        final float k = getResources().getDisplayMetrics().widthPixels / 1920f;
+        int pad = (int) (8 * k), lab = ringEdit ? (int) (46 * k) : 0;
+        WindowManager.LayoutParams lp;
+        if (ring == null) {
+            ring = new View(this) {
+                final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+                @Override protected void onDraw(Canvas c) {
+                    float kk = getResources().getDisplayMetrics().widthPixels / 1920f, pd = 8 * kk;
+                    float lb = ringEdit ? 46 * kk : 0;
+                    RectF b = new RectF(pd, pd, getWidth() - pd, getHeight() - pd - lb);
+                    p.setStyle(Paint.Style.STROKE);
+                    p.setColor(Color.argb(70, 47, 215, 149)); p.setStrokeWidth(12 * kk); c.drawRoundRect(b, 16 * kk, 16 * kk, p);
+                    p.setColor(Color.rgb(47, 215, 149)); p.setStrokeWidth(4 * kk); c.drawRoundRect(b, 14 * kk, 14 * kk, p);
+                    if (ringEdit) {
+                        String t = "✎  поле ввода — печатай с телефона или клавиатурой";
+                        p.setStyle(Paint.Style.FILL); p.setTextSize(20 * kk);
+                        float tw = p.measureText(t), x = pd, y = getHeight() - lb + 8 * kk;
+                        p.setColor(Color.rgb(47, 215, 149));
+                        c.drawRoundRect(new RectF(x, y, x + tw + 28 * kk, y + 34 * kk), 17 * kk, 17 * kk, p);
+                        p.setColor(Color.rgb(3, 23, 14)); c.drawText(t, x + 14 * kk, y + 24 * kk, p);
+                    }
+                }
+            };
+            lp = new WindowManager.LayoutParams(1, 1, 2032,
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                    PixelFormat.TRANSLUCENT);
+            lp.gravity = android.view.Gravity.TOP | android.view.Gravity.LEFT;
+        } else lp = (WindowManager.LayoutParams) ring.getLayoutParams();
+        lp.x = r.left - pad; lp.y = r.top - pad; lp.width = r.width() + pad * 2; lp.height = r.height() + pad * 2 + lab;
+        try {
+            if (ring.getParent() == null) wm.addView(ring, lp); else wm.updateViewLayout(ring, lp);
+            ring.invalidate();
+        } catch (Throwable ignored) { }
+        h.removeCallbacks(ringIdle);
+        h.postDelayed(ringIdle, 6000);
+    }
+
+    private void hideRing() {
+        ringNode = null;
+        h.removeCallbacks(ringIdle);
+        if (ring != null) { try { wm.removeView(ring); } catch (Throwable ignored) { } ring = null; }
+    }
+
+    /** Найти поле ввода на экране (сначала выбранное, потом поиск, потом первое видимое). */
+    private android.view.accessibility.AccessibilityNodeInfo findField() {
+        android.view.accessibility.AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root == null) return null;
+        android.view.accessibility.AccessibilityNodeInfo f = root.findFocus(android.view.accessibility.AccessibilityNodeInfo.FOCUS_INPUT);
+        if (f != null && f.isEditable()) return f;
+        java.util.ArrayDeque<android.view.accessibility.AccessibilityNodeInfo> q = new java.util.ArrayDeque<android.view.accessibility.AccessibilityNodeInfo>();
+        q.add(root);
+        android.view.accessibility.AccessibilityNodeInfo first = null;
+        int seen = 0;
+        while (!q.isEmpty() && seen++ < 1500) {
+            android.view.accessibility.AccessibilityNodeInfo n = q.poll();
+            if (n == null) continue;
+            if (n.isEditable() && n.isVisibleToUser()) {
+                String id = (n.getViewIdResourceName() + " " + n.getText() + " " + n.getContentDescription()).toLowerCase();
+                if (id.contains("search") || id.contains("поиск") || id.contains("query")) return n;
+                if (first == null) first = n;
+            }
+            for (int i = 0; i < n.getChildCount(); i++) q.add(n.getChild(i));
+        }
+        return first;
+    }
+
+    private android.view.accessibility.AccessibilityNodeInfo grabField() {
+        android.view.accessibility.AccessibilityNodeInfo n = findField();
+        if (n == null) return null;
+        if (!n.isFocused()) {
+            n.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK);
+            n.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_FOCUS);
+        }
+        lastKeyAt = System.currentTimeMillis();
+        ringNode = n; ringEdit = true; placeRing();
+        return n;
     }
 
     @Override
@@ -97,6 +215,12 @@ public class VolumeService extends AccessibilityService {
 
     @Override
     protected boolean onKeyEvent(KeyEvent e) {
+        int kc = e.getKeyCode();
+        if (e.getAction() == KeyEvent.ACTION_DOWN && (kc >= KeyEvent.KEYCODE_DPAD_UP && kc <= KeyEvent.KEYCODE_DPAD_CENTER || kc == KeyEvent.KEYCODE_ENTER || kc == KeyEvent.KEYCODE_BACK)) {
+            lastKeyAt = System.currentTimeMillis();
+            if (ownScreens == 0 && Updater.prefs(this).getBoolean("sfx", true))
+                Sfx.play(kc == KeyEvent.KEYCODE_BACK ? "back" : kc == KeyEvent.KEYCODE_DPAD_CENTER || kc == KeyEvent.KEYCODE_ENTER ? "tap" : "tick");
+        }
         // кнопка 8 мыши («Назад»): короткое нажатие — «Назад», удержание — голос (удержание ловит служба колеса)
         if (e.getKeyCode() == KeyEvent.KEYCODE_BACK && (e.getSource() & android.view.InputDevice.SOURCE_MOUSE) == android.view.InputDevice.SOURCE_MOUSE
                 && WheelDaemonSeen.alive()) {
@@ -169,7 +293,7 @@ public class VolumeService extends AccessibilityService {
                             } });
                             continue;
                         }
-                        if (s.startsWith("rpin:") || s.startsWith("rpaired:") || s.startsWith("vol:") || s.startsWith("rtext:") || s.startsWith("rcur:")) {
+                        if (s.equals("rfield") || s.startsWith("rpin:") || s.startsWith("rpaired:") || s.startsWith("vol:") || s.startsWith("rtext:") || s.startsWith("rcur:")) {
                             final String msg = s;
                             h.post(new Runnable() { public void run() { remote(msg); } });
                             continue;
@@ -242,18 +366,24 @@ public class VolumeService extends AccessibilityService {
             String t = "";
             try { t = new String(android.util.Base64.decode(m.substring(7), android.util.Base64.DEFAULT), "UTF-8"); } catch (Throwable ignored) { }
             if (ownScreens > 0) { Events.emit("rtext", "{\"v\":" + Json.q(t) + ",\"enter\":" + enter + "}"); return; }
+            SiteActivity site = SiteActivity.top;
+            if (site != null) { site.remoteText(t, enter); return; }
             boolean ok = false;
             try {
-                android.view.accessibility.AccessibilityNodeInfo root = getRootInActiveWindow();
-                android.view.accessibility.AccessibilityNodeInfo n = root == null ? null : root.findFocus(android.view.accessibility.AccessibilityNodeInfo.FOCUS_INPUT);
-                if (n != null && n.isEditable()) {
+                android.view.accessibility.AccessibilityNodeInfo n = grabField();
+                if (n != null) {
                     android.os.Bundle a = new android.os.Bundle();
                     a.putCharSequence(android.view.accessibility.AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, t);
                     ok = n.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SET_TEXT, a);
                 }
             } catch (Throwable ignored) { }
-            if (!ok) showCard("Сначала выбери поле ввода на экране", 2500);
+            if (!ok) showCard("На экране нет поля для ввода", 2500);
             else if (enter) Power.daemon("key:enter");
+        } else if (m.equals("rfield")) {
+            if (ownScreens > 0) { Events.emit("rfield", "{}"); return; }
+            SiteActivity site = SiteActivity.top;
+            if (site != null) { site.remoteField(); return; }
+            if (grabField() == null) showCard("На экране нет поля для ввода", 2500);
         } else if (m.startsWith("rcur:")) {
             String[] p = m.substring(5).split(",");
             try { cursorAt(Integer.parseInt(p[0]), Integer.parseInt(p[1])); } catch (Throwable ignored) { }

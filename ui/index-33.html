@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="ui-ver" content="32">
+<meta name="ui-ver" content="33">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Savransky Media Station</title>
 <style>
@@ -1026,6 +1026,8 @@ const SP = {
       + (heli ? (curId === heli.id ? R('kHeliO', 'HeliBoard', '<span class="ok">основная</span> · настроить языки и вид', {act:'kHeliO'})
                                    : R('kHeli', 'Сделать HeliBoard основной', 'одно нажатие', {act:'kHeli', arg:heli.id}) + R('kHeliO', 'Настроить HeliBoard', 'языки, тема, размер', {act:'kHeliO'}))
               : R('kHeliI', 'Установить HeliBoard', 'красивая клавиатура: русский язык, управление пультом, без интернета', {act:'kHeliI'}))
+      + R('kRing', 'Подсветка в приложениях', (B.ring ? B.ring() : true) ? '<span class="ok">включена</span>' : 'выкл', {act:'kRing'})
+      + H('Зелёная рамка вокруг выбранного поля и кнопки в любых приложениях — видно, куда попадёшь стрелками и куда пойдёт текст.')
       + R('kSys', 'Все клавиатуры', 'системные настройки', {act:'kSys', chev:true})
       + H('HeliBoard — открытая клавиатура без рекламы и слежки. После установки включится сама. Русский добавляется в её настройках: «Языки и раскладки» → «+».');
   },
@@ -1110,7 +1112,10 @@ const SP = {
     return R('volRow', 'Громкость', `<span class="slider"><i style="width:${V.muted?0:p}%"></i></span> ${V.muted?'выкл':p+'%'}`, {act:'volClick', extra:'data-slider="vol"'})
       + H('Стрелками ← → на этой строке — тише и громче. Мышкой — нажми на полосу.')
       + R('mute', 'Звук', V.muted ? 'Выключен' : '<span class="ok">Включён</span>', {act:'mute'})
-      + H('Звук идёт по HDMI в телевизор или проектор, а если подключены Bluetooth-наушники — в них.');
+      + H('Звук идёт по HDMI в телевизор или проектор, а если подключены Bluetooth-наушники — в них.')
+      + G('Звуки нажатий')
+      + R('sfx', 'Звуки нажатий', S.sfx === false ? 'выкл' : '<span class="ok">мягкие</span>', {act:'sfx'})
+      + H('Тихий «тик» при перемещении и мягкий «тап» при выборе — вместо системных щелчков Android. Работает и в приложениях.');
   },
   display(){
     const D = J('display', {w:0,h:0,hz:0,timeout:-1,canWrite:true});
@@ -1381,6 +1386,8 @@ $('#spBody').addEventListener('click', async e => {
     case 'kHeli': sys('ime:' + arg); toast('HeliBoard — основная клавиатура'); setTimeout(() => { spLast = ''; spRefresh('keys'); }, 800); break;
     case 'kHeliO': B.launch('helium314.keyboard'); break;
     case 'rmForget': confirmDlg('Отключить все телефоны? Пульт на них перестанет работать, пока снова не введёшь код.', () => { sys('rforget'); toast('Телефоны отключены'); setTimeout(remPoll, 500); }); break;
+    case 'sfx': S.sfx = S.sfx === false; save(); if (B.setSfx) B.setSfx(S.sfx !== false); if (S.sfx !== false) sfx('tap'); spLast = ''; spRefresh('sound'); break;
+    case 'kRing': if (B.setRing) { const on = !(B.ring ? B.ring() : true); B.setRing(on); toast(on ? 'Подсветка включена' : 'Подсветка выключена'); } spLast = ''; spRefresh('keys'); break;
     case 'kSys': B.settings('ime'); break;
     case 'kShow': sys('imefix'); toast('Экранная клавиатура будет появляться всегда'); setTimeout(() => { spLast = ''; spRefresh('keys'); }, 900); break;
     case 'pTA': { const P = J('powerState', {}); B.setTimerAction(P.timerAction === 'off' ? 'sleep' : 'off'); spLast = ''; spRefresh('power'); break; }
@@ -1468,6 +1475,7 @@ function mouseBackGuard(){
   if (mBack.length >= 3) { mBack = []; return false; }
   toast(`Проверка кнопок · нажми «Назад» ещё ${3 - mBack.length === 1 ? 'раз' : '2 раза'}, чтобы выйти`); return true;
 }
+document.addEventListener('click', e => { if (e.isTrusted && e.detail > 0 && e.target.closest && e.target.closest('.f')) sfx('tap'); }, true);
 document.addEventListener('mouseover', e => { hoverEl = e.target; }, true);
 /* колёса: вертикальное — прокрутка; боковое (горизонтальное) — громкость или листание */
 document.addEventListener('wheel', e => {
@@ -1559,7 +1567,7 @@ $('#psGear').onclick = () => OWN ? openSP() : settingsDialog();
 $('#psMic').onclick = () => voiceToggle();
 $('#psPow').onclick = () => openSP('power');
 $('#psRun').onclick = () => runningDialog();
-setTimeout(() => sys('imefix'), 4000);   // экранная клавиатура в приложениях — всегда разрешена
+setTimeout(() => { sys('imefix'); if (B.setSfx) B.setSfx(S.sfx !== false); }, 4000);   // экранная клавиатура в приложениях — всегда разрешена
 
 /* ---------- магазин F-Droid ---------- */
 const FDROID = 'org.fdroid.fdroid';
@@ -2218,6 +2226,12 @@ window.boxEvent = function(name, d){
     voUI('Скачиваю распознавание речи…', d.total ? Math.round(d.done * 100 / d.total) + '%' : Math.round(d.done / 1048576) + ' МБ', true); return;
   }
   if (name === 'http') { const f = HTTP_WAIT[d.id]; if (f) f(d); return; }
+  if (name === 'rfield') {
+    if (OSK.on) return;
+    const i = [...document.querySelectorAll(dlgOpen ? '#dlg input.in' : 'input.in')].find(x => x.offsetParent);
+    if (i) { setFocus(i); oskOpen(i); } else toast('Здесь нет поля для ввода');
+    return;
+  }
   if (name === 'rtext') {
     const v = d.v || '';
     if (OSK.on && OSK.el) { OSK.el.value = v; OSK.el.dispatchEvent(new Event('input', {bubbles:true})); oskPreview(); if (d.enter) oskClose(true); return; }
@@ -2246,6 +2260,7 @@ window.boxEvent = function(name, d){
   if (name === 'perm' && 'mic' in d) { if (d.mic && V.waitPerm) { V.waitPerm = false; voiceListen(); } else if (!d.mic) { voUI('Без микрофона голос не работает', '', true); voHide(2500); } return; }
   if (name === 'perm') { if (d.location) { try { B.wifiScan(); B.btScan && spSec === 'bt' && B.btScan(); } catch(e) {} } spRefresh(); return; }
   if (name === 'back' && (V.on || $('#vo').classList.contains('show'))) { voiceStop(); voHide(); return; }
+  if (name === 'back') sfx('back');
   if (name === 'back') { if (saverOn) { hideSaver(); return; } if (oskClose()) return; if (dlgOpen && fvBack) { fvBack(); return; } if (closeDlg()) return; if (spOpen && spSec === 'mouse' && mouseBackGuard()) return; if (closeSP()) return; if (editing) { editing = false; renderWatch(); focusSel('#editBtn'); return; } window.scrollTo({top:0,behavior:'smooth'}); focusFirst(); return; }
   if (name === 'home') { hideSaver(); closeDlg(); spSec = null; closeSP(); editing = false; renderWatch(); window.scrollTo({top:0}); focusFirst(); return; }
   if (name === 'menu') { OWN ? openSP() : settingsDialog(); return; }
@@ -2307,6 +2322,8 @@ const focusSel = s => { const el = document.querySelector(s); if (el) setFocus(e
 const focusFirst = () => { if (LAYOUT() === 'ps') { focusSel('#prow .pt'); return; } focusSel('#grid .tile'); window.scrollTo({top:0}); };
 function restoreFocus(){ if (cur && document.body.contains(cur)) setFocus(cur); else focusFirst(); }
 
+/* мягкие звуки нажатий (синтезирует приложение) */
+function sfx(w){ if (S.sfx !== false && typeof B.sfx === 'function') try { B.sfx(w); } catch(e) {} }
 function move(dir){
   const els = scopeEls(); if (!cur || !els.includes(cur)) { setFocus(els[0]); return; }
   const a = cur.getBoundingClientRect(), ax = a.left + a.width/2, ay = a.top + a.height/2;
@@ -2340,7 +2357,7 @@ function move(dir){
     pool = cands.filter(c => c.main <= near + a.height * 0.6);
     pool.sort((x, y) => x.side - y.side);
   }
-  setFocus(pool[0].el);
+  setFocus(pool[0].el); sfx('tick');
 }
 document.addEventListener('keydown', e => {
   wake();
@@ -2350,7 +2367,7 @@ document.addEventListener('keydown', e => {
     if (inInput && (k === 'ArrowLeft' || k === 'ArrowRight')) return;
     e.preventDefault(); move(map[k]); return;
   }
-  if ((k === 'Enter' || k === ' ' || k === 'NumpadEnter') && cur && !inInput) { e.preventDefault(); cur.click(); return; }
+  if ((k === 'Enter' || k === ' ' || k === 'NumpadEnter') && cur && !inInput) { e.preventDefault(); sfx('tap'); cur.click(); return; }
   if (k === 'Enter' && inInput) { e.preventDefault(); if (e.isTrusted && !OSK.on) oskOpen(document.activeElement); else move('D'); return; }
   if (k === 'Escape' || k === 'Backspace' && !inInput) { e.preventDefault(); window.boxEvent('back'); }
 });

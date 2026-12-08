@@ -108,7 +108,7 @@ header .tt{flex:1;line-height:1.1}header .tt b{display:block;font-size:13px;lett
 <div class="sheet" id="kb"><h3><span>Текст на телевизор</span><button class="ghost" id="kbX">Готово</button></h3>
   <input id="kbIn" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Начни печатать…" enterkeyhint="send">
   <div class="row"><button class="b" id="kbClr"><small>Стереть</small></button><button class="b acc" id="kbGo"><small>Отправить ↵</small></button></div>
-  <p>Текст сразу появляется в выбранном поле на телевизоре: поиск YouTube, браузер, адрес сайта.</p></div>
+  <p>На телевизоре само выберется поле ввода (поиск, адрес) — оно подсветится зелёным. Текст появляется там сразу, пока печатаешь.</p></div>
 
 <div class="menu" id="menu"><div class="sheet"><h3><span>Питание</span></h3>
   <button class="b" id="mSleep">Усыпить приставку</button><button class="b" id="mWake">Разбудить</button><button class="b" id="mX">Отмена</button></div></div>
@@ -237,7 +237,7 @@ if (localStorage.getItem('ms_v') === 'keys') document.querySelector('.seg [data-
 /* ---- текст ---- */
 let tt = null;
 const sendText = enter => { clearTimeout(tt); cmd('t', {v:$('#kbIn').value, enter: enter ? 1 : 0}); };
-$('#kbBtn').onclick = () => { $('#kb').classList.add('show'); $('#kbIn').value = ''; setTimeout(() => $('#kbIn').focus(), 50); };
+$('#kbBtn').onclick = () => { $('#kb').classList.add('show'); $('#kbIn').value = ''; cmd('field'); setTimeout(() => $('#kbIn').focus(), 50); };
 $('#kbX').onclick = () => { $('#kb').classList.remove('show'); $('#kbIn').blur(); };
 $('#kbIn').addEventListener('input', () => { clearTimeout(tt); tt = setTimeout(() => sendText(false), 250); });
 $('#kbIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sendText(true); toast('Отправлено'); } });

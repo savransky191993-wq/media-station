@@ -236,6 +236,7 @@ final class Remote {
             try { toApp("rtext:" + ("1".equals(p.get("enter")) ? "1" : "0") + android.util.Base64.encodeToString(v.getBytes("UTF-8"), android.util.Base64.NO_WRAP)); } catch (Throwable ignored) { }
             return "{\"ok\":true}";
         }
+        if (a.equals("field")) { toApp("rfield"); return "{\"ok\":true}"; }
         if (a.equals("sleep")) { SysTune.sh("input keyevent 223"); return "{\"ok\":true}"; }
         if (a.equals("wake")) { Inject.key("wake"); return "{\"ok\":true}"; }
         return "{\"ok\":false}";

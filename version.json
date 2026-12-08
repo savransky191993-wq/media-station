@@ -1,8 +1,8 @@
 {
- "ui": 32,
- "apk": 40,
- "ui_file": "ui/index-32.html",
- "apk_file": "app/media-station-40.apk",
- "notes": "Пульт в телефоне: тачпад, кнопки, громкость и ввод текста с iPhone",
- "released": "2026-12-08 12:40"
+ "ui": 33,
+ "apk": 41,
+ "ui_file": "ui/index-33.html",
+ "apk_file": "app/media-station-41.apk",
+ "notes": "Курсор стрелками на сайтах, подсветка полей, текст с телефона сам находит поле, мягкие звуки нажатий",
+ "released": "2026-12-08 12:30"
 }
