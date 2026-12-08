@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="ui-ver" content="29">
+<meta name="ui-ver" content="30">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Savransky Media Station</title>
 <style>
@@ -986,7 +986,8 @@ const SP = {
   },
   keys(){
     const L = (typeof B.imes === 'function' ? B.imes() : '').split('\n'), curId = L[0] || '';
-    const list = L.slice(1).filter(Boolean).map(x => { const i = x.indexOf('|'); return {id:x.slice(0, i), n:x.slice(i + 1)}; });
+    const meta = (L.find(x => x.startsWith('#show|')) || '#show|0|false').split('|'), showHard = meta[1] === '1', hardKb = meta[2] === 'true';
+    const list = L.slice(1).filter(x => x && !x.startsWith('#')).map(x => { const i = x.indexOf('|'); return {id:x.slice(0, i), n:x.slice(i + 1)}; });
     const heli = list.find(x => x.id.startsWith('helium314.keyboard/'));
     const curName = (list.find(x => x.id === curId) || {}).n || curId || 'не выбрана';
     return G('В Media Station')
@@ -994,6 +995,7 @@ const SP = {
       + H('Выезжает сама, когда нужно что-то ввести. Стрелки — выбрать клавишу, OK — нажать, «Назад» — спрятать. Мышью — просто кликай по клавишам.')
       + G('В приложениях и на сайтах')
       + R('kCur', 'Сейчас включена', esc(curName), {plain:true})
+      + R('kShow', 'Показывать на экране', showHard ? '<span class="ok">всегда</span>' : (hardKb ? '<span class="warn">скрыта — мышь считается клавиатурой</span> · включить' : 'включить'), {act:'kShow'})
       + (heli ? (curId === heli.id ? R('kHeliO', 'HeliBoard', '<span class="ok">основная</span> · настроить языки и вид', {act:'kHeliO'})
                                    : R('kHeli', 'Сделать HeliBoard основной', 'одно нажатие', {act:'kHeli', arg:heli.id}) + R('kHeliO', 'Настроить HeliBoard', 'языки, тема, размер', {act:'kHeliO'}))
               : R('kHeliI', 'Установить HeliBoard', 'красивая клавиатура: русский язык, управление пультом, без интернета', {act:'kHeliI'}))
@@ -1352,6 +1354,7 @@ $('#spBody').addEventListener('click', async e => {
     case 'kHeli': sys('ime:' + arg); toast('HeliBoard — основная клавиатура'); setTimeout(() => { spLast = ''; spRefresh('keys'); }, 800); break;
     case 'kHeliO': B.launch('helium314.keyboard'); break;
     case 'kSys': B.settings('ime'); break;
+    case 'kShow': sys('imefix'); toast('Экранная клавиатура будет появляться всегда'); setTimeout(() => { spLast = ''; spRefresh('keys'); }, 900); break;
     case 'pTA': { const P = J('powerState', {}); B.setTimerAction(P.timerAction === 'off' ? 'sleep' : 'off'); spLast = ''; spRefresh('power'); break; }
     case 'pIdle': { const o = [0,30,60,120,180], P = J('powerState', {}); B.setIdleSleep(o[(o.indexOf(P.idleMin || 0) + 1) % o.length]); spLast = ''; spRefresh('power'); break; }
     case 'pTv': { const P = J('powerState', {}); B.setTvOff(!P.tvOff); toast(!P.tvOff ? 'Будет засыпать вместе с телевизором' : 'Выключено'); spLast = ''; spRefresh('power'); break; }
@@ -1528,6 +1531,7 @@ $('#psGear').onclick = () => OWN ? openSP() : settingsDialog();
 $('#psMic').onclick = () => voiceToggle();
 $('#psPow').onclick = () => openSP('power');
 $('#psRun').onclick = () => runningDialog();
+setTimeout(() => sys('imefix'), 4000);   // экранная клавиатура в приложениях — всегда разрешена
 
 /* ---------- магазин F-Droid ---------- */
 const FDROID = 'org.fdroid.fdroid';

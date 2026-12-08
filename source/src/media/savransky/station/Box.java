@@ -380,6 +380,8 @@ public class Box {
         try {
             String cur = android.provider.Settings.Secure.getString(a.getContentResolver(), android.provider.Settings.Secure.DEFAULT_INPUT_METHOD);
             b.append(cur == null ? "" : cur).append('\n');
+            b.append("#show|").append(android.provider.Settings.Secure.getInt(a.getContentResolver(), "show_ime_with_hard_keyboard", 0)).append('|')
+             .append(a.getResources().getConfiguration().keyboard != android.content.res.Configuration.KEYBOARD_NOKEYS).append('\n');
             android.view.inputmethod.InputMethodManager im = (android.view.inputmethod.InputMethodManager) a.getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
             for (android.view.inputmethod.InputMethodInfo i : im.getInputMethodList())
                 b.append(i.getId()).append('|').append(i.loadLabel(a.getPackageManager())).append('\n');

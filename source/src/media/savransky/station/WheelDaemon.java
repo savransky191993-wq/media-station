@@ -169,6 +169,7 @@ public final class WheelDaemon {
                     if (c.startsWith("ime:")) { SysTune.ime(c.substring(4)); continue; }
                     if (c.equals("compile")) { SysTune.compile(); continue; }
                     if (c.equals("trim")) { SysTune.trim(); continue; }
+                    if (c.equals("imefix")) { SysTune.imeFix(); continue; }
                     if (c.equals("mic1")) micStart(); else if (c.equals("mic0")) micStop();
                     else if (c.equals("sleep")) sh("input keyevent 223");
                     else if (c.equals("reboot")) sh("svc power reboot || reboot");

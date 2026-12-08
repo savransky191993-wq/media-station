@@ -191,8 +191,30 @@ final class SysTune {
     /** Освободить память: закрыть всё фоновое. */
     static void trim() { sh("am kill-all"); }
 
+    /**
+     * Экранная клавиатура в приложениях. Мышь Logitech (и многие пульты) представляется системе ещё и клавиатурой —
+     * тогда Android прячет экранную. Разрешаем показывать её всегда; если основная не выбрана — ставим первую доступную
+     * (HeliBoard, если установлена).
+     */
+    static void imeFix() {
+        sh("settings put secure show_ime_with_hard_keyboard 1");
+        String cur = sh("settings get secure default_input_method").trim();
+        String all = sh("ime list -a -s");
+        String heli = null, first = null;
+        for (String l : all.split("\n")) {
+            l = l.trim();
+            if (l.length() == 0 || !l.contains("/")) continue;
+            if (first == null) first = l;
+            if (l.startsWith("helium314.keyboard/")) heli = l;
+        }
+        String want = cur.length() == 0 || "null".equals(cur) || !all.contains(cur) ? (heli != null ? heli : first) : null;
+        if (want != null) ime(want);
+        System.out.println("mswheel: ime cur=" + cur + " set=" + want);
+    }
+
     /** При загрузке — вернуть выбранный режим. */
     static void restore() {
+        try { imeFix(); } catch (Throwable ignored) { }
         String m = read(MODE);
         if (m.length() > 0) apply(m);
     }
