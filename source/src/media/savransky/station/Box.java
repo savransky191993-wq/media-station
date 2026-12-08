@@ -227,6 +227,7 @@ public class Box {
         else if ("dev".equals(which)) act = Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS;
         else if ("unknown".equals(which)) act = "android.settings.MANAGE_UNKNOWN_APP_SOURCES";
         else if ("access".equals(which)) act = Settings.ACTION_ACCESSIBILITY_SETTINGS;
+        else if ("ime".equals(which)) act = Settings.ACTION_INPUT_METHOD_SETTINGS;
         if ("app".equals(which)) {                       // «О приложении» Media Station — там «Разрешить ограниченные настройки»
             Intent d = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.getPackageName()));
             d.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -349,7 +350,42 @@ public class Box {
     }
 
     // ---------- свои системные настройки (версия моста 2) ----------
-    @JavascriptInterface public int caps() { return 12; }
+    @JavascriptInterface public int caps() { return 13; }
+
+    /** Команда системной службе (root). */
+    @JavascriptInterface public void sys(String cmd) { if (cmd != null && cmd.length() < 200) Power.daemon(cmd); }
+
+    /** Вопрос системной службе: ответ придёт событием "sysq" {id, ok, body}. */
+    @JavascriptInterface public void sysAsk(final String q, final String id) {
+        new Thread(new Runnable() { @Override public void run() {
+            String body = null;
+            try {
+                java.net.DatagramSocket d = new java.net.DatagramSocket();
+                d.setSoTimeout(5000);
+                byte[] b = q.getBytes("UTF-8");
+                d.send(new java.net.DatagramPacket(b, b.length, java.net.InetAddress.getByName("127.0.0.1"), WheelDaemon.CMD_PORT));
+                byte[] r = new byte[65535];
+                java.net.DatagramPacket p = new java.net.DatagramPacket(r, r.length);
+                d.receive(p);
+                body = new String(p.getData(), 0, p.getLength(), "UTF-8");
+                d.close();
+            } catch (Throwable ignored) { }
+            Events.emit("sysq", "{\"id\":" + Json.q(id) + ",\"ok\":" + (body != null) + ",\"body\":" + Json.q(body == null ? "" : body) + "}");
+        } }, "sysq").start();
+    }
+
+    /** Установленные клавиатуры: id|название по строке; первой — текущая. */
+    @JavascriptInterface public String imes() {
+        StringBuilder b = new StringBuilder();
+        try {
+            String cur = android.provider.Settings.Secure.getString(a.getContentResolver(), android.provider.Settings.Secure.DEFAULT_INPUT_METHOD);
+            b.append(cur == null ? "" : cur).append('\n');
+            android.view.inputmethod.InputMethodManager im = (android.view.inputmethod.InputMethodManager) a.getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
+            for (android.view.inputmethod.InputMethodInfo i : im.getInputMethodList())
+                b.append(i.getId()).append('|').append(i.loadLabel(a.getPackageManager())).append('\n');
+        } catch (Throwable ignored) { }
+        return b.toString();
+    }
     /** Открыть ссылку в подходящем приложении (YouTube-ссылки — в SmartTube, если он есть). */
     @JavascriptInterface public boolean view(String url, String pkgs) {
         Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));

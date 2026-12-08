@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="ui-ver" content="28">
+<meta name="ui-ver" content="29">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Savransky Media Station</title>
 <style>
@@ -362,6 +362,38 @@ body.frost .dlg.full{-webkit-backdrop-filter:none;backdrop-filter:none}
 .mc .dice{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:3.4rem}
 .mc.f.on{transform:scale(1.05);box-shadow:0 0 0 .2rem #fff,0 1.5rem 3rem rgba(0,0,0,.5);z-index:1}
 .wd .empty{font-size:.75rem}
+.membar{height:.5rem;border-radius:99rem;background:rgba(255,255,255,.1);overflow:hidden;margin:.2rem 0 .5rem}.membar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),#ffcc00)}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(24rem,1fr));gap:.8rem;margin-top:1rem}
+.rc{display:flex;align-items:center;gap:.9rem;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:1.1rem;padding:.7rem .9rem;transition:opacity .3s,transform .3s}
+.rc.gone{opacity:0;transform:scale(.9)}
+.rc .aic{width:3rem;height:3rem;border-radius:.8rem;overflow:hidden;display:grid;place-items:center;background:#2a2f3a;flex:none}.rc .aic img{width:100%;height:100%;object-fit:cover}
+.rc .rt{flex:1;min-width:0}.rc .rt b{display:block;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rc .rt small{font-size:.72rem;opacity:.6}
+.rc .btn{padding:.45rem .9rem}
+.cores{display:grid;grid-template-columns:repeat(8,1fr);gap:.4rem;margin:.3rem 0 .6rem}
+.core{background:rgba(255,255,255,.06);border-radius:.7rem;padding:.5rem .3rem;text-align:center;font-size:.66rem;color:rgba(255,255,255,.6)}
+.core b{display:block;font-size:.95rem;color:#fff;margin-top:.15rem}.core.off{opacity:.35}.core i{display:block;height:.25rem;border-radius:99rem;background:var(--acc);margin-top:.35rem}
+/* облегчённый режим: без плавных переходов */
+body.lite *,body.lite *::before,body.lite *::after{transition-duration:0s!important;animation-duration:0s!important;animation-delay:0s!important}
+body.lite .osk{transition:transform .15s!important}
+.rw .warn,.warn{color:var(--warn,#ffb020)}
+/* экранная клавиатура */
+.osk{position:fixed;left:50%;bottom:0;z-index:35;width:min(74rem,96vw);transform:translate(-50%,105%);transition:transform .28s cubic-bezier(.2,.9,.3,1);will-change:transform;
+  background:rgba(22,24,32,.97);border:1px solid var(--edge);border-bottom:0;border-radius:1.6rem 1.6rem 0 0;box-shadow:0 -1.5rem 4rem rgba(0,0,0,.55);padding:1rem 1.2rem 1.3rem}
+.osk.show{transform:translate(-50%,0)}
+.oskh{display:flex;align-items:center;gap:.8rem;margin-bottom:.8rem}
+.oskh .t{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.5);font-weight:700;white-space:nowrap}
+.oskv{flex:1;min-width:0;background:rgba(0,0,0,.4);border:1px solid var(--edge);border-radius:.9rem;padding:.6rem 1rem;font-size:1.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:left}
+.oskv .ph{color:rgba(255,255,255,.35)}
+.oskv .car{display:inline-block;width:2px;height:1.2em;background:var(--acc);vertical-align:-.2em;margin:0 1px;animation:blink 1s steps(2) infinite}
+.oskh .btn{padding:.5rem .9rem}
+.okr{display:flex;gap:.4rem;margin-top:.4rem;justify-content:center}
+.okey{flex:1 1 0;min-width:0;height:3.3rem;border:0;border-radius:.8rem;background:rgba(255,255,255,.09);color:#fff;font:inherit;font-size:1.2rem;font-weight:500;cursor:pointer;transition:transform .12s,background .12s}
+.okey.w15{flex-grow:1.5}.okey.w2{flex-grow:2;font-size:.9rem}.okey.sp{flex-grow:5;font-size:.8rem;color:rgba(255,255,255,.55)}
+.okey.sel{background:rgba(47,215,149,.35)}.okey.sel2{background:var(--acc);color:#03170e}
+.okey.go{background:var(--acc);color:#03170e;font-weight:700}
+.okey.f.on{background:#fff;color:#111;transform:scale(1.1);z-index:1;position:relative}
+body.osk-on .scrim{align-items:flex-start;padding-top:3vh}
+body.osk-on .dlg{max-height:50vh}
 /* уведомления */
 .toast{position:fixed;left:50%;bottom:2rem;transform:translate(-50%,1.5rem);opacity:0;visibility:hidden;background:rgba(30,32,42,.88);border:1px solid var(--edge);box-shadow:var(--hi);color:#fff;border-radius:99rem;padding:.7rem 1.4rem;font-size:.84rem;font-weight:500;
   transition:transform .3s cubic-bezier(.2,.9,.3,1.2),opacity .2s,visibility 0s linear .3s;z-index:40;max-width:80vw;text-align:center}
@@ -386,7 +418,7 @@ body.saving main{visibility:hidden;transition:visibility 0s 1.2s}
 <div id="credit"></div>
 <div id="ps">
   <div class="pbar"><div class="wm"><img alt="" src="data:image/webp;base64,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"><span><b>SAVRANSKY</b><i>MEDIA STATION</i></span></div>
-    <div class="pr"><span id="pwx"></span><span id="ptime">--:--</span><button class="ib f" id="psMic" aria-label="Голос"></button><button class="ib f" id="psPow" aria-label="Питание"></button><button class="ib f" id="psGear" aria-label="Настройки"></button></div></div>
+    <div class="pr"><span id="pwx"></span><span id="ptime">--:--</span><button class="ib f" id="psMic" aria-label="Голос"></button><button class="ib f" id="psRun" aria-label="Запущенные приложения"></button><button class="ib f" id="psPow" aria-label="Питание"></button><button class="ib f" id="psGear" aria-label="Настройки"></button></div></div>
   <div class="prow" id="prow"></div>
   <div class="phero"><div class="k" id="phK"></div><div class="n" id="phN"></div><div class="s" id="phS"></div>
     <div class="hint" id="phHint">Нажми — открыть · удерживай — изменить, переставить, убрать</div></div>
@@ -419,6 +451,7 @@ body.saving main{visibility:hidden;transition:visibility 0s 1.2s}
 
 <div class="sp" id="sp"><div class="left"><div class="big" id="spBig"></div><div class="ttl" id="spTtl"></div><div class="sub" id="spSub"></div></div><div class="right" id="spBody"></div></div>
 <div class="scrim" id="scrim"><div class="dlg" id="dlg"></div></div>
+<div class="osk" id="osk"><div class="oskh"><span class="t" id="oskT"></span><div class="oskv" id="oskV"></div><button class="btn f" id="oskClr">Стереть</button><button class="btn f" id="oskX">Скрыть</button></div><div id="oskK"></div></div>
 <div class="vo" id="vo"><div class="vm" id="voMic"></div><div class="vt"><b id="voText">Слушаю…</b><small id="voHint">Скажи, например: «включи камин», «громкость 30», «найди Интерстеллар»</small></div></div>
 <div class="hud" id="hud"><span id="hudIc"></span><span class="slider"><i id="hudBar"></i></span><b id="hudPct"></b></div>
 <div class="toast" id="toast"><span id="toastText"></span><div class="prog" id="prog"><i></i></div></div>
@@ -526,7 +559,7 @@ function renderGrid(){
   const apps = appsList.filter(a => (S.showSys || !a.sys) && !S.hidden.includes(a.pkg) && !pinned.has(a.pkg));
   const key = cur && cur.closest && cur.closest('#grid') ? (cur.dataset.i != null ? 'i' + cur.dataset.i : cur.dataset.pkg ? 'p' + cur.dataset.pkg : cur.id) : null;
   $('#grid').innerHTML = S.tiles.map(tileHTML).join('') + apps.map(appTileHTML).join('')
-    + sysTile('tStore', 'Магазин', 'SmartTube, HDRezka, F-Droid — в одну кнопку', svg('store'))
+    + sysTile('tStore', 'Магазин', 'F-Droid — тысячи бесплатных приложений', svg('store'))
     + sysTile('tSettings', 'Настройки', 'Wi-Fi, Bluetooth, экран, мышь, обновления', svg('gear'))
     + sysTile('addTile', 'Добавить', 'Сайт кинотеатра или любое приложение', '+', 'add');
   if (key) { const el = key[0] === 'i' ? $(`#grid .tile[data-i="${key.slice(1)}"]`) : key[0] === 'p' && !$('#'+CSS.escape(key)) ? $(`#grid .tile[data-pkg="${CSS.escape(key.slice(1))}"]`) : $('#' + CSS.escape(key)); if (el) setFocus(el); }
@@ -543,7 +576,7 @@ $('#grid').addEventListener('click', e => {
   if (Date.now() - pressDone < 500) return;
   const tile = e.target.closest('.tile'); if (!tile) return;
   if (tile.id === 'addTile') { addDialog(); return; }
-  if (tile.id === 'tStore') { storeDialog(); return; }
+  if (tile.id === 'tStore') { openStore(); return; }
   if (tile.id === 'tSettings') { OWN ? openSP() : settingsDialog(); return; }
   if (tile.dataset.pkg) { B.launch(tile.dataset.pkg); return; }
   const t = S.tiles[+tile.dataset.i]; if (t) openTile(t);
@@ -564,6 +597,9 @@ const ICON = {
   bt:'<path d="m7 7 10 10-5 5V2l5 5L7 17"/>',
   display:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
   sound:'<path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+  stack:'<path d="M12 3 3 8l9 5 9-5z"/><path d="m3 13 9 5 9-5"/><path d="m3 17.5 9 4.5 9-4.5" opacity=".55"/>',
+  bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  kbd:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h12"/>',
   power:'<path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/>',
   grid9:'<circle cx="5" cy="5" r="1.6"/><circle cx="12" cy="5" r="1.6"/><circle cx="19" cy="5" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/><circle cx="5" cy="19" r="1.6"/><circle cx="12" cy="19" r="1.6"/><circle cx="19" cy="19" r="1.6"/>',
   store:'<path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
@@ -634,6 +670,7 @@ function openDlg(html, focus, cls){
 }
 function closeDlg(){
   if (!dlgOpen) return false;
+  if (OSK.on) { OSK.on = false; $('#osk').classList.remove('show'); document.body.classList.remove('osk-on'); }
   $('#scrim').classList.remove('show'); dlgOpen = false; fvBack = null; $('#dlg')._rt = ($('#dlg')._rt || 0) + 1; document.body.classList.remove('fv-open'); $('#dlg').dataset.fv = '';
   const back = lastMainFocus; setTimeout(() => { if (back && document.body.contains(back)) setFocus(back); else focusFirst(); }, 20);
   if (pendingReload) { pendingReload = false; setTimeout(() => B.reload(), 300); }
@@ -651,10 +688,11 @@ function visibleApps(){ return appsList.filter(a => (S.showSys || !a.sys) && !S.
 function allAppsDialog(){
   const list = visibleApps(), pinned = new Set(S.tiles.filter(t => t.type === 'app').map(t => t.pkg));
   openDlg(`<div class="dhead"><h3>Все приложения</h3><span style="opacity:.55;font-size:.85rem">${list.length}</span>
-      <button class="btn f" id="aaSys">${S.showSys ? 'Скрыть системные' : 'Показать системные'}</button><button class="btn f" id="aaX">Закрыть</button></div>
+      <button class="btn f" id="aaRun">Запущенные</button><button class="btn f" id="aaSys">${S.showSys ? 'Скрыть системные' : 'Показать системные'}</button><button class="btn f" id="aaX">Закрыть</button></div>
     <div class="agrid">${list.map(a => `<div class="ai f" data-pkg="${esc(a.pkg)}"><div class="aic">${appIcon(a)}</div><b>${esc(a.name)}</b>${pinned.has(a.pkg) ? '<span class="chk">★</span>' : ''}</div>`).join('') || '<div class="empty">Нет приложений</div>'}</div>
     <p style="margin-top:1rem">Нажми — открыть · удерживай — на главный экран, скрыть, удалить.</p>`, '.agrid .ai', 'wide');
   $('#aaX').onclick = closeDlg;
+  $('#aaRun').onclick = () => { closeDlg(); runningDialog(); };
   $('#aaSys').onclick = () => { S.showSys = !S.showSys; save(); allAppsDialog(); };
   document.querySelectorAll('.agrid .ai').forEach(b => {
     let t = null, long = false;
@@ -848,6 +886,8 @@ const SECS = [
   ['display','Экран','display','Масштаб, заставка и выключение экрана'],
   ['mouse','Мышь и управление','mouse','Что делает каждая кнопка. Нажимай кнопки — на схеме загорится нажатая'],
   ['power','Питание и сон','power','Сон, перезагрузка, таймер сна и засыпание вместе с телевизором'],
+  ['perf','Производительность','bolt','Режим процессора, плавность, память и запущенные приложения'],
+  ['keys','Клавиатура','kbd','Экранная клавиатура в Media Station, в приложениях и на сайтах'],
   ['voice','Голос','mic','Голосовое управление и микрофон'],
   ['home','Главный экран','home','Фон, стекло, погода и приложения'],
   ['device','Об устройстве','info','Процессор, память, температура и графика'],
@@ -903,7 +943,63 @@ function renderSP(first, keep){
   if (first && spSec === 'upd') remoteCheck();
 }
 
+let PERF = null, PERF_AT = 0, PERF_ERR = false, perfBusy = false;
+function perfPoll(force){
+  if (perfBusy || (!force && Date.now() - PERF_AT < 2500)) return;
+  perfBusy = true;
+  sysq('perf?').then(t => { PERF = JSON.parse(t); PERF_ERR = false; }).catch(() => { PERF_ERR = true; })
+    .finally(() => { perfBusy = false; PERF_AT = Date.now(); spRefresh('perf'); });
+}
 const SP = {
+  perf(){
+    if (typeof B.sysAsk !== 'function') return H('Обнови приложение до 2.9.');
+    perfPoll();
+    const P = PERF;
+    if (!P) return PERF_ERR ? H('Системная служба Media Station не отвечает. Перезагрузи приставку; если не поможет — заново запусти «Media Station — колесо.command» на Маке.', true) : H('<span class="spin"></span> Собираю данные о процессоре…');
+    const cpus = P.cpus || [], on = cpus.filter(c => c.on).length;
+    const ghz = v => v ? (v / 1e6).toFixed(2) + ' ГГц' : '—';
+    const cl = {}; cpus.forEach(c => { const k = c.hw || '?'; (cl[k] = cl[k] || []).push(c); });
+    const clusters = Object.keys(cl).sort((a, b) => b - a).map((hw, i, all) => { const g = cl[hw], c0 = g[0], capped = c0.max && hw && +c0.max < +hw;
+      return R('pfC' + i, (all.length > 1 ? (i === 0 ? 'Быстрые ядра' : 'Экономичные ядра') : 'Ядра') + ` · ${g.length} шт.`, `до ${ghz(+hw)}${capped ? ' <span class="warn">ограничено до ' + ghz(+c0.max) + '</span>' : ''} · ${esc(c0.gov || '?')}`, {plain:true}); }).join('');
+    const g = (P.gpu || [])[0];
+    const temps = (P.temps || []).map(t => +t.t > 1000 ? +t.t / 1000 : +t.t).filter(t => t > 5 && t < 130);
+    const tmax = temps.length ? Math.round(Math.max(...temps)) : null;
+    const M = memOf(P), anim = parseFloat(P.anim); const an = isNaN(anim) ? 1 : anim;
+    const ML = {balance:'Баланс', max:'Максимум', eco:'Тихий'};
+    const MD = {balance:'все ядра работают, частота растёт по нагрузке — быстро и без лишнего нагрева', max:'ядра и видеочип всегда на полной частоте — максимум плавности, приставка теплее', eco:'частота ограничена до 70% — тише и холоднее, для фона и музыки'};
+    return G('Режим')
+      + R('pfMode', 'Режим работы', P.mode ? `<span class="ok">${ML[P.mode]}</span>` : 'как в прошивке', {act:'pfMode'})
+      + H(P.mode ? MD[P.mode] : 'Нажимай, чтобы выбрать: Баланс → Максимум → Тихий. Режим сохранится и после перезагрузки.')
+      + G(`Процессор · работают ${on} из ${cpus.length} ядер`)
+      + `<div class="cores">${cpus.map(c => `<div class="core ${c.on ? '' : 'off'}">${c.id}<b>${c.on ? (+c.cur / 1e6).toFixed(1) : '—'}</b><i style="width:${c.on && c.hw ? Math.max(4, Math.round(+c.cur / +c.hw * 100)) : 0}%"></i></div>`).join('')}</div>`
+      + clusters
+      + (g ? R('pfG', 'Видеочип', `${Math.round(+g.cur / 1e6)} МГц сейчас · до ${Math.round(+g.max / 1e6)} МГц · ${esc(g.gov)}`, {plain:true}) : '')
+      + R('pfT', 'Температура', tmax == null ? '—' : (tmax >= 80 ? `<span class="warn">${tmax}°</span>` : tmax + '°') + ` · нагрузка ${esc(String(P.load || '').split(' ').slice(0, 3).join(' / '))}`, {plain:true})
+      + G('Плавность')
+      + R('pfAnim', 'Анимации Android', an === 0 ? 'выключены' : an <= .5 ? 'быстрые' : 'обычные', {act:'pfAnim'})
+      + R('pfLite', 'Анимации Media Station', S.lite ? 'минимум' : 'полные', {act:'pfLite'})
+      + H('Быстрые анимации делают открытие приложений и меню заметно шустрее.')
+      + G('Память')
+      + R('pfRun', 'Запущенные приложения', M.MemTotal ? `свободно ${mb(M.MemAvailable)} из ${mb(M.MemTotal)}` : '', {act:'pfRun', chev:true})
+      + R('pfTrim', 'Освободить память', 'закрыть всё, что работает в фоне', {act:'pfTrim'})
+      + R('pfComp', 'Ускорить приложения', P.job ? '<span class="ok"><span class="spin"></span> оптимизирую…</span>' : 'заранее скомпилировать — быстрее запуск', {act:'pfComp'});
+  },
+  keys(){
+    const L = (typeof B.imes === 'function' ? B.imes() : '').split('\n'), curId = L[0] || '';
+    const list = L.slice(1).filter(Boolean).map(x => { const i = x.indexOf('|'); return {id:x.slice(0, i), n:x.slice(i + 1)}; });
+    const heli = list.find(x => x.id.startsWith('helium314.keyboard/'));
+    const curName = (list.find(x => x.id === curId) || {}).n || curId || 'не выбрана';
+    return G('В Media Station')
+      + R('kTry', 'Экранная клавиатура', 'русская, английская и символы · попробовать', {act:'kTry', chev:true})
+      + H('Выезжает сама, когда нужно что-то ввести. Стрелки — выбрать клавишу, OK — нажать, «Назад» — спрятать. Мышью — просто кликай по клавишам.')
+      + G('В приложениях и на сайтах')
+      + R('kCur', 'Сейчас включена', esc(curName), {plain:true})
+      + (heli ? (curId === heli.id ? R('kHeliO', 'HeliBoard', '<span class="ok">основная</span> · настроить языки и вид', {act:'kHeliO'})
+                                   : R('kHeli', 'Сделать HeliBoard основной', 'одно нажатие', {act:'kHeli', arg:heli.id}) + R('kHeliO', 'Настроить HeliBoard', 'языки, тема, размер', {act:'kHeliO'}))
+              : R('kHeliI', 'Установить HeliBoard', 'красивая клавиатура: русский язык, управление пультом, без интернета', {act:'kHeliI'}))
+      + R('kSys', 'Все клавиатуры', 'системные настройки', {act:'kSys', chev:true})
+      + H('HeliBoard — открытая клавиатура без рекламы и слежки. После установки включится сама. Русский добавляется в её настройках: «Языки и раскладки» → «+».');
+  },
   power(){
     if (typeof B.powerState !== 'function') return H('Обнови приложение до 2.7.');
     const P = J('powerState', {}), left = Math.ceil((P.timerLeft || 0) / 60000);
@@ -1157,6 +1253,7 @@ function modeTry(m, prev){
 function inputDlg(title, text, value, ph, ok){
   openDlg(`<h3>${esc(title)}</h3>${text ? `<p>${text}</p>` : ''}<input class="in f" id="dIn" value="${esc(value||'')}" placeholder="${esc(ph||'')}">
     <div class="row" style="margin-top:1.2rem"><button class="btn pri f" id="dGo">Готово</button><button class="btn f" id="dX">Отмена</button></div>`, '#dIn');
+  setTimeout(() => oskOpen($('#dIn')), 80);
   const go = () => { const v = $('#dIn').value.trim(); closeDlg(); ok(v); };
   $('#dGo').onclick = go; $('#dX').onclick = closeDlg;
   $('#dIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); go(); } });
@@ -1166,7 +1263,8 @@ function wifiPass(ssid, sec){
     <input class="in f" id="wPass" type="password" autocomplete="off">
     <div class="row" style="margin-top:.8rem"><button class="btn f" id="wShow">Показать пароль</button></div>
     <div class="row" style="margin-top:1.2rem"><button class="btn pri f" id="wGo">Подключиться</button><button class="btn f" id="wX">Отмена</button></div>`, '#wPass');
-  $('#wShow').onclick = () => { const i = $('#wPass'); i.type = i.type === 'password' ? 'text' : 'password'; $('#wShow').textContent = i.type === 'password' ? 'Показать пароль' : 'Скрыть пароль'; };
+  setTimeout(() => oskOpen($('#wPass')), 80);
+  $('#wShow').onclick = () => { const i = $('#wPass'); i.type = i.type === 'password' ? 'text' : 'password'; $('#wShow').textContent = i.type === 'password' ? 'Показать пароль' : 'Скрыть пароль'; oskPreview(); };
   $('#wX').onclick = closeDlg;
   const go = () => { const p = $('#wPass').value; if (sec !== 'WEP' && p.length < 8) { toast('Пароль Wi-Fi — минимум 8 символов'); return; }
     closeDlg(); const ok = B.wifiConnect(ssid, p, sec); toast(ok ? 'Подключаюсь к «' + ssid + '»…' : 'Не удалось добавить сеть'); spRefresh('wifi'); };
@@ -1240,6 +1338,20 @@ $('#spBody').addEventListener('click', async e => {
     case 'pTimer': { const o = [0,15,30,45,60,90,120], P = J('powerState', {}), left = Math.ceil((P.timerLeft || 0) / 60000);
       const cur0 = o.reduce((b, v) => Math.abs(v - left) < Math.abs(b - left) ? v : b, 0), n = o[(o.indexOf(cur0) + 1) % o.length];
       B.sleepTimer(n); toast(n ? 'Таймер сна: ' + n + ' мин' : 'Таймер сна выключен'); spLast = ''; spRefresh('power'); break; }
+    case 'pfMode': { const o = ['balance','max','eco'], m = o[(o.indexOf((PERF || {}).mode) + 1) % 3]; sys('perf:' + m); if (PERF) PERF.mode = m;
+      toast({balance:'Режим: баланс', max:'Режим: максимум', eco:'Режим: тихий'}[m]); spLast = ''; spRefresh('perf'); setTimeout(() => perfPoll(true), 700); break; }
+    case 'pfAnim': { const a = parseFloat((PERF || {}).anim), cur0 = isNaN(a) ? 1 : a, n = cur0 > .5 ? '0.5' : cur0 > 0 ? '0' : '1'; sys('anim:' + n); if (PERF) PERF.anim = n;
+      toast(n === '0' ? 'Анимации Android выключены' : n === '0.5' ? 'Анимации Android — быстрые' : 'Анимации Android — обычные'); spLast = ''; spRefresh('perf'); break; }
+    case 'pfLite': S.lite = !S.lite; save(); applyLook(); spLast = ''; spRefresh('perf'); break;
+    case 'pfRun': runningDialog(); break;
+    case 'pfTrim': sys('trim'); toast('Фоновые приложения закрыты'); setTimeout(() => perfPoll(true), 1200); break;
+    case 'pfComp': if ((PERF || {}).job) { toast('Уже идёт, можно пользоваться приставкой'); break; }
+      confirmDlg('Оптимизировать все приложения? Займёт 10–20 минут в фоне, приставкой можно пользоваться.', () => { sys('compile'); toast('Оптимизация началась'); setTimeout(() => perfPoll(true), 1500); }); break;
+    case 'kTry': inputDlg('Проверка клавиатуры', 'Набери что-нибудь — это никуда не сохранится.', '', 'Привет!', v => v && toast('Набрано: ' + v)); break;
+    case 'kHeliI': window._heliPending = true; B.installFrom('github:HeliBorg/HeliBoard:release', 'HeliBoard'); toast('Скачиваю HeliBoard…', true); break;
+    case 'kHeli': sys('ime:' + arg); toast('HeliBoard — основная клавиатура'); setTimeout(() => { spLast = ''; spRefresh('keys'); }, 800); break;
+    case 'kHeliO': B.launch('helium314.keyboard'); break;
+    case 'kSys': B.settings('ime'); break;
     case 'pTA': { const P = J('powerState', {}); B.setTimerAction(P.timerAction === 'off' ? 'sleep' : 'off'); spLast = ''; spRefresh('power'); break; }
     case 'pIdle': { const o = [0,30,60,120,180], P = J('powerState', {}); B.setIdleSleep(o[(o.indexOf(P.idleMin || 0) + 1) % o.length]); spLast = ''; spRefresh('power'); break; }
     case 'pTv': { const P = J('powerState', {}); B.setTvOff(!P.tvOff); toast(!P.tvOff ? 'Будет засыпать вместе с телевизором' : 'Выключено'); spLast = ''; spRefresh('power'); break; }
@@ -1368,7 +1480,7 @@ function psBuild(){
   psItems = S.tiles.map((t, i) => {
     const I = tileInfo(t); return {kind:'tile', i, name:t.name, sub:I.sub, k:'Смотреть', color:t.color, icon: I.icon.startsWith('<') ? I.icon : `<span class="mono">${I.icon}</span>`};
   }).concat([{kind:'all', name:'Все приложения', sub:apps.length + pinned.size + ' установлено · нажми, чтобы открыть', k:'Media Station', icon:svg('grid9')},
-             {kind:'store', name:'Магазин', sub:'SmartTube, HDRezka, F-Droid — в одну кнопку', k:'Media Station', icon:svg('store')},
+             {kind:'store', name:'Магазин', sub:'F-Droid — тысячи бесплатных приложений', k:'Media Station', icon:svg('store')},
              {kind:'add', name:'Добавить', sub:'Сайт кинотеатра или любое приложение', k:'Media Station', icon:'<span class="mono" style="font-weight:300">+</span>'}]);
 }
 function renderPS(){
@@ -1377,7 +1489,7 @@ function renderPS(){
   psBuild();
   $('#prow').innerHTML = psItems.map((it, n) => `<div class="pt f ${it.kind === 'app' ? 'app' : it.kind === 'tile' ? '' : 'sys'}" data-n="${n}" ${it.kind==='tile'?`data-i="${it.i}"`:''} ${it.kind==='app'?`data-pkg="${esc(it.pkg)}"`:''} style="--c:${esc(it.color||'#3a4050')}">
       <div class="pf">${it.icon}</div><span class="pl">${esc(it.name)}</span></div>`).join('');
-  $('#psGear').innerHTML = svg('gear'); $('#psMic').innerHTML = svg('mic'); $('#psMic').style.display = voiceOn() ? '' : 'none'; $('#psPow').innerHTML = svg('power'); $('#phHint').textContent = 'Нажми — открыть · удерживай — изменить, переставить, убрать' + (voiceOn() ? ' · удерживай «Назад» на мыши — голос' : ''); $('#psPow').style.display = typeof B.powerState === 'function' ? '' : 'none';
+  $('#psGear').innerHTML = svg('gear'); $('#psMic').innerHTML = svg('mic'); $('#psMic').style.display = voiceOn() ? '' : 'none'; $('#psPow').innerHTML = svg('power'); $('#psRun').innerHTML = svg('stack'); $('#phHint').textContent = 'Нажми — открыть · удерживай — изменить, переставить, убрать' + (voiceOn() ? ' · удерживай «Назад» на мыши — голос' : ''); $('#psPow').style.display = typeof B.powerState === 'function' ? '' : 'none';
   let el = null;
   if (keep) el = [...document.querySelectorAll('#prow .pt')].find(x => { const it = psItems[+x.dataset.n]; return it && (it.kind === 'tile' ? 't' + it.i : it.kind === 'app' ? 'a' + it.pkg : it.kind) === keep; });
   if (el && cur && cur.closest && cur.closest('#prow')) setFocus(el);
@@ -1392,7 +1504,7 @@ function psOpen(it){
   if (!it) return;
   if (it.kind === 'tile') openTile(S.tiles[it.i]);
   else if (it.kind === 'app') B.launch(it.pkg);
-  else if (it.kind === 'store') storeDialog();
+  else if (it.kind === 'store') openStore();
   else if (it.kind === 'add') addDialog();
   else if (it.kind === 'all') allAppsDialog();
 }
@@ -1415,6 +1527,145 @@ function psMenu(t){
 $('#psGear').onclick = () => OWN ? openSP() : settingsDialog();
 $('#psMic').onclick = () => voiceToggle();
 $('#psPow').onclick = () => openSP('power');
+$('#psRun').onclick = () => runningDialog();
+
+/* ---------- магазин F-Droid ---------- */
+const FDROID = 'org.fdroid.fdroid';
+function openStore(){
+  if (B.has(FDROID) && B.launch(FDROID)) return;
+  openDlg(`<h3>Магазин F-Droid</h3><p>F-Droid — магазин бесплатных приложений без Google-аккаунта: VLC, Firefox, NewPipe, Kodi и сотни других. Сейчас он не установлен — поставлю одной кнопкой, дальше кнопка «Магазин» будет открывать его сразу.</p>
+    <div class="row" style="margin-top:1.2rem"><button class="btn pri f" id="fdI">Установить F-Droid</button><button class="btn f" id="fdC">Наши рекомендации</button><button class="btn f" id="fdX">Закрыть</button></div>`, '#fdI');
+  $('#fdI').onclick = () => { closeDlg(); B.installFrom('https://f-droid.org/F-Droid.apk', 'F-Droid'); toast('Скачиваю F-Droid…', true); };
+  $('#fdC').onclick = () => storeDialog();
+  $('#fdX').onclick = closeDlg;
+}
+
+/* ---------- вопросы системной службе (root) ---------- */
+const SYS_WAIT = {};
+function sysq(q){
+  if (typeof B.sysAsk !== 'function') return Promise.reject(new Error('old'));
+  return new Promise((ok, bad) => {
+    const id = 's' + Date.now() + Math.random().toString(36).slice(2, 6);
+    const t = setTimeout(() => { delete SYS_WAIT[id]; bad(new Error('timeout')); }, 7000);
+    SYS_WAIT[id] = d => { clearTimeout(t); delete SYS_WAIT[id]; d.ok ? ok(d.body) : bad(new Error('nodaemon')); };
+    B.sysAsk(q, id);
+  });
+}
+const sys = c => { if (typeof B.sys === 'function') B.sys(c); };
+
+/* ---------- запущенные приложения ---------- */
+const KEEP = new Set(['media.savransky.station', 'com.android.systemui', 'com.android.phone', 'android', 'system']);
+function memOf(P){ const m = {}; String(P.mem || '').split(';').forEach(x => { const r = /(\w+): (\d+)/.exec(x); if (r) m[r[1]] = +r[2] * 1024; }); return m; }
+async function runningList(){
+  const txt = await sysq('procs?'), sum = {};
+  txt.split('\n').forEach(l => { const m = /^\s*(\d+)\s+(\S+)/.exec(l); if (!m) return; const pkg = m[2].split(':')[0]; sum[pkg] = (sum[pkg] || 0) + (+m[1]) * 1024; });
+  const known = new Map(appsList.map(a => [a.pkg, a]));
+  return Object.keys(sum).filter(p => known.has(p) && !KEEP.has(p)).map(p => ({a: known.get(p), mem: sum[p]})).sort((x, y) => y.mem - x.mem);
+}
+const mb = b => b >= 1073741824 ? (b / 1073741824).toFixed(1) + ' ГБ' : Math.round(b / 1048576) + ' МБ';
+async function runningDialog(focusPkg){
+  const first = !(dlgOpen && $('#dlg').dataset.fv === 'run');
+  if (first) { openDlg(`<div class="dhead"><h3>Запущенные приложения</h3></div><div class="empty"><span class="spin"></span> Смотрю, что работает…</div>`, null, 'wide'); $('#dlg').dataset.fv = 'run'; }
+  let list, P = {};
+  try { [list, P] = await Promise.all([runningList(), sysq('perf?').then(JSON.parse).catch(() => ({}))]); }
+  catch(e) {
+    $('#dlg').innerHTML = `<div class="dhead"><h3>Запущенные приложения</h3><button class="btn f" id="rnX">Закрыть</button></div>
+      <p>Системная служба Media Station не отвечает. ${typeof B.sysAsk !== 'function' ? 'Обнови приложение до 2.9.' : 'Перезагрузи приставку; если не поможет — заново запусти «Media Station — колесо.command» на Маке.'}</p>`;
+    $('#rnX').onclick = closeDlg; focusSel('#rnX'); return;
+  }
+  if (!dlgOpen || $('#dlg').dataset.fv !== 'run') return;
+  const M = memOf(P), used = list.reduce((s, x) => s + x.mem, 0);
+  $('#dlg').innerHTML = `<div class="dhead"><h3>Запущенные приложения</h3><span style="opacity:.6;font-size:.85rem">${list.length}</span>
+      ${list.length ? '<button class="btn pri f" id="rnAll">Выгрузить все</button>' : ''}<button class="btn f" id="rnX">Закрыть</button></div>
+    ${M.MemTotal ? `<div class="membar"><i style="width:${Math.round((1 - M.MemAvailable / M.MemTotal) * 100)}%"></i></div>
+      <p>Память: занято ${mb(M.MemTotal - M.MemAvailable)} из ${mb(M.MemTotal)} · свободно ${mb(M.MemAvailable)}${used ? ' · эти приложения держат ' + mb(used) : ''}</p>` : ''}
+    <div class="rgrid">${list.map(x => `<div class="rc"><div class="aic">${appIcon(x.a)}</div><div class="rt"><b>${esc(x.a.name)}</b><small>${mb(x.mem)}</small></div>
+      <button class="btn f" data-open="${esc(x.a.pkg)}">Открыть</button><button class="btn f rk" data-kill="${esc(x.a.pkg)}">Выгрузить</button></div>`).join('')
+      || '<div class="empty">Кроме Media Station ничего не запущено — память свободна.</div>'}</div>
+    <p style="margin-top:1rem">«Выгрузить» закрывает приложение полностью и освобождает его память. Твои данные в нём не пропадут.</p>`;
+  $('#dlg').dataset.fv = 'run';
+  $('#rnX').onclick = closeDlg;
+  if ($('#rnAll')) $('#rnAll').onclick = () => { list.forEach(x => sys('kill:' + x.a.pkg)); sys('trim'); toast('Выгружаю ' + list.length + '…'); setTimeout(() => runningDialog(), 1500); };
+  document.querySelectorAll('#dlg [data-kill]').forEach(b => b.onclick = () => { sys('kill:' + b.dataset.kill); b.closest('.rc').classList.add('gone'); setTimeout(() => runningDialog(), 900); });
+  document.querySelectorAll('#dlg [data-open]').forEach(b => b.onclick = () => { closeDlg(); B.launch(b.dataset.open); });
+  const nx = list.length ? `#dlg [data-kill]` : '#rnX';
+  if (first || !cur || !document.body.contains(cur)) focusSel(nx);
+}
+
+/* ================= экранная клавиатура ================= */
+const OSK_L = {
+  ru: ['1234567890', 'йцукенгшщзхъ', 'фывапролджэ', '⇧ячсмитьбю⌫'],
+  en: ['1234567890', 'qwertyuiop', 'asdfghjkl', '⇧zxcvbnm⌫'],
+  sym: ['1234567890', '@#₪$%&*-+=', '()[]/\\_"\':;', '!?,.~<>|^⌫']};
+const OSK = {on:false, el:null, lay:'ru', shift:false, caps:false};
+function oskKeys(){
+  const L = OSK_L[OSK.lay], up = s => (OSK.shift || OSK.caps) && OSK.lay !== 'sym' ? s.toUpperCase() : s;
+  const url = OSK.el && (OSK.el.dataset.im === 'url' || /url|адрес|https/i.test(OSK.el.placeholder + ' ' + OSK.el.id));
+  const k = (c, cls, lbl) => `<button class="okey f${cls ? ' ' + cls : ''}" data-k="${esc(c)}">${lbl || esc(c)}</button>`;
+  const rows = L.map((r, ri) => `<div class="okr">${[...r].map(c =>
+      c === '⇧' ? k('shift', 'w15' + (OSK.caps ? ' sel2' : OSK.shift ? ' sel' : ''), '⇧') : c === '⌫' ? k('bksp', 'w15', '⌫') : k(up(c))).join('')}</div>`).join('');
+  const last = `<div class="okr">${k('lay', 'w2', OSK.lay === 'sym' ? 'АБВ' : '?123')}${k('lang', 'w15', OSK.lay === 'en' ? 'RU' : 'EN')}${url ? k('/', '') + k('.', '') : k(',', '')}
+    ${k(' ', 'sp', 'пробел')}${url ? k('.com', 'w15') + k('.ru', 'w15') : k('.', '')}${k('left', '', '‹')}${k('right', '', '›')}${k('enter', 'w2 go', 'Готово')}</div>`;
+  return rows + last;
+}
+function oskPreview(){
+  const el = OSK.el; if (!el) return;
+  const v = el.value, p = el.selectionStart == null ? v.length : el.selectionStart;
+  const show = s => el.type === 'password' ? '•'.repeat(s.length) : esc(s);
+  $('#oskV').innerHTML = v ? `${show(v.slice(0, p))}<i class="car"></i>${show(v.slice(p))}` : `<span class="ph">${esc(el.placeholder || 'Введи текст')}</span><i class="car"></i>`;
+}
+function oskDraw(){ $('#oskK').innerHTML = oskKeys(); }
+function oskOpen(el){
+  if (!el || el.tagName !== 'INPUT') return;
+  OSK.el = el; OSK.shift = false;
+  const latin = el.type === 'password' || el.dataset.im === 'url' || (/[a-z]/i.test(el.value) && !/[а-яё]/i.test(el.value));
+  OSK.lay = latin ? 'en' : (OSK.prev || 'ru');
+  $('#oskT').textContent = (el.closest('#dlg') && ($('#dlg h3') || {}).textContent) || 'Ввод текста';
+  try { el.setSelectionRange(el.value.length, el.value.length); } catch(e) {}
+  oskDraw(); oskPreview();
+  if (!OSK.on) { OSK.on = true; $('#osk').classList.add('show'); document.body.classList.add('osk-on'); }
+  setTimeout(() => focusSel('#oskK .okey'), 30);
+}
+function oskClose(submit){
+  if (!OSK.on) return false;
+  OSK.on = false; $('#osk').classList.remove('show'); document.body.classList.remove('osk-on');
+  const el = OSK.el;
+  if (el && document.body.contains(el)) {
+    setFocus(el);
+    if (submit) el.dispatchEvent(new KeyboardEvent('keydown', {key:'Enter', bubbles:true, cancelable:true}));
+  }
+  return true;
+}
+function oskType(s){
+  const el = OSK.el; if (!el) return;
+  const a = el.selectionStart == null ? el.value.length : el.selectionStart, b = el.selectionEnd == null ? a : el.selectionEnd;
+  el.value = el.value.slice(0, a) + s + el.value.slice(b);
+  try { el.setSelectionRange(a + s.length, a + s.length); } catch(e) {}
+  el.dispatchEvent(new Event('input', {bubbles:true}));
+}
+$('#osk').addEventListener('click', e => {
+  const b = e.target.closest('[data-k]'); if (!b || !OSK.el) return;
+  const k = b.dataset.k, el = OSK.el;
+  let redraw = false;
+  if (k === 'shift') { if (OSK.caps) { OSK.caps = false; OSK.shift = false; } else if (OSK.shift) { OSK.caps = true; } else OSK.shift = true; redraw = true; }
+  else if (k === 'bksp') { let a = el.selectionStart ?? el.value.length, z = el.selectionEnd ?? a; if (a === z && a > 0) a--; el.value = el.value.slice(0, a) + el.value.slice(z); try { el.setSelectionRange(a, a); } catch(e) {} el.dispatchEvent(new Event('input', {bubbles:true})); }
+  else if (k === 'lay') { OSK.lay = OSK.lay === 'sym' ? (OSK.prev || 'ru') : (OSK.prev = OSK.lay, 'sym'); redraw = true; }
+  else if (k === 'lang') { OSK.lay = OSK.lay === 'en' ? 'ru' : 'en'; OSK.prev = OSK.lay; redraw = true; }
+  else if (k === 'left' || k === 'right') { const p = Math.max(0, Math.min(el.value.length, (el.selectionStart ?? el.value.length) + (k === 'left' ? -1 : 1))); try { el.setSelectionRange(p, p); } catch(e) {} }
+  else if (k === 'enter') { oskClose(true); return; }
+  else if (k === 'clear') { el.value = ''; el.dispatchEvent(new Event('input', {bubbles:true})); }
+  else { oskType(k); if (OSK.shift && !OSK.caps) { OSK.shift = false; redraw = true; } }
+  if (redraw) { const at = cur && cur.dataset.k, idx = [...document.querySelectorAll('#oskK .okey')].indexOf(cur); oskDraw(); const n = document.querySelector(`#oskK [data-k="${CSS.escape(at === 'shift' || at === 'lay' || at === 'lang' ? at : '')}"]`) || document.querySelectorAll('#oskK .okey')[idx]; if (n) setFocus(n); }
+  oskPreview();
+});
+$('#oskX').onclick = () => oskClose(false);
+$('#oskClr').onclick = () => { if (OSK.el) { OSK.el.value = ''; OSK.el.dispatchEvent(new Event('input', {bubbles:true})); oskPreview(); } };
+/* поля ввода не вызывают системную клавиатуру — только нашу */
+function oskPrep(root){ (root || document).querySelectorAll('input.in:not([data-osk])').forEach(i => { i.dataset.osk = '1'; if (i.getAttribute('inputmode')) i.dataset.im = i.getAttribute('inputmode'); i.setAttribute('inputmode', 'none'); i.setAttribute('autocomplete', 'off'); }); }
+new MutationObserver(() => oskPrep()).observe(document.body, {childList:true, subtree:true});
+document.addEventListener('click', e => { const i = e.target.closest('input.in'); if (i) oskOpen(i); });
+/* набор с обычной клавиатуры тоже виден в строке */
+document.addEventListener('input', e => { if (OSK.on && e.target === OSK.el) oskPreview(); });
 
 /* ================= виджеты главного экрана и их полноэкранные окна ================= */
 function openFull(html, focus, back){ fvBack = back || null; openDlg(`<button class="fvx f" id="fvX" title="Назад">${svg('back') || '✕'}</button>` + html, focus, 'full'); $('#fvX').onclick = () => fvBack ? fvBack() : closeDlg(); }
@@ -1933,6 +2184,7 @@ window.boxEvent = function(name, d){
     voUI('Скачиваю распознавание речи…', d.total ? Math.round(d.done * 100 / d.total) + '%' : Math.round(d.done / 1048576) + ' МБ', true); return;
   }
   if (name === 'http') { const f = HTTP_WAIT[d.id]; if (f) f(d); return; }
+  if (name === 'sysq') { const f = SYS_WAIT[d.id]; if (f) f(d); return; }
   if (name === 'opensettings') { hideSaver(); closeDlg(); if (!spOpen) openSP(); return; }
   if (name === 'mouse') {
     if (d.btn === 'voice') { if (!voiceOn()) return; wake(); V.pressAt = Date.now(); if (!V.on) voiceToggle(); return; }
@@ -1953,7 +2205,7 @@ window.boxEvent = function(name, d){
   if (name === 'perm' && 'mic' in d) { if (d.mic && V.waitPerm) { V.waitPerm = false; voiceListen(); } else if (!d.mic) { voUI('Без микрофона голос не работает', '', true); voHide(2500); } return; }
   if (name === 'perm') { if (d.location) { try { B.wifiScan(); B.btScan && spSec === 'bt' && B.btScan(); } catch(e) {} } spRefresh(); return; }
   if (name === 'back' && (V.on || $('#vo').classList.contains('show'))) { voiceStop(); voHide(); return; }
-  if (name === 'back') { if (saverOn) { hideSaver(); return; } if (dlgOpen && fvBack) { fvBack(); return; } if (closeDlg()) return; if (spOpen && spSec === 'mouse' && mouseBackGuard()) return; if (closeSP()) return; if (editing) { editing = false; renderWatch(); focusSel('#editBtn'); return; } window.scrollTo({top:0,behavior:'smooth'}); focusFirst(); return; }
+  if (name === 'back') { if (saverOn) { hideSaver(); return; } if (oskClose()) return; if (dlgOpen && fvBack) { fvBack(); return; } if (closeDlg()) return; if (spOpen && spSec === 'mouse' && mouseBackGuard()) return; if (closeSP()) return; if (editing) { editing = false; renderWatch(); focusSel('#editBtn'); return; } window.scrollTo({top:0,behavior:'smooth'}); focusFirst(); return; }
   if (name === 'home') { hideSaver(); closeDlg(); spSec = null; closeSP(); editing = false; renderWatch(); window.scrollTo({top:0}); focusFirst(); return; }
   if (name === 'menu') { OWN ? openSP() : settingsDialog(); return; }
   if (name === 'resume' || name === 'apps') { loadApps(); renderApps(); renderWatch(); if (spOpen) spRefresh(); else restoreFocus(); return; }
@@ -1967,6 +2219,7 @@ window.boxEvent = function(name, d){
   if (name === 'install') {
     if (d.stage === 'start') { toast('Устанавливаю…'); return; }
     toast(d.ok ? 'Готово, установлено' : 'Не получилось установить' + (d.msg ? ': ' + d.msg : ''));
+    if (d.ok && window._heliPending) setTimeout(() => { const l = (B.imes ? B.imes() : '').split('\n').find(x => x.startsWith('helium314.keyboard/')); if (l) { window._heliPending = false; sys('ime:' + l.split('|')[0]); toast('HeliBoard включена как основная клавиатура'); } spLast = ''; spRefresh('keys'); }, 1500);
     if (d.ok) { $('#banner').classList.remove('show'); $('#gearBtn').classList.remove('has'); loadApps(); renderApps(); renderWatch(); }
     return;
   }
@@ -1988,7 +2241,7 @@ function refreshNet(){
 
 /* ---------- навигация пультом (стрелки) и мышью ---------- */
 let cur = null, lastMainFocus = null, lastHomeFocus = null;
-const scopeEls = () => [...document.querySelectorAll(dlgOpen ? '#dlg .f' : spOpen ? '#spBody .f' : LAYOUT() === 'ps' ? '#ps .f' : '#app .f')].filter(el => el.offsetParent !== null && el.getBoundingClientRect().width > 0);
+const scopeEls = () => [...document.querySelectorAll(OSK.on ? '#osk .f' : dlgOpen ? '#dlg .f' : spOpen ? '#spBody .f' : LAYOUT() === 'ps' ? '#ps .f' : '#app .f')].filter(el => el.offsetParent !== null && el.getBoundingClientRect().width > 0);
 function setFocus(el){
   if (!el) return;
   if (cur) cur.classList.remove('on');
@@ -2057,10 +2310,10 @@ document.addEventListener('keydown', e => {
     e.preventDefault(); move(map[k]); return;
   }
   if ((k === 'Enter' || k === ' ' || k === 'NumpadEnter') && cur && !inInput) { e.preventDefault(); cur.click(); return; }
-  if (k === 'Enter' && inInput) { e.preventDefault(); move('D'); return; }
+  if (k === 'Enter' && inInput) { e.preventDefault(); if (e.isTrusted && !OSK.on) oskOpen(document.activeElement); else move('D'); return; }
   if (k === 'Escape' || k === 'Backspace' && !inInput) { e.preventDefault(); window.boxEvent('back'); }
 });
-document.addEventListener('mouseover', e => { const f = e.target.closest('.f'); if (f && f !== cur && (dlgOpen ? f.closest('#dlg') : spOpen ? f.closest('#sp') : true)) setFocus(f); });
+document.addEventListener('mouseover', e => { const f = e.target.closest('.f'); if (f && f !== cur && (OSK.on ? f.closest('#osk') : dlgOpen ? f.closest('#dlg') : spOpen ? f.closest('#sp') : true)) setFocus(f); });
 document.addEventListener('focusin', e => { if (e.target.classList && e.target.classList.contains('f') && e.target !== cur) setFocus(e.target); });
 
 /* ---------- заставка: фото на весь экран и часы ---------- */
@@ -2089,6 +2342,7 @@ let bgList = [], bgIdx = 0, bgLayer = 0, bgTimer = null;
 function applyLook(){
   document.body.classList.toggle('flat', S.bg === 'flat');
   document.body.classList.toggle('frost', !!S.frost);
+  document.body.classList.toggle('lite', !!S.lite);
 }
 async function bgLoad(){
   if (S.bg === 'flat') { bgShow(null); return; }

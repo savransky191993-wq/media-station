@@ -1,8 +1,8 @@
 {
- "ui": 28,
- "apk": 37,
- "ui_file": "ui/index-28.html",
- "apk_file": "app/media-station-37.apk",
- "notes": "Плавное открытие окон: сначала загрузка, потом анимация без рывков",
- "released": "2026-12-08 11:45"
+ "ui": 29,
+ "apk": 38,
+ "ui_file": "ui/index-29.html",
+ "apk_file": "app/media-station-38.apk",
+ "notes": "Экранная клавиатура, магазин F-Droid, запущенные приложения, раздел «Производительность»",
+ "released": "2026-12-08 12:05"
 }

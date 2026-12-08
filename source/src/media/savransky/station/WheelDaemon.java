@@ -145,11 +145,30 @@ public final class WheelDaemon {
         Thread cmd = new Thread(new Runnable() { public void run() {
             try {
                 DatagramSocket cs = new DatagramSocket(CMD_PORT, InetAddress.getByName("127.0.0.1"));
-                byte[] b = new byte[16];
+                byte[] b = new byte[512];
                 while (true) {
-                    DatagramPacket p = new DatagramPacket(b, b.length);
+                    final DatagramPacket p = new DatagramPacket(b, b.length);
                     cs.receive(p);
                     String c = new String(p.getData(), 0, p.getLength(), "UTF-8");
+                    final java.net.SocketAddress from = p.getSocketAddress();
+                    final DatagramSocket replyVia = cs;
+                    if (c.equals("perf?") || c.equals("procs?")) {           // запрос с ответом — отвечаем тому, кто спросил
+                        final String what = c;
+                        new Thread(new Runnable() { public void run() {
+                            try {
+                                byte[] r = ("perf?".equals(what) ? SysTune.state() : SysTune.procs()).getBytes("UTF-8");
+                                if (r.length > 60000) r = java.util.Arrays.copyOf(r, 60000);
+                                replyVia.send(new DatagramPacket(r, r.length, from));
+                            } catch (Throwable ignored) { }
+                        } }, "reply").start();
+                        continue;
+                    }
+                    if (c.startsWith("perf:")) { SysTune.apply(c.substring(5)); continue; }
+                    if (c.startsWith("anim:")) { SysTune.anim(c.substring(5)); continue; }
+                    if (c.startsWith("kill:")) { SysTune.kill(c.substring(5)); continue; }
+                    if (c.startsWith("ime:")) { SysTune.ime(c.substring(4)); continue; }
+                    if (c.equals("compile")) { SysTune.compile(); continue; }
+                    if (c.equals("trim")) { SysTune.trim(); continue; }
                     if (c.equals("mic1")) micStart(); else if (c.equals("mic0")) micStop();
                     else if (c.equals("sleep")) sh("input keyevent 223");
                     else if (c.equals("reboot")) sh("svc power reboot || reboot");
@@ -161,6 +180,7 @@ public final class WheelDaemon {
         } }, "cmd");
         cmd.setDaemon(true);
         cmd.start();
+        try { SysTune.restore(); } catch (Throwable ignored) { }   // выбранный режим производительности
         boostMic();                         // микрофон платы слышно с дивана — и для Android тоже
         System.out.println("mswheel: started");
         while (true) {
