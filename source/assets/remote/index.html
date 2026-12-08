@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Пульт">
+<meta name="theme-color" content="#0c0e14">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Пульт · Media Station</title>
+<style>
+:root{--ff:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;--acc:#2fd795;--ink:#fff;--mut:rgba(255,255,255,.55);--glass:rgba(255,255,255,.07);--edge:rgba(255,255,255,.12);--hi:inset 0 1px 0 rgba(255,255,255,.08)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;background:#0c0e14;color:var(--ink);font:16px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+body{background:radial-gradient(120% 70% at 0% 0%,rgba(40,70,120,.45),transparent 60%),radial-gradient(100% 60% at 100% 100%,rgba(47,215,149,.16),transparent 60%),#0c0e14}
+.app{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 12px)}
+header{display:flex;align-items:center;gap:10px;padding:4px 2px 12px}
+header img{height:34px}
+header .tt{flex:1;line-height:1.1}header .tt b{display:block;font-size:13px;letter-spacing:.28em}header .tt small{font-size:10px;letter-spacing:.32em;color:var(--mut)}
+.dot{width:9px;height:9px;border-radius:50%;background:#555;box-shadow:0 0 0 3px rgba(255,255,255,.05)}.dot.on{background:var(--acc);box-shadow:0 0 12px var(--acc)}
+.ib{width:40px;height:40px;border-radius:50%;border:1px solid var(--edge);background:var(--glass);box-shadow:var(--hi);color:#fff;display:grid;place-items:center}
+.ib svg,.b svg{width:20px;height:20px}
+.seg{display:flex;background:rgba(255,255,255,.06);border:1px solid var(--edge);border-radius:99px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:transparent;color:var(--mut);font:600 14px/1 var(--ff);padding:10px;border-radius:99px;transition:background .2s,color .2s}
+.seg button.sel{background:#fff;color:#111}
+.view{flex:1;min-height:0;display:none;flex-direction:column}.view.show{display:flex}
+.pad{flex:1;min-height:180px;border-radius:26px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid var(--edge);box-shadow:var(--hi),0 20px 40px rgba(0,0,0,.35);position:relative;overflow:hidden;touch-action:none}
+.pad .hint{position:absolute;inset:auto 0 16px;text-align:center;font-size:12px;color:rgba(255,255,255,.35);pointer-events:none;line-height:1.6}
+.pad .ripple{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:rgba(47,215,149,.35);pointer-events:none;animation:rp .45s ease-out forwards}
+@keyframes rp{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
+.pad .glow{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.14),transparent 70%);pointer-events:none;opacity:0;transition:opacity .2s}
+.row{display:flex;gap:10px;margin-top:12px}
+.b{flex:1;height:58px;border-radius:18px;border:1px solid var(--edge);background:var(--glass);box-shadow:var(--hi);color:#fff;font:600 13px/1 var(--ff);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;transition:transform .1s,background .1s}
+.b small{font-size:10px;font-weight:500;color:var(--mut)}
+.b:active,.b.act{transform:scale(.94);background:rgba(255,255,255,.18)}
+.b.acc{background:var(--acc);color:#03170e;border-color:transparent}.b.acc small{color:rgba(0,0,0,.55)}
+.vol{display:flex;align-items:center;gap:10px;margin-top:12px;background:var(--glass);border:1px solid var(--edge);border-radius:20px;padding:6px}
+.vol .b{height:46px;border:0;background:rgba(255,255,255,.06);box-shadow:none}
+.vol span{font-size:11px;letter-spacing:.2em;color:var(--mut);text-transform:uppercase;flex:0 0 auto;padding:0 4px}
+/* крестовина */
+.dwrap{flex:1;display:grid;place-items:center;min-height:0}
+.dpad{position:relative;width:min(78vw,330px);aspect-ratio:1;border-radius:50%;background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid var(--edge);box-shadow:var(--hi),0 24px 50px rgba(0,0,0,.45)}
+.dpad button{position:absolute;border:0;background:transparent;color:rgba(255,255,255,.8);display:grid;place-items:center;border-radius:50%;transition:background .1s,color .1s}
+.dpad button svg{width:30px;height:30px}
+.dpad button:active,.dpad button.act{background:rgba(255,255,255,.12);color:#fff}
+.dpad .u{left:30%;right:30%;top:3%;height:28%}.dpad .d{left:30%;right:30%;bottom:3%;height:28%}
+.dpad .l{top:30%;bottom:30%;left:3%;width:28%}.dpad .r{top:30%;bottom:30%;right:3%;width:28%}
+.dpad .ok{left:33%;top:33%;width:34%;height:34%;background:#fff;color:#111;font:700 17px/1 var(--ff);box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.dpad .ok:active,.dpad .ok.act{background:var(--acc);color:#03170e}
+/* клавиатура */
+.sheet{position:fixed;left:0;right:0;bottom:0;background:rgba(22,24,32,.98);border-top:1px solid var(--edge);border-radius:24px 24px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 14px);transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.9,.3,1);z-index:5;box-shadow:0 -20px 50px rgba(0,0,0,.5)}
+.sheet.show{transform:none}
+.sheet h3{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin-bottom:10px;display:flex;align-items:center}.sheet h3 span{flex:1}
+.sheet input{width:100%;font:17px/1.2 var(--ff);color:#fff;background:rgba(0,0,0,.4);border:1px solid var(--edge);border-radius:14px;padding:14px 16px;outline:none;-webkit-user-select:text;user-select:text}
+.sheet input:focus{border-color:var(--acc)}
+.sheet p{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.45}
+/* вход */
+.pair{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;gap:18px}
+.pair.show{display:flex}
+.pair img{height:110px;margin-bottom:8px}
+.pair h1{font-size:24px}.pair p{color:var(--mut);font-size:15px;line-height:1.5;max-width:320px}
+.pins{display:flex;gap:12px}
+.pins input{width:58px;height:70px;border-radius:16px;border:1px solid var(--edge);background:rgba(255,255,255,.07);color:#fff;font:700 30px/1 var(--ff);text-align:center;outline:none;-webkit-user-select:text;user-select:text}
+.pins input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(47,215,149,.25)}
+.big{border:0;border-radius:99px;padding:15px 34px;font:700 16px/1 var(--ff);background:var(--acc);color:#03170e}
+.ghost{border:1px solid var(--edge);background:transparent;color:#fff;border-radius:99px;padding:12px 24px;font:600 14px/1 var(--ff)}
+.err{color:#ff7b7b;font-size:14px;min-height:1.2em}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translate(-50%,-150%);background:rgba(30,32,42,.95);border:1px solid var(--edge);border-radius:99px;padding:10px 18px;font-size:14px;transition:transform .3s;z-index:9;white-space:nowrap}
+.toast.show{transform:translate(-50%,0)}
+.menu{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;z-index:6}.menu.show{display:flex}
+.menu .sheet{position:relative;transform:none;width:100%}
+.menu .b{margin-top:10px;height:54px;flex-direction:row;font-size:15px}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header><img src="logo.png" alt=""><div class="tt"><b>SAVRANSKY</b><small>MEDIA STATION</small></div><i class="dot" id="dot"></i><button class="ib" id="powBtn" aria-label="Питание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg></button></header>
+  <div class="seg"><button data-v="pad" class="sel">Тачпад</button><button data-v="keys">Кнопки</button></div>
+  <section class="view show" id="v-pad">
+    <div class="pad" id="pad"><i class="glow" id="glow"></i><div class="hint">Води пальцем — курсор · коснись — нажать<br>двумя пальцами: вверх-вниз — прокрутка, касание — «Назад»</div></div>
+  </section>
+  <section class="view" id="v-keys">
+    <div class="dwrap"><div class="dpad">
+      <button class="u" data-k="up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
+      <button class="d" data-k="down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button class="l" data-k="left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="r" data-k="right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button class="ok" data-k="ok">OK</button>
+    </div></div>
+    <div class="row">
+      <button class="b" data-k="rew"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 6v12L3 12zM21 6v12l-8-6z"/></svg></button>
+      <button class="b" data-k="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5v14l9-7zM14 5h3v14h-3zM19.5 5h2.5v14h-2.5z"/></svg></button>
+      <button class="b" data-k="ff"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6v12l8-6zM13 6v12l8-6z"/></svg></button>
+    </div>
+  </section>
+  <div class="row">
+    <button class="b" data-k="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><small>Назад</small></button>
+    <button class="b" data-k="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><small>Домой</small></button>
+    <button class="b" id="kbBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><small>Текст</small></button>
+  </div>
+  <div class="vol"><span>Звук</span><button class="b" id="vDn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button class="b" data-k="mute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg></button><button class="b" id="vUp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg></button></div>
+</div>
+
+<div class="sheet" id="kb"><h3><span>Текст на телевизор</span><button class="ghost" id="kbX">Готово</button></h3>
+  <input id="kbIn" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Начни печатать…" enterkeyhint="send">
+  <div class="row"><button class="b" id="kbClr"><small>Стереть</small></button><button class="b acc" id="kbGo"><small>Отправить ↵</small></button></div>
+  <p>Текст сразу появляется в выбранном поле на телевизоре: поиск YouTube, браузер, адрес сайта.</p></div>
+
+<div class="menu" id="menu"><div class="sheet"><h3><span>Питание</span></h3>
+  <button class="b" id="mSleep">Усыпить приставку</button><button class="b" id="mWake">Разбудить</button><button class="b" id="mX">Отмена</button></div></div>
+
+<div class="pair" id="pair"><img src="logo.png" alt=""><h1>Пульт в телефоне</h1>
+  <p id="pairTxt">Нажми «Показать код» — на телевизоре появятся 4 цифры. Введи их здесь.</p>
+  <div class="pins" id="pins" style="display:none"><input inputmode="numeric" maxlength="1" autocomplete="one-time-code"><input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1"></div>
+  <div class="err" id="err"></div>
+  <button class="big" id="getPin">Показать код</button></div>
+
+<div class="toast" id="toast"></div>
+<script>
+const $ = s => document.querySelector(s);
+let T = localStorage.getItem('ms_t') || '';
+const api = (a, q = {}) => fetch('/api?a=' + a + '&t=' + T + Object.keys(q).map(k => '&' + k + '=' + encodeURIComponent(q[k])).join(''), {cache:'no-store'}).then(r => r.json());
+function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2200); }
+let online = false;
+function setOnline(v){ online = v; $('#dot').classList.toggle('on', v); }
+
+/* ---- вход по коду ---- */
+function showPair(){ $('#pair').classList.add('show'); $('#app').style.visibility = 'hidden'; }
+$('#getPin').onclick = async () => {
+  $('#err').textContent = '';
+  try { await api('pin'); } catch(e) { $('#err').textContent = 'Приставка не отвечает — проверь Wi-Fi'; return; }
+  $('#pairTxt').textContent = 'Код на экране телевизора. Введи его:';
+  $('#pins').style.display = 'flex'; $('#getPin').textContent = 'Новый код';
+  const ins = [...document.querySelectorAll('#pins input')]; ins.forEach(i => i.value = ''); ins[0].focus();
+};
+const PINS = [...document.querySelectorAll('#pins input')];
+PINS.forEach((inp, i, all) => {
+  inp.addEventListener('input', () => {
+    const v = inp.value.replace(/\D/g, '');
+    if (v.length > 1) { [...v].slice(0, 4).forEach((c, j) => { if (all[j]) all[j].value = c; }); }
+    else inp.value = v;
+    if (inp.value && all[i + 1]) all[i + 1].focus();
+    const code = all.map(x => x.value).join('');
+    if (code.length === 4) pairWith(code);
+  });
+  inp.addEventListener('keydown', e => { if (e.key === 'Backspace' && !inp.value && all[i - 1]) all[i - 1].focus(); });
+});
+async function pairWith(code){
+  const name = /iPhone/.test(navigator.userAgent) ? 'iPhone' : /iPad/.test(navigator.userAgent) ? 'iPad' : /Android/.test(navigator.userAgent) ? 'Android-телефон' : 'Телефон';
+  const r = await api('pair', {pin:code, name}).catch(() => ({ok:false, err:'Нет связи'}));
+  if (!r.ok) { $('#err').textContent = r.err || 'Не получилось'; document.querySelectorAll('#pins input').forEach(x => x.value = ''); document.querySelector('#pins input').focus(); return; }
+  T = r.token; localStorage.setItem('ms_t', T);
+  document.activeElement && document.activeElement.blur();
+  $('#pair').classList.remove('show'); $('#app').style.visibility = ''; setOnline(true); toast('Подключено ✓');
+}
+
+/* ---- отправка: движения склеиваются, команды идут по очереди ---- */
+let mx = 0, my = 0, sy = 0, busy = false, chain = Promise.resolve();
+function cmd(a, q){ chain = chain.then(() => api(a, q).then(r => { if (r.auth === false) { T = ''; localStorage.removeItem('ms_t'); showPair(); } setOnline(true); }).catch(() => setOnline(false))); return chain; }
+function pump(){
+  if (busy) return;
+  const dx = Math.round(mx), dy = Math.round(my), s = Math.trunc(sy);
+  if (!dx && !dy && !s) return;
+  mx -= dx; my -= dy; sy -= s; busy = true;
+  const p = s ? api('s', {y:s}) : api('m', {x:dx, y:dy});
+  p.then(() => setOnline(true)).catch(() => setOnline(false)).finally(() => { busy = false; pump(); });
+}
+
+/* ---- тачпад ---- */
+const pad = $('#pad'), glow = $('#glow');
+let pts = {}, start = 0, moved = 0, maxTouches = 0, last = null;
+function ripple(x, y){ const r = document.createElement('i'); r.className = 'ripple'; r.style.left = x + 'px'; r.style.top = y + 'px'; pad.appendChild(r); setTimeout(() => r.remove(), 500); }
+pad.addEventListener('touchstart', e => {
+  e.preventDefault();
+  if (!Object.keys(pts).length) { start = Date.now(); moved = 0; maxTouches = 0; }
+  for (const t of e.changedTouches) pts[t.identifier] = {x:t.clientX, y:t.clientY, t:Date.now()};
+  maxTouches = Math.max(maxTouches, Object.keys(pts).length);
+  const t = e.touches[0], b = pad.getBoundingClientRect(); glow.style.left = (t.clientX - b.left) + 'px'; glow.style.top = (t.clientY - b.top) + 'px'; glow.style.opacity = 1;
+}, {passive:false});
+pad.addEventListener('touchmove', e => {
+  e.preventDefault();
+  const n = e.touches.length, b = pad.getBoundingClientRect();
+  let ax = 0, ay = 0, c = 0;
+  for (const t of e.changedTouches) { const p = pts[t.identifier]; if (!p) continue; const now = Date.now();
+    ax += t.clientX - p.x; ay += t.clientY - p.y; c++; p.x = t.clientX; p.y = t.clientY; p.t = now; }
+  if (!c) return;
+  ax /= c; ay /= c; moved += Math.abs(ax) + Math.abs(ay);
+  if (n >= 2) { sy += -ay / 28; }
+  else {
+    const sp = Math.hypot(ax, ay), acc = 1.6 + Math.min(3.2, sp * .09);   // разгон: медленно — точно, быстро — далеко
+    mx += ax * acc; my += ay * acc;
+  }
+  const t = e.touches[0]; glow.style.left = (t.clientX - b.left) + 'px'; glow.style.top = (t.clientY - b.top) + 'px';
+  pump();
+}, {passive:false});
+pad.addEventListener('touchend', e => {
+  e.preventDefault();
+  const b = pad.getBoundingClientRect(), t = e.changedTouches[0];
+  for (const x of e.changedTouches) delete pts[x.identifier];
+  if (Object.keys(pts).length) return;
+  glow.style.opacity = 0;
+  if (Date.now() - start < 260 && moved < 12) {
+    ripple(t.clientX - b.left, t.clientY - b.top);
+    const right = maxTouches >= 2;
+    const wait = () => (busy || Math.round(mx) || Math.round(my)) ? new Promise(r => setTimeout(r, 15)).then(wait) : Promise.resolve();
+    wait().then(() => cmd('c', {b: right ? 'r' : 'l'}));
+  }
+}, {passive:false});
+pad.addEventListener('touchcancel', () => { pts = {}; glow.style.opacity = 0; });
+
+/* ---- кнопки (удержание — повтор) ---- */
+function bindRepeat(el, fn){
+  let t1, t2;
+  const go = e => { e.preventDefault(); el.classList.add('act'); fn(); t1 = setTimeout(() => { t2 = setInterval(fn, 110); }, 420); };
+  const stop = () => { el.classList.remove('act'); clearTimeout(t1); clearInterval(t2); };
+  el.addEventListener('touchstart', go, {passive:false}); el.addEventListener('touchend', stop); el.addEventListener('touchcancel', stop);
+  el.addEventListener('mousedown', go); el.addEventListener('mouseup', stop); el.addEventListener('mouseleave', stop);
+}
+document.querySelectorAll('[data-k]').forEach(b => {
+  const k = b.dataset.k;
+  if (['up','down','left','right','rew','ff'].includes(k)) bindRepeat(b, () => cmd('k', {k}));
+  else b.addEventListener('click', () => cmd('k', {k}));
+});
+bindRepeat($('#vUp'), () => cmd('v', {d:1}));
+bindRepeat($('#vDn'), () => cmd('v', {d:-1}));
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('sel', x === b));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('show', v.id === 'v-' + b.dataset.v));
+  localStorage.setItem('ms_v', b.dataset.v);
+});
+if (localStorage.getItem('ms_v') === 'keys') document.querySelector('.seg [data-v=keys]').click();
+
+/* ---- текст ---- */
+let tt = null;
+const sendText = enter => { clearTimeout(tt); cmd('t', {v:$('#kbIn').value, enter: enter ? 1 : 0}); };
+$('#kbBtn').onclick = () => { $('#kb').classList.add('show'); $('#kbIn').value = ''; setTimeout(() => $('#kbIn').focus(), 50); };
+$('#kbX').onclick = () => { $('#kb').classList.remove('show'); $('#kbIn').blur(); };
+$('#kbIn').addEventListener('input', () => { clearTimeout(tt); tt = setTimeout(() => sendText(false), 250); });
+$('#kbIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sendText(true); toast('Отправлено'); } });
+$('#kbGo').onclick = () => { sendText(true); toast('Отправлено'); };
+$('#kbClr').onclick = () => { $('#kbIn').value = ''; sendText(false); $('#kbIn').focus(); };
+
+/* ---- питание ---- */
+$('#powBtn').onclick = () => $('#menu').classList.add('show');
+$('#mX').onclick = () => $('#menu').classList.remove('show');
+$('#menu').addEventListener('click', e => { if (e.target.id === 'menu') $('#menu').classList.remove('show'); });
+$('#mSleep').onclick = () => { cmd('sleep'); $('#menu').classList.remove('show'); toast('Приставка засыпает'); };
+$('#mWake').onclick = () => { cmd('wake'); $('#menu').classList.remove('show'); };
+
+/* ---- старт ---- */
+async function hello(){
+  try { const r = await api('hello'); setOnline(true); if (!r.paired) showPair(); }
+  catch(e) { setOnline(false); }
+}
+hello();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) hello(); });
+setInterval(() => { if (!document.hidden && !busy) api('hello').then(() => setOnline(true)).catch(() => setOnline(false)); }, 8000);
+</script>
+</body>
+</html>

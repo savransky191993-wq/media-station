@@ -152,11 +152,11 @@ public final class WheelDaemon {
                     String c = new String(p.getData(), 0, p.getLength(), "UTF-8");
                     final java.net.SocketAddress from = p.getSocketAddress();
                     final DatagramSocket replyVia = cs;
-                    if (c.equals("perf?") || c.equals("procs?")) {           // запрос с ответом — отвечаем тому, кто спросил
+                    if (c.equals("perf?") || c.equals("procs?") || c.equals("remote?")) {           // запрос с ответом — отвечаем тому, кто спросил
                         final String what = c;
                         new Thread(new Runnable() { public void run() {
                             try {
-                                byte[] r = ("perf?".equals(what) ? SysTune.state() : SysTune.procs()).getBytes("UTF-8");
+                                byte[] r = ("perf?".equals(what) ? SysTune.state() : "remote?".equals(what) ? "{\"port\":" + Remote.port + ",\"paired\":" + Remote.paired() + "}" : SysTune.procs()).getBytes("UTF-8");
                                 if (r.length > 60000) r = java.util.Arrays.copyOf(r, 60000);
                                 replyVia.send(new DatagramPacket(r, r.length, from));
                             } catch (Throwable ignored) { }
@@ -170,6 +170,8 @@ public final class WheelDaemon {
                     if (c.equals("compile")) { SysTune.compile(); continue; }
                     if (c.equals("trim")) { SysTune.trim(); continue; }
                     if (c.equals("imefix")) { SysTune.imeFix(); continue; }
+                    if (c.startsWith("key:")) { Inject.key(c.substring(4)); continue; }
+                    if (c.equals("rforget")) { Remote.forget(); continue; }
                     if (c.equals("mic1")) micStart(); else if (c.equals("mic0")) micStop();
                     else if (c.equals("sleep")) sh("input keyevent 223");
                     else if (c.equals("reboot")) sh("svc power reboot || reboot");
@@ -181,7 +183,8 @@ public final class WheelDaemon {
         } }, "cmd");
         cmd.setDaemon(true);
         cmd.start();
-        try { SysTune.restore(); } catch (Throwable ignored) { }   // выбранный режим производительности
+        try { SysTune.restore(); } catch (Throwable ignored) { }
+        try { Remote.start(); } catch (Throwable e) { System.out.println("mswheel: remote " + e); }   // пульт в телефоне   // выбранный режим производительности
         boostMic();                         // микрофон платы слышно с дивана — и для Android тоже
         System.out.println("mswheel: started");
         while (true) {

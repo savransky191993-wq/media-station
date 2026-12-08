@@ -136,7 +136,7 @@ public class VolumeService extends AccessibilityService {
             public void run() {
                 try {
                     wheelSock = new java.net.DatagramSocket(WheelDaemon.PORT, java.net.InetAddress.getByName("127.0.0.1"));
-                    byte[] b = new byte[32];
+                    byte[] b = new byte[8192];
                     while (wheelSock != null) {
                         java.net.DatagramPacket p = new java.net.DatagramPacket(b, b.length);
                         wheelSock.receive(p);
@@ -169,6 +169,11 @@ public class VolumeService extends AccessibilityService {
                             } });
                             continue;
                         }
+                        if (s.startsWith("rpin:") || s.startsWith("rpaired:") || s.startsWith("vol:") || s.startsWith("rtext:") || s.startsWith("rcur:")) {
+                            final String msg = s;
+                            h.post(new Runnable() { public void run() { remote(msg); } });
+                            continue;
+                        }
                         if (!s.startsWith("h")) continue;
                         final int v = Integer.parseInt(s.substring(1).trim());
                         lastWheel = System.currentTimeMillis();
@@ -179,6 +184,110 @@ public class VolumeService extends AccessibilityService {
         }, "wheel");
         t.setDaemon(true);
         t.start();
+    }
+
+    // ---------- пульт в телефоне ----------
+    private android.widget.TextView card;
+    private View cursor;
+    private final Runnable hideCard = new Runnable() { public void run() { if (card != null) { try { wm.removeView(card); } catch (Throwable ignored) { } card = null; } } };
+    private final Runnable hideCursor = new Runnable() { public void run() { if (cursor != null) { try { wm.removeView(cursor); } catch (Throwable ignored) { } cursor = null; } } };
+
+    private void showCard(CharSequence text, long ms) {
+        if (wm == null) return;
+        h.removeCallbacks(hideCard);
+        if (card == null) {
+            card = new android.widget.TextView(this);
+            float k = getResources().getDisplayMetrics().widthPixels / 1920f;
+            card.setTextColor(Color.WHITE);
+            card.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 34 * k);
+            card.setGravity(android.view.Gravity.CENTER);
+            card.setPadding((int) (56 * k), (int) (30 * k), (int) (56 * k), (int) (34 * k));
+            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+            bg.setColor(Color.argb(240, 24, 26, 36));
+            bg.setCornerRadius(36 * k);
+            bg.setStroke((int) Math.max(1, 2 * k), Color.argb(90, 47, 215, 149));
+            card.setBackground(bg);
+            card.setLineSpacing(0, 1.15f);
+            WindowManager.LayoutParams lp = new WindowManager.LayoutParams(-2, -2, 2032,
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                    PixelFormat.TRANSLUCENT);
+            lp.gravity = android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL;
+            lp.y = (int) (70 * k);
+            try { wm.addView(card, lp); } catch (Throwable t) { card = null; return; }
+        }
+        card.setText(text);
+        h.postDelayed(hideCard, ms);
+    }
+
+    private void remote(String m) {
+        if (m.startsWith("rpin:")) {
+            String pin = m.substring(5);
+            android.text.SpannableStringBuilder b = new android.text.SpannableStringBuilder("Пульт в телефоне — введи код\n");
+            int st = b.length();
+            b.append(pin.replace("", " ").trim());
+            b.setSpan(new android.text.style.RelativeSizeSpan(2.6f), st, b.length(), 0);
+            b.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), st, b.length(), 0);
+            b.setSpan(new android.text.style.ForegroundColorSpan(Color.rgb(47, 215, 149)), st, b.length(), 0);
+            showCard(b, 120000);
+        } else if (m.startsWith("rpaired:")) {
+            showCard("Подключено: " + m.substring(8) + "\nтеперь им можно управлять приставкой", 4000);
+        } else if (m.startsWith("vol:")) {
+            try {
+                int d = Integer.parseInt(m.substring(4));
+                if (hud == null) open(false);
+                step(d > 0 ? 1 : -1);
+            } catch (Throwable ignored) { }
+        } else if (m.startsWith("rtext:")) {
+            boolean enter = m.charAt(6) == '1';
+            String t = "";
+            try { t = new String(android.util.Base64.decode(m.substring(7), android.util.Base64.DEFAULT), "UTF-8"); } catch (Throwable ignored) { }
+            if (ownScreens > 0) { Events.emit("rtext", "{\"v\":" + Json.q(t) + ",\"enter\":" + enter + "}"); return; }
+            boolean ok = false;
+            try {
+                android.view.accessibility.AccessibilityNodeInfo root = getRootInActiveWindow();
+                android.view.accessibility.AccessibilityNodeInfo n = root == null ? null : root.findFocus(android.view.accessibility.AccessibilityNodeInfo.FOCUS_INPUT);
+                if (n != null && n.isEditable()) {
+                    android.os.Bundle a = new android.os.Bundle();
+                    a.putCharSequence(android.view.accessibility.AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, t);
+                    ok = n.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SET_TEXT, a);
+                }
+            } catch (Throwable ignored) { }
+            if (!ok) showCard("Сначала выбери поле ввода на экране", 2500);
+            else if (enter) Power.daemon("key:enter");
+        } else if (m.startsWith("rcur:")) {
+            String[] p = m.substring(5).split(",");
+            try { cursorAt(Integer.parseInt(p[0]), Integer.parseInt(p[1])); } catch (Throwable ignored) { }
+        }
+    }
+
+    /** Свой курсор — когда мышь не подключена. */
+    private void cursorAt(int x, int y) {
+        if (wm == null) return;
+        h.removeCallbacks(hideCursor);
+        float k = getResources().getDisplayMetrics().widthPixels / 1920f;
+        int sz = (int) (30 * k);
+        WindowManager.LayoutParams lp;
+        if (cursor == null) {
+            cursor = new View(this) {
+                final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+                @Override protected void onDraw(Canvas c) {
+                    float r = getWidth() / 2f;
+                    p.setStyle(Paint.Style.FILL); p.setColor(Color.argb(230, 255, 255, 255)); c.drawCircle(r, r, r * .62f, p);
+                    p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(r * .18f); p.setColor(Color.argb(200, 20, 20, 20)); c.drawCircle(r, r, r * .62f, p);
+                }
+            };
+            lp = new WindowManager.LayoutParams(sz, sz, 2032,
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                    PixelFormat.TRANSLUCENT);
+            lp.gravity = android.view.Gravity.TOP | android.view.Gravity.LEFT;
+            lp.x = x - sz / 2; lp.y = y - sz / 2;
+            try { wm.addView(cursor, lp); } catch (Throwable t) { cursor = null; return; }
+        } else {
+            lp = (WindowManager.LayoutParams) cursor.getLayoutParams();
+            lp.x = x - sz / 2; lp.y = y - sz / 2;
+            try { wm.updateViewLayout(cursor, lp); } catch (Throwable ignored) { }
+        }
+        h.postDelayed(hideCursor, 4000);
     }
 
     private void onWheel(int v) {
