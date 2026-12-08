@@ -114,8 +114,10 @@ public class MoodActivity extends Activity implements SurfaceHolder.Callback {
             }
         });
 
+        if (clips.size() > 1) clip = new java.util.Random().nextInt(clips.size());   // каждый раз — с другого ролика
         amb = new Ambient(sound);
         amb.start();
+        pruneCache();
         next(false);
     }
 
@@ -262,7 +264,7 @@ public class MoodActivity extends Activity implements SurfaceHolder.Callback {
                     String[] resList = q4k ? UHD : HD;
                     for (String res : resList) {                       // уже скачанный — включается сразу
                         File f = cacheFile(c[0], res);
-                        if (f.exists() && f.length() > 100000) { post(my, f.getAbsolutePath()); return; }
+                        if (f.exists() && f.length() > 100000) { f.setLastModified(System.currentTimeMillis()); post(my, f.getAbsolutePath()); return; }
                     }
                     for (String res : resList) {
                         LinkedHashSet<Long> fps = new LinkedHashSet<Long>();
@@ -353,6 +355,8 @@ public class MoodActivity extends Activity implements SurfaceHolder.Callback {
                     fit(p.getVideoWidth(), p.getVideoHeight());
                     p.start();
                     msg.setText("");
+                    h.removeCallbacks(rotate);
+                    if (clips.size() > 1) h.postDelayed(rotate, ROTATE_MS);
                     title.animate().alpha(0f).setStartDelay(1200).setDuration(900).start();
                 }
             });
@@ -371,6 +375,30 @@ public class MoodActivity extends Activity implements SurfaceHolder.Callback {
             clip++;
             next(false);
         }
+    }
+
+    private static final long ROTATE_MS = 3 * 60 * 1000;
+    /** Раз в несколько минут — следующий ролик того же настроения. */
+    private final Runnable rotate = new Runnable() { public void run() {
+        if (!alive || clips.size() < 2) return;
+        clip++;
+        next(false);
+    } };
+
+    /** Кэш роликов не больше ~4 ГБ: старые удаляются первыми. */
+    private void pruneCache() {
+        try {
+            File[] fs = new File(getFilesDir(), "moods").listFiles();
+            if (fs == null) return;
+            java.util.Arrays.sort(fs, new java.util.Comparator<File>() {
+                public int compare(File a, File b) { return Long.compare(b.lastModified(), a.lastModified()); }
+            });
+            long total = 0;
+            for (File f : fs) {
+                total += f.length();
+                if (total > 4L * 1024 * 1024 * 1024 || f.getName().endsWith(".part")) f.delete();
+            }
+        } catch (Throwable ignored) { }
     }
 
     /** Заполнить экран без чёрных полос: лишнее по краям обрезается. */
@@ -420,6 +448,8 @@ public class MoodActivity extends Activity implements SurfaceHolder.Callback {
             prefs().edit().putString("mood_q", uhd() ? "hd" : "4k").apply();
             clip = 0; next(true); paintBar(); bump(); return true;
         }
+        if ((code == KeyEvent.KEYCODE_DPAD_RIGHT || code == KeyEvent.KEYCODE_MEDIA_NEXT) && clips.size() > 1) { clip++; next(false); return true; }
+        if ((code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_MEDIA_PREVIOUS) && clips.size() > 1) { clip += clips.size() - 1; next(false); return true; }
         return super.onKeyDown(code, e);
     }
 

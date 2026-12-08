@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="ui-ver" content="26">
+<meta name="ui-ver" content="27">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Savransky Media Station</title>
 <style>
@@ -276,20 +276,84 @@ body.lay-ps main{display:none}
 .wxd{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:auto}
 .wxd div{background:rgba(255,255,255,.07);border-radius:.8rem;padding:.45rem .5rem;text-align:center;font-size:.7rem;color:rgba(255,255,255,.75)}
 .wxd b{display:block;font-size:1.1rem;margin:.1rem 0;color:#fff;font-weight:500}
-.nw{display:flex;flex-direction:column;gap:.15rem;overflow:hidden}
-.nw button{border:0;background:transparent;text-align:left;border-radius:.7rem;padding:.42rem .55rem;cursor:pointer;display:flex;gap:.7rem;align-items:baseline;transition:background .15s,transform .15s}
-.nw button small{color:rgba(255,255,255,.5);font-size:.62rem;flex:none;font-variant-numeric:tabular-nums}
-.nw button span{font-size:.78rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wd.f{cursor:pointer;transition:transform .25s cubic-bezier(.2,.9,.3,1.2),box-shadow .2s,background .2s}
+.wd.f.on{transform:scale(1.03);box-shadow:0 0 0 .16rem #fff,0 1.2rem 2.4rem rgba(0,0,0,.45);background:rgba(28,32,44,.8)}
+.wd h5 .more{font-size:.62rem;letter-spacing:.06em;text-transform:none;color:rgba(255,255,255,.55);font-weight:600}
+.wd.f.on h5 .more{color:#fff}
+.nw{display:flex;flex-direction:column;gap:.25rem;overflow:hidden}
+.nw button{border:0;background:transparent;text-align:left;border-radius:.8rem;padding:.35rem .45rem;cursor:pointer;display:flex;gap:.7rem;align-items:center;transition:background .15s,transform .15s}
+.nw .th,.nwl .th{flex:none;width:3.6rem;height:2.7rem;border-radius:.55rem;background:#2a2f3a center/cover no-repeat}
+.nw button span{font-size:.76rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nw button small,.nwl small{display:block;color:rgba(255,255,255,.5);font-size:.6rem;font-variant-numeric:tabular-nums;margin-bottom:.1rem}
 .nw button.f.on{background:#fff;color:#111}.nw button.f.on small{color:#555}
-.fx{display:flex;flex-direction:column;gap:.55rem}
-.fx div{display:flex;align-items:baseline;justify-content:space-between;background:rgba(255,255,255,.06);border-radius:.8rem;padding:.55rem .8rem}
-.fx span{font-size:.78rem;color:rgba(255,255,255,.7)}.fx b{font-size:1.2rem;font-weight:600;font-variant-numeric:tabular-nums}
+.fx{display:flex;flex-direction:column;gap:.5rem;flex:1}
+.fx div{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;background:rgba(255,255,255,.06);border-radius:.8rem;padding:.5rem .8rem}
+.fx span{font-size:.72rem;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fx b{font-size:1.1rem;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fx small{font-size:.6rem;color:rgba(255,255,255,.45);margin-top:auto}
-.md{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;flex:1}
-.md button{border:0;border-radius:.9rem;position:relative;overflow:hidden;cursor:pointer;text-align:left;padding:.6rem .75rem;display:flex;flex-direction:column;justify-content:flex-end;
-  font-size:.8rem;font-weight:700;color:#fff;transition:transform .2s cubic-bezier(.2,.9,.3,1.2),box-shadow .2s}
-.md button svg{position:absolute;right:.5rem;top:.5rem;width:1.5rem;height:1.5rem;opacity:.9}
+.md{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:.5rem;flex:1}
+.md button{border:0;border-radius:.9rem;position:relative;overflow:hidden;cursor:pointer;text-align:left;padding:.5rem .6rem;display:flex;flex-direction:column;justify-content:flex-end;
+  font-size:.7rem;font-weight:700;color:#fff;line-height:1.15;transition:transform .2s cubic-bezier(.2,.9,.3,1.2),box-shadow .2s}
+.md button svg{position:absolute;right:.45rem;top:.45rem;width:1.25rem;height:1.25rem;opacity:.9}
+.md button.mall{background:rgba(255,255,255,.1)}
 .md button.f.on{transform:scale(1.07);box-shadow:0 0 0 .16rem #fff}
+/* полноэкранные окна виджетов */
+.dlg.full{width:100vw;height:100vh;max-height:100vh;max-width:none;border-radius:0;border:0;padding:2.6rem 4rem 3rem;position:relative;
+  background:radial-gradient(120% 90% at 0% 0%,rgba(40,60,110,.55),transparent 60%),radial-gradient(90% 80% at 100% 100%,rgba(120,40,90,.35),transparent 60%),#0c0e14;
+  animation:fvin .35s cubic-bezier(.2,.9,.3,1)}
+@keyframes fvin{from{transform:scale(.9) translateY(4%);opacity:0;border-radius:2rem}to{transform:none;opacity:1}}
+.fvx{position:absolute;left:1.2rem;top:1.2rem;width:2.8rem;height:2.8rem;border-radius:50%;border:1px solid var(--edge);background:var(--glass);display:grid;place-items:center;cursor:pointer;z-index:2;transition:transform .2s}
+.fvx svg{width:1.3rem;height:1.3rem}.fvx.f.on{background:#fff;color:#111;transform:scale(1.1)}
+.fvh{display:flex;align-items:baseline;gap:1.2rem;margin:0 0 1.6rem 1.6rem}.fvh h2{font-size:2.4rem;font-weight:700;letter-spacing:-.01em;text-transform:none}
+.fvh .sub{font-size:.85rem;color:rgba(255,255,255,.55)}.fvh .sp{flex:1}.fvh .btn{align-self:center}
+.dlg.full h4{margin:2rem 0 .8rem}
+.dlg.full .src{margin-top:2rem;font-size:.7rem;opacity:.5}
+.wxf{display:grid;grid-template-columns:1fr 1.6fr;gap:2rem;align-items:center}
+.wxnow{display:flex;align-items:center;gap:1.6rem}.wxnow .ic{font-size:6.5rem;line-height:1}
+.wxnow .t{font-size:6rem;font-weight:200;line-height:1}.wxnow .c{font-size:1rem;color:rgba(255,255,255,.75);margin-top:.4rem}
+.wxst{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem}
+.st{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:1.1rem;padding:.9rem 1.1rem}
+.st span{display:block;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.5)}.st b{display:block;font-size:1.5rem;font-weight:500;margin:.25rem 0 .1rem}.st small{font-size:.72rem;color:rgba(255,255,255,.6)}
+.wxh{display:flex;gap:.6rem;overflow-x:auto;padding-bottom:.4rem}
+.wxh div{flex:none;width:4.6rem;text-align:center;background:rgba(255,255,255,.06);border-radius:1rem;padding:.7rem .3rem}
+.wxh small{display:block;font-size:.68rem;color:rgba(255,255,255,.6)}.wxh span{display:block;font-size:1.6rem;margin:.35rem 0}.wxh b{font-size:1.05rem;font-weight:500}.wxh .pp{color:#7cc4ff;min-height:1em;margin-top:.2rem}
+.wxw{display:flex;flex-direction:column;gap:.35rem}
+.wr{display:grid;grid-template-columns:11rem 5rem 2.6rem 4.2rem 3rem 1fr 3rem 4rem;align-items:center;gap:.8rem;background:rgba(255,255,255,.05);border-radius:.9rem;padding:.6rem 1.1rem}
+.wr b{font-weight:500}.wr small{font-size:.75rem;color:rgba(255,255,255,.55)}.wr .ic{font-size:1.5rem}.wr .pp{color:#7cc4ff}
+.wr .lo{text-align:right;color:rgba(255,255,255,.6)}.wr .hi{font-weight:600}
+.wr .bar{position:relative;height:.4rem;border-radius:99rem;background:rgba(255,255,255,.1)}.wr .bar i{position:absolute;top:0;bottom:0;border-radius:99rem;background:linear-gradient(90deg,#5ac8fa,#ffcc00,#ff6b3d)}
+.nwf{display:grid;grid-template-columns:minmax(22rem,1fr) 1.7fr;gap:2rem;height:calc(100vh - 10.5rem)}
+.nwl{overflow-y:auto;display:flex;flex-direction:column;gap:.35rem;padding:.3rem .6rem .3rem .2rem}
+.nwl button{border:0;background:rgba(255,255,255,.04);text-align:left;border-radius:1rem;padding:.55rem .7rem;cursor:pointer;display:flex;gap:.9rem;align-items:center;font-size:.86rem;line-height:1.3;transition:background .15s,transform .15s}
+.nwl button span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nwl .th{width:5.4rem;height:3.9rem}.nwl .th.none{background:linear-gradient(140deg,#2b5876,#4e4376)}
+.nwl button.sel{background:rgba(255,255,255,.14)}
+.nwl button.f.on{background:#fff;color:#111;transform:scale(1.02)}.nwl button.f.on small{color:#555}
+.nwl button.more{justify-content:center;padding:.9rem;font-weight:600}
+.nwd{overflow-y:auto;padding:0 1rem 2rem 0}
+.nwd .ph{width:100%;aspect-ratio:16/9;max-height:52vh;border-radius:1.3rem;background:#1b1e27 center/cover no-repeat;margin-bottom:1.2rem;position:relative}
+.nwd .ph.vid::after{content:'▶';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:4rem;height:4rem;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;font-size:1.5rem}
+.nwd .meta{font-size:.78rem;color:rgba(255,255,255,.55);margin-bottom:.6rem}
+.nwd h3{font-size:1.7rem;line-height:1.25;margin-bottom:1rem}
+.nwd p{font-size:1.05rem;line-height:1.6;color:rgba(255,255,255,.85);margin:0 0 .9rem;max-width:60rem}
+.fxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:1.1rem}
+.fxc{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:1.3rem;padding:1.1rem 1.3rem;display:flex;flex-direction:column;gap:.3rem;min-height:12.5rem}
+.fxt{display:flex;align-items:center;gap:.8rem}.fxt .fl{font-size:2rem}.fxt div{flex:1;min-width:0}.fxt b{display:block;font-size:1rem}.fxt small{font-size:.7rem;color:rgba(255,255,255,.55)}
+.fxdel{padding:.35rem .7rem;font-size:.75rem;opacity:.7}.fxdel.f.on{opacity:1}
+.fxv{font-size:2.5rem;font-weight:300;font-variant-numeric:tabular-nums;margin-top:.4rem}.fxv span{font-size:1.4rem;opacity:.7}
+.fxr{font-size:.75rem;color:rgba(255,255,255,.55)}
+.fxg{margin-top:auto}.fxg svg{width:100%;height:3.6rem;display:block}.fxg small{font-size:.7rem}.fxg .up{color:#3ddc97}.fxg .dn{color:#ff6b6b}
+.fxconv{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;background:rgba(255,255,255,.05);border-radius:1.3rem;padding:1rem 1.2rem}
+.fxconv .cvn{display:flex;gap:.4rem;margin-left:1rem}.fxconv .cvr{flex-basis:100%;font-size:1.6rem;font-weight:300;margin-top:.6rem}.fxconv .cvr b{font-weight:600}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.5rem}
+.cch{display:flex;flex-direction:column;align-items:flex-start;border-radius:1rem;padding:.55rem .9rem;font-weight:600}.cch small{font-weight:400;font-size:.66rem;opacity:.65}
+.fxprev{font-size:1.8rem;font-weight:300;margin:1.6rem 0 1rem}.fxprev b{font-weight:600}
+.mgal{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.mc{position:relative;border:0;border-radius:1.4rem;overflow:hidden;aspect-ratio:16/9;cursor:pointer;color:#fff;text-align:left;padding:0;background:#1b1e27;transition:transform .25s cubic-bezier(.2,.9,.3,1.2),box-shadow .2s}
+.mc .mi{position:absolute;inset:0;background-size:cover;background-position:center}
+.mc svg{position:absolute;right:1rem;top:1rem;width:1.8rem;height:1.8rem;opacity:.9;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+.mc .mt{position:absolute;left:1.2rem;right:1.2rem;bottom:1rem}.mc .mt b{display:block;font-size:1.35rem}.mc .mt small{font-size:.75rem;opacity:.8}
+.mc .dice{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:3.4rem}
+.mc.f.on{transform:scale(1.05);box-shadow:0 0 0 .2rem #fff,0 1.5rem 3rem rgba(0,0,0,.5);z-index:1}
 .wd .empty{font-size:.75rem}
 /* уведомления */
 .toast{position:fixed;left:50%;bottom:2rem;transform:translate(-50%,1.5rem);opacity:0;visibility:hidden;background:rgba(30,32,42,.88);border:1px solid var(--edge);box-shadow:var(--hi);color:#fff;border-radius:99rem;padding:.7rem 1.4rem;font-size:.84rem;font-weight:500;
@@ -320,10 +384,10 @@ body.saving main{visibility:hidden;transition:visibility 0s 1.2s}
   <div class="phero"><div class="k" id="phK"></div><div class="n" id="phN"></div><div class="s" id="phS"></div>
     <div class="hint" id="phHint">Нажми — открыть · удерживай — изменить, переставить, убрать</div></div>
   <div class="pw" id="pw">
-    <div class="wd" id="wWx"><h5>Погода</h5><div class="empty">Загружаю…</div></div>
-    <div class="wd" id="wNews"><h5>Новости <span class="sp"></span><button class="f sel" data-nf="haifa">Хайфа</button><button class="f" data-nf="il">Израиль</button></h5><div class="nw" id="nwList"><div class="empty">Загружаю…</div></div></div>
-    <div class="wd" id="wFx"><h5>Курсы · ₪</h5><div class="fx" id="fxList"><div class="empty">Загружаю…</div></div></div>
-    <div class="wd" id="wMood"><h5>Настроение</h5><div class="md" id="mdList"></div></div>
+    <div class="wd f" id="wWx"><h5>Погода</h5><div class="empty">Загружаю…</div></div>
+    <div class="wd" id="wNews"><h5>Новости <span class="sp"></span><button class="f" id="nwAll">Все ›</button></h5><div class="nw" id="nwList"><div class="empty">Загружаю…</div></div></div>
+    <div class="wd f" id="wFx"><h5>Курсы валют<span class="sp"></span><span class="more">Все ›</span></h5><div class="fx" id="fxList"><div class="empty">Загружаю…</div></div></div>
+    <div class="wd" id="wMood"><h5>Настроение<span class="sp"></span><button class="f" id="mdAll">Все ›</button></h5><div class="md" id="mdList"></div></div>
   </div>
 </div>
 <main id="app">
@@ -532,7 +596,7 @@ function openDlg(html, focus, cls){
 }
 function closeDlg(){
   if (!dlgOpen) return false;
-  $('#scrim').classList.remove('show'); dlgOpen = false;
+  $('#scrim').classList.remove('show'); dlgOpen = false; fvBack = null; $('#dlg').dataset.fv = '';
   const back = lastMainFocus; setTimeout(() => { if (back && document.body.contains(back)) setFocus(back); else focusFirst(); }, 20);
   if (pendingReload) { pendingReload = false; setTimeout(() => B.reload(), 300); }
   return true;
@@ -1311,25 +1375,78 @@ $('#psGear').onclick = () => OWN ? openSP() : settingsDialog();
 $('#psMic').onclick = () => voiceToggle();
 $('#psPow').onclick = () => openSP('power');
 
+/* ================= виджеты главного экрана и их полноэкранные окна ================= */
+function openFull(html, focus, back){ fvBack = back || null; openDlg(`<button class="fvx f" id="fvX" title="Назад">${svg('back') || '✕'}</button>` + html, focus, 'full'); $('#fvX').onclick = () => fvBack ? fvBack() : closeDlg(); }
+let fvBack = null;
+const fullIs = id => dlgOpen && $('#dlg').classList.contains('full') && $('#dlg').dataset.fv === id;
+function markFull(id){ $('#dlg').dataset.fv = id; }
+
 /* ---- погода ---- */
 const WXN = c => c===0?'Ясно':c<=2?'Малооблачно':c===3?'Облачно':c<=48?'Туман':c<=57?'Морось':c<=67?'Дождь':c<=77?'Снег':c<=82?'Ливень':c<=86?'Снегопад':'Гроза';
 const DOW = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+const DOWL = ['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+const WIND = d => ['С','СВ','В','ЮВ','Ю','ЮЗ','З','СЗ'][Math.round(((d % 360) + 360) % 360 / 45) % 8];
+let wxData = null;
+async function wxLoad(){
+  const c = S.city || DEF.city;
+  const u = `https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}`
+    + `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,cloud_cover,precipitation`
+    + `&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max,wind_speed_10m_max`
+    + `&forecast_days=8&timezone=auto`;
+  wxData = JSON.parse(await nget(u)); wxData.city = c.name; wxData.at = Date.now();
+  return wxData;
+}
 async function wxWidget(){
   try {
-    const c = S.city || DEF.city;
-    const j = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,weather_code,apparent_temperature,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=4&timezone=auto`)).json();
-    const cu = j.current, d = j.daily;
+    const j = await wxLoad(), cu = j.current, d = j.daily, c = S.city || DEF.city;
     $('#pwx').textContent = `${WMO(cu.weather_code)} ${Math.round(cu.temperature_2m)}°`;
-    $('#wWx').innerHTML = `<h5>Погода · ${esc(c.name)}</h5>
+    $('#wWx').innerHTML = `<h5>Погода · ${esc(c.name)}<span class="sp"></span><span class="more">Подробнее ›</span></h5>
       <div class="wx1"><span class="ic">${WMO(cu.weather_code)}</span><span class="t">${Math.round(cu.temperature_2m)}°</span>
         <span class="c">${WXN(cu.weather_code)}<br>ощущается ${Math.round(cu.apparent_temperature)}° · ветер ${Math.round(cu.wind_speed_10m)} км/ч</span></div>
       <div class="wxd">${[1,2,3].map(i => { const dt = new Date(d.time[i]); return `<div>${DOW[dt.getDay()]}<b>${WMO(d.weather_code[i])} ${Math.round(d.temperature_2m_max[i])}°</b>${Math.round(d.temperature_2m_min[i])}°</div>`; }).join('')}</div>`;
+    if (fullIs('wx')) fullWx(true);
   } catch(e) { $('#wWx').innerHTML = '<h5>Погода</h5><div class="empty">Нет связи с сервисом погоды</div>'; }
 }
-/* ---- новости (Google Новости на русском) ---- */
-const NF = {haifa:'Хайфа', il:'Израиль'};
-let newsFeed = 'haifa', newsItems = [];
-function ago(d){ const m = Math.round((Date.now() - d) / 60000); return m < 60 ? m + ' мин' : m < 1440 ? Math.round(m / 60) + ' ч' : Math.round(m / 1440) + ' д'; }
+const hhmm = s => (s || '').slice(11, 16);
+function fullWx(keep){
+  const j = wxData;
+  if (!j) { openFull('<div class="fvh"><h2>Погода</h2></div><div class="empty">Загружаю…</div>'); markFull('wx'); wxWidget(); return; }
+  const cu = j.current, d = j.daily, h = j.hourly;
+  const now = Date.now(); let h0 = h.time.findIndex(t => new Date(t).getTime() > now - 3600000); if (h0 < 0) h0 = 0;
+  const hrs = h.time.slice(h0, h0 + 24).map((t, i) => ({t: hhmm(t), c: h.weather_code[h0 + i], v: h.temperature_2m[h0 + i], p: h.precipitation_probability ? h.precipitation_probability[h0 + i] : null}));
+  const lo = Math.min(...d.temperature_2m_min), hi = Math.max(...d.temperature_2m_max), span = Math.max(1, hi - lo);
+  const stat = (k, v, s) => `<div class="st"><span>${k}</span><b>${v}</b>${s ? `<small>${s}</small>` : ''}</div>`;
+  const html = `<div class="fvh"><h2>${esc(j.city)}</h2><span class="sub">${new Date().toLocaleDateString('ru-RU', {weekday:'long', day:'numeric', month:'long'})}</span></div>
+    <div class="wxf">
+      <div class="wxnow"><span class="ic">${WMO(cu.weather_code)}</span><div><div class="t">${Math.round(cu.temperature_2m)}°</div><div class="c">${WXN(cu.weather_code)} · ощущается ${Math.round(cu.apparent_temperature)}°</div>
+        <div class="c">Сегодня ${Math.round(d.temperature_2m_max[0])}° / ${Math.round(d.temperature_2m_min[0])}°</div></div></div>
+      <div class="wxst">
+        ${stat('Ветер', `${Math.round(cu.wind_speed_10m)} км/ч`, `${WIND(cu.wind_direction_10m)} · порывы ${Math.round(cu.wind_gusts_10m)}`)}
+        ${stat('Влажность', `${Math.round(cu.relative_humidity_2m)}%`, `облачность ${Math.round(cu.cloud_cover)}%`)}
+        ${stat('Давление', `${Math.round(cu.pressure_msl * 0.750062)} мм`, `${Math.round(cu.pressure_msl)} гПа`)}
+        ${stat('УФ-индекс', `${Math.round(d.uv_index_max[0])}`, d.uv_index_max[0] >= 6 ? 'высокий' : d.uv_index_max[0] >= 3 ? 'средний' : 'низкий')}
+        ${stat('Восход', hhmm(d.sunrise[0]), 'закат ' + hhmm(d.sunset[0]))}
+        ${stat('Осадки', `${d.precipitation_probability_max[0] ?? 0}%`, cu.precipitation ? `сейчас ${cu.precipitation} мм` : 'вероятность сегодня')}
+      </div>
+    </div>
+    <h4>По часам</h4>
+    <div class="wxh">${hrs.map((x, i) => `<div><small>${i ? x.t : 'Сейчас'}</small><span>${WMO(x.c)}</span><b>${Math.round(x.v)}°</b><small class="pp">${x.p ? x.p + '%' : ''}</small></div>`).join('')}</div>
+    <h4>На неделю</h4>
+    <div class="wxw">${d.time.map((t, i) => { const dt = new Date(t), a = (d.temperature_2m_min[i] - lo) / span * 100, b = (d.temperature_2m_max[i] - lo) / span * 100;
+      return `<div class="wr"><b>${i ? DOWL[dt.getDay()] : 'Сегодня'}</b><small>${dt.toLocaleDateString('ru-RU', {day:'numeric', month:'short'})}</small><span class="ic">${WMO(d.weather_code[i])}</span>
+        <small class="pp">${d.precipitation_probability_max[i] ? '💧' + d.precipitation_probability_max[i] + '%' : ''}</small>
+        <span class="lo">${Math.round(d.temperature_2m_min[i])}°</span><span class="bar"><i style="left:${a}%;right:${100 - b}%"></i></span><span class="hi">${Math.round(d.temperature_2m_max[i])}°</span>
+        <small>💨 ${Math.round(d.wind_speed_10m_max[i])}</small></div>`; }).join('')}</div>
+    <p class="src">Open-Meteo · обновлено ${new Date(j.at).toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'})}</p>`;
+  if (keep && fullIs('wx')) { const sc = $('#dlg').scrollTop; openFull(html, '#fvX'); $('#dlg').scrollTop = sc; } else openFull(html, '#fvX');
+  markFull('wx');
+}
+$('#wWx').addEventListener('click', () => fullWx());
+
+/* ---- новости из Telegram-канала ---- */
+const TG_CH = 'intellinews_russian';
+let newsItems = [], newsOlder = null, newsBusy = false;
+function ago(d){ const m = Math.round((Date.now() - d) / 60000); return m < 1 ? 'сейчас' : m < 60 ? m + ' мин' : m < 1440 ? Math.round(m / 60) + ' ч' : Math.round(m / 1440) + ' д'; }
 /* загрузка текста через приложение (без ограничений браузера), в старых версиях — обычным fetch */
 const HTTP_WAIT = {};
 function nget(url){
@@ -1341,34 +1458,189 @@ function nget(url){
     B.httpGet(url, id);
   });
 }
-async function newsWidget(){
-  document.querySelectorAll('#wNews [data-nf]').forEach(b => b.classList.toggle('sel', b.dataset.nf === newsFeed));
-  try {
-    const q = encodeURIComponent(NF[newsFeed]);
-    // у Google News нет русской редакции для Израиля (IL:ru) — берём русскую редакцию и ищем по Хайфе/Израилю
-    let txt = await nget(`https://news.google.com/rss/search?q=${q}&hl=ru&gl=RU&ceid=RU:ru`);
-    if (!/<item>/.test(txt)) txt = await nget(`https://news.google.com/rss/search?q=${q}&hl=ru`);
-    const xml = new DOMParser().parseFromString(txt, 'text/xml');
-    newsItems = [...xml.querySelectorAll('item')].slice(0, 12).map(it => ({
-      t: (it.querySelector('title')||{}).textContent || '', l: (it.querySelector('link')||{}).textContent || '',
-      d: new Date((it.querySelector('pubDate')||{}).textContent || Date.now()), s: (it.querySelector('source')||{}).textContent || ''}))
-      .filter(x => x.t).sort((a,b) => b.d - a.d);
-    $('#nwList').innerHTML = newsItems.slice(0, 4).map((n, i) => `<button class="f" data-nw="${i}"><small>${ago(n.d)}</small><span>${esc(n.t.replace(/\s+-\s+[^-]+$/, ''))}</span></button>`).join('') || '<div class="empty">Новостей нет</div>';
-  } catch(e) { $('#nwList').innerHTML = '<div class="empty">Нет связи с новостями</div>'; }
+const bgUrl = el => { const m = el && /url\(['"]?([^'")]+)['"]?\)/.exec(el.getAttribute('style') || ''); return m ? m[1] : ''; };
+/* разбор веб-версии канала t.me/s/… */
+function tgParse(html){
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  return [...doc.querySelectorAll('.tgme_widget_message[data-post]')].map(m => {
+    const id = +(m.dataset.post.split('/')[1] || 0);
+    const tx = m.querySelector('.tgme_widget_message_text');
+    let text = '';
+    if (tx) { tx.querySelectorAll('br').forEach(b => b.replaceWith('\n')); text = tx.textContent.replace(/\n{3,}/g, '\n\n').trim(); }
+    const imgs = [...m.querySelectorAll('.tgme_widget_message_photo_wrap, .tgme_widget_message_video_thumb, .link_preview_image, .link_preview_right_image')].map(bgUrl).filter(Boolean);
+    const tm = m.querySelector('time[datetime]');
+    const views = (m.querySelector('.tgme_widget_message_views') || {}).textContent || '';
+    const video = !!m.querySelector('.tgme_widget_message_video_player, video');
+    const lines = text.split('\n').map(s => s.trim()).filter(Boolean);
+    return {id, post: m.dataset.post, text, title: (lines[0] || (video ? 'Видео' : imgs.length ? 'Фото' : '')).replace(/^[\s\p{Extended_Pictographic}️]+/u, '').slice(0, 220),
+            body: lines.slice(1).join('\n'), img: imgs[0] || '', imgs, video, views, d: tm ? new Date(tm.getAttribute('datetime')) : new Date()};
+  }).filter(x => x.id && (x.text || x.img));
 }
-$('#wNews').addEventListener('click', e => {
-  const f = e.target.closest('[data-nf]'); if (f) { newsFeed = f.dataset.nf; newsWidget(); return; }
-  const b = e.target.closest('[data-nw]'); if (b) { const n = newsItems[+b.dataset.nw]; if (n) B.openUrl(n.l, 'inside', false); }
-});
-/* ---- курсы ---- */
+async function tgFetch(before){
+  const txt = await nget(`https://t.me/s/${TG_CH}${before ? '?before=' + before : ''}`);
+  return tgParse(txt).sort((a, b) => b.id - a.id);
+}
+async function newsWidget(){
+  try {
+    const items = await tgFetch();
+    if (!items.length) throw new Error('empty');
+    const known = new Set(items.map(x => x.id));
+    newsItems = items.concat(newsItems.filter(x => !known.has(x.id) && x.id < items[items.length - 1].id));
+    newsOlder = newsItems[newsItems.length - 1].id;
+    renderNewsWidget();
+    if (fullIs('news')) renderNewsList();
+  } catch(e) { if (!newsItems.length) $('#nwList').innerHTML = '<div class="empty">Нет связи с Telegram</div>'; }
+}
+function renderNewsWidget(){
+  $('#nwList').innerHTML = newsItems.slice(0, 3).map((n, i) => `<button class="f" data-nw="${i}">${n.img ? `<i class="th" style="background-image:url('${esc(n.img)}')"></i>` : ''}<span><small>${ago(n.d)}</small>${esc(n.title)}</span></button>`).join('') || '<div class="empty">Новостей нет</div>';
+}
+let newsSel = 0;
+function fullNews(i){
+  newsSel = i || 0;
+  openFull(`<div class="fvh"><h2>Новости</h2><span class="sub">Telegram · @${TG_CH}</span><span class="sp"></span><button class="btn f" id="nwRef">Обновить</button></div>
+    <div class="nwf"><div class="nwl" id="nwl"></div><article class="nwd" id="nwd"></article></div>`, '#nwl [data-tp="' + newsSel + '"]');
+  markFull('news');
+  $('#nwRef').onclick = () => { toast('Обновляю…'); newsWidget(); };
+  renderNewsList(); showPost(newsSel);
+  setTimeout(() => focusSel(`#nwl [data-tp="${newsSel}"]`), 40);
+}
+function renderNewsList(){
+  const l = $('#nwl'); if (!l) return;
+  l.innerHTML = newsItems.map((n, i) => `<button class="f${i === newsSel ? ' sel' : ''}" data-tp="${i}">${n.img ? `<i class="th" style="background-image:url('${esc(n.img)}')"></i>` : '<i class="th none"></i>'}<span><small>${ago(n.d)}${n.views ? ' · 👁 ' + esc(n.views) : ''}</small>${esc(n.title)}</span></button>`).join('')
+    + `<button class="f more" id="nwMore">${newsBusy ? 'Загружаю…' : 'Показать ещё'}</button>`;
+  $('#nwMore').onclick = moreNews;
+}
+async function moreNews(){
+  if (newsBusy || !newsOlder) return; newsBusy = true; renderNewsList(); focusSel('#nwMore');
+  try {
+    const items = await tgFetch(newsOlder), known = new Set(newsItems.map(x => x.id));
+    const add = items.filter(x => !known.has(x.id));
+    const first = newsItems.length;
+    newsItems = newsItems.concat(add); if (add.length) newsOlder = add[add.length - 1].id; else newsOlder = null;
+    newsBusy = false; renderNewsList(); focusSel(add.length ? `#nwl [data-tp="${first}"]` : '#nwMore');
+  } catch(e) { newsBusy = false; renderNewsList(); toast('Не удалось загрузить'); }
+}
+function showPost(i){
+  const n = newsItems[i], box = $('#nwd'); if (!n || !box) return;
+  newsSel = i;
+  document.querySelectorAll('#nwl [data-tp]').forEach(b => b.classList.toggle('sel', +b.dataset.tp === i));
+  const para = s => esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<u>$1</u>').split(/\n{2,}/).map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
+  box.innerHTML = `${n.img ? `<div class="ph${n.video ? ' vid' : ''}" style="background-image:url('${esc(n.img)}')"></div>` : ''}
+    <div class="meta">${n.d.toLocaleString('ru-RU', {day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'})}${n.views ? ' · 👁 ' + esc(n.views) : ''}${n.imgs.length > 1 ? ' · фото: ' + n.imgs.length : ''}</div>
+    <h3>${esc(n.title)}</h3>${para(n.body)}
+    <div class="row" style="margin-top:1.4rem"><button class="btn f" id="nwOpen">Открыть в Telegram</button></div>`;
+  box.scrollTop = 0;
+  $('#nwOpen').onclick = () => B.openUrl(`https://t.me/${n.post}`, 'inside', false);
+}
+$('#nwList').addEventListener('click', e => { const b = e.target.closest('[data-nw]'); fullNews(b ? +b.dataset.nw : 0); });
+$('#nwAll').addEventListener('click', () => fullNews(0));
+$('#dlg').addEventListener('click', e => { const b = e.target.closest('#nwl [data-tp]'); if (b) showPost(+b.dataset.tp); });
+/* при наведении/переходе стрелками по списку — сразу показываем новость справа */
+function fvFocusHook(el){ if (el.dataset && el.dataset.tp != null && el.closest('#nwl')) { clearTimeout(fvFocusHook.t); fvFocusHook.t = setTimeout(() => { if (+el.dataset.tp !== newsSel) showPost(+el.dataset.tp); }, 120); } }
+
+/* ---- курсы валют: свои пары ---- */
+const CUR = {USD:['🇺🇸','Доллар США','$'], EUR:['🇪🇺','Евро','€'], ILS:['🇮🇱','Шекель','₪'], RUB:['🇷🇺','Рубль','₽'], GBP:['🇬🇧','Фунт','£'],
+  UAH:['🇺🇦','Гривна','₴'], KZT:['🇰🇿','Тенге','₸'], BYN:['🇧🇾','Бел. рубль','Br'], GEL:['🇬🇪','Лари','₾'], AMD:['🇦🇲','Драм','֏'], AZN:['🇦🇿','Манат','₼'],
+  TRY:['🇹🇷','Лира','₺'], CHF:['🇨🇭','Франк','Fr'], PLN:['🇵🇱','Злотый','zł'], CZK:['🇨🇿','Крона','Kč'], JPY:['🇯🇵','Иена','¥'], CNY:['🇨🇳','Юань','¥'],
+  AED:['🇦🇪','Дирхам','AED'], THB:['🇹🇭','Бат','฿'], EGP:['🇪🇬','Фунт Египта','E£'], CAD:['🇨🇦','Канадский $','C$'], AUD:['🇦🇺','Австралийский $','A$']};
+const FX_DEF = [['USD','ILS',1],['EUR','ILS',1],['RUB','ILS',100]];
+const fxPairs = () => Array.isArray(S.fx) && S.fx.length ? S.fx : FX_DEF;
+let fxRates = null, fxTime = 0, fxHist = {};
+const fxRate = (a, b) => fxRates && fxRates[a] && fxRates[b] ? fxRates[b] / fxRates[a] : null;
+const fxFmt = v => v == null ? '—' : v >= 1000 ? v.toLocaleString('ru-RU', {maximumFractionDigits:0}) : v >= 100 ? v.toFixed(1) : v >= 1 ? v.toFixed(2) : v.toFixed(4);
+const curSym = c => (CUR[c] || [])[2] || c;
 async function fxWidget(){
   try {
-    const j = await (await fetch('https://open.er-api.com/v6/latest/ILS')).json(), r = j.rates;
-    const row = (n, v, d) => `<div><span>${n}</span><b>${v.toFixed(d)} ₪</b></div>`;
-    $('#fxList').innerHTML = row('Доллар $', 1 / r.USD, 2) + row('Евро €', 1 / r.EUR, 2) + row('100 рублей ₽', 100 / r.RUB, 2)
-      + `<small>обновлено ${new Date(j.time_last_update_unix * 1000).toLocaleDateString('ru-RU')}</small>`;
-  } catch(e) { $('#fxList').innerHTML = '<div class="empty">Нет связи с курсами</div>'; }
+    const j = JSON.parse(await nget('https://open.er-api.com/v6/latest/USD'));
+    if (!j.rates) throw new Error('no rates');
+    fxRates = j.rates; fxTime = j.time_last_update_unix * 1000;
+    renderFxWidget();
+    if (fullIs('fx')) fullFx(true);
+  } catch(e) { if (!fxRates) $('#fxList').innerHTML = '<div class="empty">Нет связи с курсами</div>'; }
 }
+function renderFxWidget(){
+  const ps = fxPairs();
+  $('#fxList').innerHTML = ps.slice(0, 3).map(([a, b, m]) => `<div><span>${(CUR[a] || [''])[0]} ${m > 1 ? m + ' ' : ''}${a} → ${b}</span><b>${fxFmt(fxRate(a, b) * m)} ${curSym(b)}</b></div>`).join('')
+    + `<small>${ps.length > 3 ? 'ещё ' + (ps.length - 3) + ' · ' : ''}обновлено ${new Date(fxTime).toLocaleDateString('ru-RU')}</small>`;
+}
+/* история за 30 дней (ЕЦБ) — для графика; рубля там нет, тогда графика просто не будет */
+async function fxHistory(a, b){
+  const k = a + b; if (fxHist[k] !== undefined) return fxHist[k];
+  try {
+    const from = new Date(Date.now() - 32 * 86400000).toISOString().slice(0, 10);
+    const j = JSON.parse(await nget(`https://api.frankfurter.app/${from}..?from=${a}&to=${b}`));
+    const v = j.rates ? Object.keys(j.rates).sort().map(d => j.rates[d][b]).filter(v => v > 0) : []; fxHist[k] = v.length >= 2 ? v : null;
+  } catch(e) { fxHist[k] = null; }
+  return fxHist[k];
+}
+function spark(vals){
+  if (!vals || vals.length < 2) return '';
+  const lo = Math.min(...vals), hi = Math.max(...vals), sp = (hi - lo) || 1, W = 300, H = 70;
+  const pts = vals.map((v, i) => `${(i / (vals.length - 1) * W).toFixed(1)},${(H - 6 - (v - lo) / sp * (H - 12)).toFixed(1)}`).join(' ');
+  const up = vals[vals.length - 1] >= vals[0];
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${up ? '#3ddc97' : '#ff6b6b'}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
+}
+function fullFx(keep){
+  const ps = fxPairs();
+  const card = ([a, b, m], i) => { const v = fxRate(a, b);
+    return `<div class="fxc" data-fi="${i}"><div class="fxt"><span class="fl">${(CUR[a] || ['💱'])[0]}</span><div><b>${m > 1 ? m + ' ' : ''}${a} → ${b}</b><small>${esc((CUR[a] || ['', a])[1])} → ${esc((CUR[b] || ['', b])[1])}</small></div>
+      <button class="btn f fxdel" data-del="${i}" title="Убрать">✕</button></div>
+      <div class="fxv">${fxFmt(v == null ? null : v * m)} <span>${curSym(b)}</span></div>
+      <div class="fxr">1 ${b} = ${fxFmt(v ? 1 / v : null)} ${a}</div>
+      <div class="fxg" id="fxg${i}"></div></div>`; };
+  const html = `<div class="fvh"><h2>Курсы валют</h2><span class="sub">${fxTime ? 'обновлено ' + new Date(fxTime).toLocaleString('ru-RU', {day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'}) : ''}</span><span class="sp"></span>
+      <button class="btn pri f" id="fxAdd">+ Добавить пару</button></div>
+    <div class="fxgrid">${ps.map(card).join('')}</div>
+    <h4>Конвертер</h4><div class="fxconv" id="fxConv"></div>
+    <p class="src">Курсы: open.er-api.com · графики за месяц: Европейский центробанк (не для всех валют)</p>`;
+  const sc = keep && fullIs('fx') ? $('#dlg').scrollTop : 0;
+  openFull(html, keep ? '#fvX' : '#fxAdd'); markFull('fx'); $('#dlg').scrollTop = sc;
+  $('#fxAdd').onclick = () => fxPick();
+  document.querySelectorAll('#dlg [data-del]').forEach(b => b.onclick = e => { e.stopPropagation(); const i = +b.dataset.del, p = fxPairs().slice(); p.splice(i, 1); S.fx = p.length ? p : FX_DEF.slice(); save(); renderFxWidget(); fullFx(true); });
+  ps.forEach(async ([a, b, m], i) => { const h = await fxHistory(a, b); const el = $('#fxg' + i); if (!el || !h) return;
+    const ch = (h[h.length - 1] / h[0] - 1) * 100; el.innerHTML = spark(h) + `<small class="${ch >= 0 ? 'up' : 'dn'}">${ch >= 0 ? '▲' : '▼'} ${Math.abs(ch).toFixed(2)}% за месяц</small>`; });
+  fxConv();
+}
+let fxCv = {a:'USD', b:'ILS', n:100};
+function fxConv(){
+  const el = $('#fxConv'); if (!el) return;
+  const v = fxRate(fxCv.a, fxCv.b);
+  el.innerHTML = `<button class="btn f" id="cvA">${(CUR[fxCv.a] || [''])[0]} ${fxCv.a}</button><button class="btn f" id="cvSw" title="Поменять">⇄</button><button class="btn f" id="cvB">${(CUR[fxCv.b] || [''])[0]} ${fxCv.b}</button>
+    <span class="cvn">${[1, 10, 100, 1000, 10000].map(n => `<button class="btn f${n === fxCv.n ? ' sel' : ''}" data-cn="${n}">${n.toLocaleString('ru-RU')}</button>`).join('')}</span>
+    <div class="cvr">${fxCv.n.toLocaleString('ru-RU')} ${curSym(fxCv.a)} = <b>${fxFmt(v == null ? null : v * fxCv.n)} ${curSym(fxCv.b)}</b></div>`;
+  $('#cvSw').onclick = () => { fxCv = {a:fxCv.b, b:fxCv.a, n:fxCv.n}; fxConv(); focusSel('#cvSw'); };
+  $('#cvA').onclick = () => curPick('Из какой валюты', fxCv.a, c => { fxCv.a = c; fullFx(true); setTimeout(() => focusSel('#cvA'), 50); });
+  $('#cvB').onclick = () => curPick('В какую валюту', fxCv.b, c => { fxCv.b = c; fullFx(true); setTimeout(() => focusSel('#cvB'), 50); });
+  el.querySelectorAll('[data-cn]').forEach(b => b.onclick = () => { fxCv.n = +b.dataset.cn; fxConv(); focusSel(`#fxConv [data-cn="${fxCv.n}"]`); });
+}
+const curChips = (sel, attr) => Object.keys(CUR).map(c => `<button class="btn f cch${c === sel ? ' sel' : ''}" data-${attr}="${c}">${CUR[c][0]} ${c}<small>${esc(CUR[c][1])}</small></button>`).join('');
+function curPick(title, sel, done){
+  openFull(`<div class="fvh"><h2>${esc(title)}</h2></div><div class="cgrid">${curChips(sel, 'cc')}</div>`, `#dlg [data-cc="${sel}"]`, () => fullFx(true)); markFull('cur');
+  document.querySelectorAll('#dlg [data-cc]').forEach(b => b.onclick = () => done(b.dataset.cc));
+}
+function fxPick(){
+  const st = {a:'USD', b:'ILS', m:1};
+  const draw = foc => {
+    const v = fxRate(st.a, st.b);
+    openFull(`<div class="fvh"><h2>Новая пара</h2><span class="sub">выбери валюту, во что пересчитывать и за сколько единиц</span></div>
+      <h4>Что</h4><div class="cgrid">${curChips(st.a, 'pa')}</div>
+      <h4>В чём показывать</h4><div class="cgrid">${curChips(st.b, 'pb')}</div>
+      <h4>Сколько единиц</h4><div class="row">${[1, 10, 100, 1000].map(n => `<button class="btn f${n === st.m ? ' sel' : ''}" data-pm="${n}">${n}</button>`).join('')}</div>
+      <div class="fxprev">${st.m} ${st.a} = <b>${fxFmt(v == null ? null : v * st.m)} ${curSym(st.b)}</b></div>
+      <div class="row"><button class="btn pri f" id="pOk">Добавить</button><button class="btn f" id="pNo">Отмена</button></div>`, foc || `#dlg [data-pa="${st.a}"]`, () => fullFx(true));
+    markFull('pick');
+    const re = sel => { draw(sel); };
+    document.querySelectorAll('#dlg [data-pa]').forEach(b => b.onclick = () => { st.a = b.dataset.pa; re(`#dlg [data-pa="${st.a}"]`); });
+    document.querySelectorAll('#dlg [data-pb]').forEach(b => b.onclick = () => { st.b = b.dataset.pb; re(`#dlg [data-pb="${st.b}"]`); });
+    document.querySelectorAll('#dlg [data-pm]').forEach(b => b.onclick = () => { st.m = +b.dataset.pm; re(`#dlg [data-pm="${st.m}"]`); });
+    $('#pOk').onclick = () => { if (st.a === st.b) { toast('Выбери разные валюты'); return; }
+      const p = fxPairs().slice(); if (!p.some(x => x[0] === st.a && x[1] === st.b && x[2] === st.m)) p.push([st.a, st.b, st.m]);
+      S.fx = p; save(); renderFxWidget(); fullFx(); toast(`Добавлено: ${st.m} ${st.a} → ${st.b}`); };
+    $('#pNo').onclick = () => fullFx(true);
+  };
+  draw();
+}
+$('#wFx').addEventListener('click', () => fullFx());
 
 /* ================= голосовое управление (Vosk, распознавание на приставке) ================= */
 window.addEventListener('error', e => { V.err = String(e.message || '').slice(0, 100); });
@@ -1518,24 +1790,55 @@ function voiceRun(raw){
   if (c) { c.open(); return 'Открываю ' + c.name; }
   return 'Не понял. Скажи «открой …», «найди …», «громкость 30» или «включи камин»';
 }
-/* ---- настроение: камин, новогоднее, дождь, океан (видео 4K на YouTube) ---- */
+/* ---- настроение: свой плеер 4K-роликов с живым синтезированным звуком ---- */
 const MOODS = [
-  {id:'fire', name:'Камин', bg:'linear-gradient(140deg,#ff7a18,#af002d)', icon:'<path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-9-1 2-2 3-4 3 1-3 0-6-2-7 0 4-4 6-4 11 0 5 3 9 7 9z"/>', sound:'fire', clips:[[11353677,30],[6984899,24],[7091442,24],[13270910,60]], yt:'6VB4bgiB0yA,ido_vHlMHkg,9iNnTZY5aYA'},
-  {id:'xmas', name:'Новогоднее', bg:'linear-gradient(140deg,#0f9b4e,#b3121b)', icon:'<path d="M12 2l4 6h-2l4 6h-3l4 6H5l4-6H6l4-6H8z"/><path d="M12 20v2"/>', sound:'xmas', clips:[[6024944,25],[10334428,30],[3842646,30]], yt:'HmHF6d4QlPE,GJxVUuUgMe8,qge8o7I0CiQ,VI7g6o7e7tY'},
-  {id:'rain', name:'Дождь', bg:'linear-gradient(140deg,#4b6cb7,#182848)', icon:'<path d="M20 15a4 4 0 0 0-4-6 6 6 0 0 0-11 2 3 3 0 0 0 1 6h14"/><path d="M8 19l-1 2M12 19l-1 2M16 19l-1 2"/>', sound:'rain', clips:[[8549580,25],[5227362,24],[6313013,25],[3264587,30]], yt:'BSmYxnvUDHw,NbJbXcW2f4s'},
-  {id:'sea', name:'Океан', bg:'linear-gradient(140deg,#00c6ff,#0072ff)', icon:'<path d="M2 15c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2M2 19c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/>', sound:'sea', clips:[[9239758,25],[14936036,30],[4878910,24],[4793348,60]], yt:'jTgpgWUYexU,bkuLXUf0EM0,zmPzbZVUp3g'}];
+  {id:'fire', name:'Камин', bg:'linear-gradient(140deg,#ff7a18,#af002d)', icon:'<path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-9-1 2-2 3-4 3 1-3 0-6-2-7 0 4-4 6-4 11 0 5 3 9 7 9z"/>', sound:'fire', clips:[[11353677,30],[6984899,24],[7091442,24],[13270910,60]], yt:'6VB4bgiB0yA,ido_vHlMHkg,9iNnTZY5aYA', d:'Треск дров и тёплый свет'},
+  {id:'xmas', name:'Новогоднее', bg:'linear-gradient(140deg,#0f9b4e,#b3121b)', icon:'<path d="M12 2l4 6h-2l4 6h-3l4 6H5l4-6H6l4-6H8z"/><path d="M12 20v2"/>', sound:'xmas', clips:[[6024944,25],[10334428,30],[3842646,30]], yt:'HmHF6d4QlPE,GJxVUuUgMe8,qge8o7I0CiQ,VI7g6o7e7tY', d:'Огоньки, ёлка и камин'},
+  {id:'snow', name:'Снегопад', bg:'linear-gradient(140deg,#83a4d4,#2c3e66)', icon:'<path d="M12 2v20M4 7l16 10M20 7L4 17"/><path d="M9 4l3 2 3-2M9 20l3-2 3 2"/>', sound:'wind', clips:[[19887145,24],[19493974,30],[19492585,30],[3736779,24],[6734893,30]], yt:'vz91QpgUjFc', d:'Тихий снег и ветер'},
+  {id:'rain', name:'Дождь', bg:'linear-gradient(140deg,#4b6cb7,#182848)', icon:'<path d="M20 15a4 4 0 0 0-4-6 6 6 0 0 0-11 2 3 3 0 0 0 1 6h14"/><path d="M8 19l-1 2M12 19l-1 2M16 19l-1 2"/>', sound:'rain', clips:[[8549580,25],[5227362,24],[6313013,25],[3264587,30]], yt:'BSmYxnvUDHw,NbJbXcW2f4s', d:'Капли по стеклу'},
+  {id:'storm', name:'Гроза', bg:'linear-gradient(140deg,#373b44,#4286f4)', icon:'<path d="M19 14a4 4 0 0 0-3-6 6 6 0 0 0-11 2 3 3 0 0 0 1 6"/><path d="M13 12l-3 5h4l-3 5"/>', sound:'storm', clips:[[1727802,30],[9711025,24],[18851812,30],[8223945,60]], yt:'nDq6TstdEi8', d:'Ливень и далёкий гром'},
+  {id:'sea', name:'Океан', bg:'linear-gradient(140deg,#00c6ff,#0072ff)', icon:'<path d="M2 15c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2M2 19c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/>', sound:'sea', clips:[[9239758,25],[14936036,30],[4878910,24],[4793348,60]], yt:'jTgpgWUYexU,bkuLXUf0EM0,zmPzbZVUp3g', d:'Прибой и волны'},
+  {id:'waterfall', name:'Водопад', bg:'linear-gradient(140deg,#11998e,#38ef7d)', icon:'<path d="M5 3h14M7 3v14M12 3v18M17 3v14"/><path d="M4 21c2-1 4-1 6 0s4 1 6 0 4-1 4-1"/>', sound:'stream', clips:[[6701847,30],[19157879,30],[3209989,25],[27936536,25]], yt:'', d:'Шум воды и лес'},
+  {id:'aurora', name:'Северное сияние', bg:'linear-gradient(140deg,#0f2027,#2c5364 50%,#24fe41)', icon:'<path d="M3 18c3-8 6-12 9-12s6 4 9 12"/><path d="M6 18c2-5 4-8 6-8s4 3 6 8"/><circle cx="18" cy="5" r="1"/>', sound:'calm', clips:[[28492331,24],[11860943,25],[5700949,25]], yt:'', d:'Спокойная музыка неба'}];
 const YT_PKGS = 'com.teamsmart.videomanager.tv,com.liskovsoft.smarttubetv.beta,com.liskovsoft.smarttubetv,com.google.android.youtube.tv,com.google.android.youtube';
-function renderMoods(){
-  $('#mdList').innerHTML = MOODS.map(m => `<button class="f" data-md="${m.id}" style="background:${m.bg}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${m.icon}</svg>${m.name}</button>`).join('');
-}
-$('#mdList').addEventListener('click', e => {
-  const b = e.target.closest('[data-md]'); if (!b) return; const m = MOODS.find(x => x.id === b.dataset.md);
-  if (typeof B.mood === 'function' && B.mood(JSON.stringify({name:m.name, sound:m.sound, clips:m.clips}))) return;   // 2.0+: свой плеер, без YouTube
+const SND = {fire:'треск дров', xmas:'треск дров', wind:'ветер', rain:'дождь', storm:'гроза', sea:'прибой', stream:'вода', calm:'мягкий аккорд', none:'без звука'};
+const moodThumb = m => `https://images.pexels.com/videos/${m.clips[0][0]}/pictures/preview-0.jpg`;
+function launchMood(m){
+  if (m === 'random') m = MOODS[Math.floor(Math.random() * MOODS.length)];
+  if (!m) return;
+  const sound = S.moodSound === 'none' ? 'none' : m.sound;
+  const clips = m.clips.slice().sort(() => Math.random() - .5);           // каждый запуск — в новом порядке
+  if (typeof B.mood === 'function' && B.mood(JSON.stringify({name:m.name, sound, clips}))) return;   // 2.0+: свой плеер, без YouTube
+  if (!m.yt) { toast('Обнови приложение, чтобы открыть это настроение'); return; }
   if (typeof B.player === 'function' && B.player(m.yt)) return;
   const url = 'https://www.youtube.com/watch?v=' + m.yt.split(',')[0];
   if (typeof B.view === 'function' && B.view(url, YT_PKGS)) return;
   B.openUrl(url, 'inside', true);
+}
+const moodBtn = m => `<button class="f" data-md="${m.id}" style="background:${m.bg}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${m.icon}</svg>${m.name}</button>`;
+function renderMoods(){
+  $('#mdList').innerHTML = MOODS.slice(0, 5).map(moodBtn).join('')
+    + `<button class="f mall" data-md="all">${svg('grid9')}Все · ${MOODS.length}</button>`;
+}
+$('#mdList').addEventListener('click', e => {
+  const b = e.target.closest('[data-md]'); if (!b) return;
+  if (b.dataset.md === 'all') { fullMoods(); return; }
+  launchMood(MOODS.find(x => x.id === b.dataset.md));
 });
+function fullMoods(){
+  openFull(`<div class="fvh"><h2>Настроение</h2><span class="sub">4K-видео на весь экран · ролики меняются сами каждые 3 минуты · колесо мыши — громкость</span><span class="sp"></span>
+      <button class="btn f" id="mdSnd">${S.moodSound === 'none' ? '🔇 Без звука' : '🔊 Со звуком'}</button></div>
+    <div class="mgal">
+      <button class="f mc rnd" data-mg="random"><div class="mi" style="background:linear-gradient(140deg,#8e2de2,#4a00e0,#ff6a00)"></div><div class="mt"><b>Случайное</b><small>удиви меня</small></div><span class="dice">🎲</span></button>
+      ${MOODS.map(m => `<button class="f mc" data-mg="${m.id}"><div class="mi" style="background-image:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.75)),url('${moodThumb(m)}'),${m.bg}"></div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${m.icon}</svg>
+        <div class="mt"><b>${m.name}</b><small>${esc(m.d)} · ${m.clips.length} видео · ${SND[S.moodSound === 'none' ? 'none' : m.sound]}</small></div></button>`).join('')}
+    </div>`, '#dlg .mc');
+  markFull('moods');
+  document.querySelectorAll('#dlg [data-mg]').forEach(b => b.onclick = () => { const id = b.dataset.mg; closeDlg(); launchMood(id === 'random' ? 'random' : MOODS.find(x => x.id === id)); });
+  $('#mdSnd').onclick = () => { S.moodSound = S.moodSound === 'none' ? '' : 'none'; save(); fullMoods(); focusSel('#mdSnd'); };
+}
+$('#mdAll').addEventListener('click', () => fullMoods());
 function applyLayout(){
   document.body.classList.toggle('lay-ps', LAYOUT() === 'ps');
   if (LAYOUT() === 'ps') { renderPS(); wxWidget(); newsWidget(); fxWidget(); }
@@ -1609,7 +1912,7 @@ window.boxEvent = function(name, d){
   if (name === 'perm' && 'mic' in d) { if (d.mic && V.waitPerm) { V.waitPerm = false; voiceListen(); } else if (!d.mic) { voUI('Без микрофона голос не работает', '', true); voHide(2500); } return; }
   if (name === 'perm') { if (d.location) { try { B.wifiScan(); B.btScan && spSec === 'bt' && B.btScan(); } catch(e) {} } spRefresh(); return; }
   if (name === 'back' && (V.on || $('#vo').classList.contains('show'))) { voiceStop(); voHide(); return; }
-  if (name === 'back') { if (saverOn) { hideSaver(); return; } if (closeDlg()) return; if (spOpen && spSec === 'mouse' && mouseBackGuard()) return; if (closeSP()) return; if (editing) { editing = false; renderWatch(); focusSel('#editBtn'); return; } window.scrollTo({top:0,behavior:'smooth'}); focusFirst(); return; }
+  if (name === 'back') { if (saverOn) { hideSaver(); return; } if (dlgOpen && fvBack) { fvBack(); return; } if (closeDlg()) return; if (spOpen && spSec === 'mouse' && mouseBackGuard()) return; if (closeSP()) return; if (editing) { editing = false; renderWatch(); focusSel('#editBtn'); return; } window.scrollTo({top:0,behavior:'smooth'}); focusFirst(); return; }
   if (name === 'home') { hideSaver(); closeDlg(); spSec = null; closeSP(); editing = false; renderWatch(); window.scrollTo({top:0}); focusFirst(); return; }
   if (name === 'menu') { OWN ? openSP() : settingsDialog(); return; }
   if (name === 'resume' || name === 'apps') { loadApps(); renderApps(); renderWatch(); if (spOpen) spRefresh(); else restoreFocus(); return; }
@@ -1649,7 +1952,7 @@ function setFocus(el){
   if (!el) return;
   if (cur) cur.classList.remove('on');
   cur = el; el.classList.add('on');
-  if (!dlgOpen) lastMainFocus = el;
+  if (!dlgOpen) lastMainFocus = el; else fvFocusHook(el);
   if (spOpen && !spSec && el.dataset.k && el.dataset.k.startsWith('sec:')) spLeft(el.dataset.k.slice(4));
   if (spOpen && spSec === 'mouse') mfocusPart(el);
   if (!dlgOpen && !spOpen && el.closest('#prow')) { psHero(psItems[+el.dataset.n]); psRowScroll(el); }
