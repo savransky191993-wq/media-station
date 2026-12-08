@@ -142,7 +142,12 @@ public class VolumeService extends AccessibilityService {
                         wheelSock.receive(p);
                         String s = new String(p.getData(), 0, p.getLength(), "UTF-8");
                         WheelDaemonSeen.at = System.currentTimeMillis();
-                        if (s.equals("ping")) continue;
+                        if (s.startsWith("ping")) {
+                            String[] q = s.split(":");
+                            if (q.length >= 3) try { Power.tick(VolumeService.this, Long.parseLong(q[1]), q[2]); } catch (Throwable ignored) { }
+                            continue;
+                        }
+                        if (s.equals("voice") && !Updater.prefs(VolumeService.this).getBoolean("voice_on", false)) continue;   // голос выключен — кнопка 8 просто «Назад»
                         if (s.equals("voice")) {                       // удержание кнопки 8 — голос
                             voiceAt = System.currentTimeMillis();
                             h.post(new Runnable() { public void run() {

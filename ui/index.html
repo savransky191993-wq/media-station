@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="ui-ver" content="24">
+<meta name="ui-ver" content="26">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Savransky Media Station</title>
 <style>
@@ -124,6 +124,19 @@ input.in.f.on{box-shadow:0 0 0 .18rem var(--acc)}
 .kv span:nth-child(odd){color:var(--muted)}
 .cat{display:flex;align-items:center;gap:1rem;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:1rem;padding:.8rem 1rem;margin:.5rem 0}
 .cat div{flex:1}.cat b{font-size:.9rem}.cat p{margin:.1rem 0 0}
+.dlg.wide{width:min(80rem,94vw);max-height:90vh;padding:1.8rem 2rem}
+.dhead{display:flex;align-items:center;gap:1rem;margin-bottom:1.1rem}.dhead h3{margin:0;flex:1;font-size:1.6rem}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.6rem,1fr));gap:1rem;padding:.5rem .3rem}
+.ai{position:relative;display:flex;flex-direction:column;align-items:center;gap:.6rem;padding:1.1rem .5rem .9rem;border-radius:1.3rem;background:rgba(255,255,255,.05);border:1px solid var(--line);cursor:pointer;transition:transform .2s cubic-bezier(.2,.9,.3,1.2),background .2s,color .2s}
+.ai .aic{width:4.4rem;height:4.4rem;border-radius:1.1rem;display:grid;place-items:center;overflow:hidden;background:var(--c,#2a2f3a);box-shadow:0 .5rem 1.2rem rgba(0,0,0,.35)}
+.ai .aic img{width:100%;height:100%;object-fit:cover}.ai .aic img.fav{width:62%;height:62%;object-fit:contain}
+.ai .aic .mono{font-size:1.8rem;font-weight:700;color:#fff}
+.ai b{font-size:.8rem;font-weight:500;text-align:center;line-height:1.25;max-height:2.5em;overflow:hidden}
+.ai small{font-size:.66rem;opacity:.55;margin-top:-.35rem}
+.ai.f.on{background:rgba(255,255,255,.93);color:#111;transform:scale(1.08)}
+.ai .chk{position:absolute;top:.55rem;right:.55rem;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--acc);color:#03170e;display:grid;place-items:center;font-size:.9rem;font-weight:800;box-shadow:0 .2rem .5rem rgba(0,0,0,.3)}
+.ai.add .aic{background:rgba(255,255,255,.1);border:1px dashed rgba(255,255,255,.35)}
+.urlrow{display:flex;gap:.6rem;align-items:center;margin-top:1rem}.urlrow input{flex:1}
 /* экран настроек — как в tvOS: слева большая иконка раздела, справа список строк */
 .sp{position:fixed;inset:0;z-index:15;background:rgba(6,8,13,.7);display:none;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);animation:spIn .3s cubic-bezier(.2,.9,.3,1)}
 .sp.show{display:grid}
@@ -302,10 +315,10 @@ body.saving main{visibility:hidden;transition:visibility 0s 1.2s}
 <div id="credit"></div>
 <div id="ps">
   <div class="pbar"><div class="wm"><img alt="" src="data:image/webp;base64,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"><span><b>SAVRANSKY</b><i>MEDIA STATION</i></span></div>
-    <div class="pr"><span id="pwx"></span><span id="ptime">--:--</span><button class="ib f" id="psMic" aria-label="Голос"></button><button class="ib f" id="psGear" aria-label="Настройки"></button></div></div>
+    <div class="pr"><span id="pwx"></span><span id="ptime">--:--</span><button class="ib f" id="psMic" aria-label="Голос"></button><button class="ib f" id="psPow" aria-label="Питание"></button><button class="ib f" id="psGear" aria-label="Настройки"></button></div></div>
   <div class="prow" id="prow"></div>
   <div class="phero"><div class="k" id="phK"></div><div class="n" id="phN"></div><div class="s" id="phS"></div>
-    <div class="hint" id="phHint">Нажми — открыть · удерживай — изменить, переставить, убрать · удерживай кнопку «Назад» на мыши — голос</div></div>
+    <div class="hint" id="phHint">Нажми — открыть · удерживай — изменить, переставить, убрать</div></div>
   <div class="pw" id="pw">
     <div class="wd" id="wWx"><h5>Погода</h5><div class="empty">Загружаю…</div></div>
     <div class="wd" id="wNews"><h5>Новости <span class="sp"></span><button class="f sel" data-nf="haifa">Хайфа</button><button class="f" data-nf="il">Израиль</button></h5><div class="nw" id="nwList"><div class="empty">Загружаю…</div></div></div>
@@ -404,7 +417,7 @@ function tileInfo(t){
   let sub = '', icon = '', word = true;
   if (t.type === 'app') {
     const a = appsList.find(x => x.pkg === t.pkg);
-    if (a && a.icon) { icon = `<img src="${a.icon}" alt="">`; word = false; } else icon = esc(t.name);
+    if (a && a.icon) { icon = `<img src="${a.icon}" alt="">`; word = false; } else icon = esc((t.name || '?')[0].toUpperCase());
     sub = a ? 'Приложение' : 'Приложение не установлено';
   } else {
     let host = '';
@@ -480,6 +493,8 @@ const ICON = {
   bt:'<path d="m7 7 10 10-5 5V2l5 5L7 17"/>',
   display:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
   sound:'<path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+  power:'<path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/>',
+  grid9:'<circle cx="5" cy="5" r="1.6"/><circle cx="12" cy="5" r="1.6"/><circle cx="19" cy="5" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/><circle cx="5" cy="19" r="1.6"/><circle cx="12" cy="19" r="1.6"/><circle cx="19" cy="19" r="1.6"/>',
   store:'<path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
   upd:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/>',
   home:'<path d="M3 11 12 3l9 8M5 10v10h14V10"/>',
@@ -511,8 +526,8 @@ $('#gearBtn').onclick = () => OWN ? openSP() : settingsDialog();
 
 /* ---------- окна ---------- */
 let dlgOpen = false, afterDlg = null;
-function openDlg(html, focus){
-  $('#dlg').innerHTML = html; $('#scrim').classList.add('show'); dlgOpen = true;
+function openDlg(html, focus, cls){
+  $('#dlg').innerHTML = html; $('#dlg').className = 'dlg' + (cls ? ' ' + cls : ''); $('#scrim').classList.add('show'); dlgOpen = true;
   setTimeout(() => focusSel(focus || '#dlg .f'), 30);
 }
 function closeDlg(){
@@ -528,7 +543,77 @@ function confirmDlg(text, yes){
   $('#cy').onclick = () => { closeDlg(); yes(); }; $('#cn').onclick = closeDlg;
 }
 
-function addDialog(index){
+/* ---------- все приложения ---------- */
+const appIcon = a => a && a.icon ? `<img src="${a.icon}" alt="">` : `<span class="mono">${esc(((a && a.name) || '?')[0])}</span>`;
+function visibleApps(){ return appsList.filter(a => (S.showSys || !a.sys) && !S.hidden.includes(a.pkg)).sort((x, y) => x.name.localeCompare(y.name, 'ru')); }
+function allAppsDialog(){
+  const list = visibleApps(), pinned = new Set(S.tiles.filter(t => t.type === 'app').map(t => t.pkg));
+  openDlg(`<div class="dhead"><h3>Все приложения</h3><span style="opacity:.55;font-size:.85rem">${list.length}</span>
+      <button class="btn f" id="aaSys">${S.showSys ? 'Скрыть системные' : 'Показать системные'}</button><button class="btn f" id="aaX">Закрыть</button></div>
+    <div class="agrid">${list.map(a => `<div class="ai f" data-pkg="${esc(a.pkg)}"><div class="aic">${appIcon(a)}</div><b>${esc(a.name)}</b>${pinned.has(a.pkg) ? '<span class="chk">★</span>' : ''}</div>`).join('') || '<div class="empty">Нет приложений</div>'}</div>
+    <p style="margin-top:1rem">Нажми — открыть · удерживай — на главный экран, скрыть, удалить.</p>`, '.agrid .ai', 'wide');
+  $('#aaX').onclick = closeDlg;
+  $('#aaSys').onclick = () => { S.showSys = !S.showSys; save(); allAppsDialog(); };
+  document.querySelectorAll('.agrid .ai').forEach(b => {
+    let t = null, long = false;
+    b.addEventListener('pointerdown', e => { if (e.button) return; long = false; t = setTimeout(() => { long = true; appMenu(b.dataset.pkg); }, 650); });
+    b.addEventListener('pointerup', () => clearTimeout(t)); b.addEventListener('pointerleave', () => clearTimeout(t));
+    b.onclick = () => { if (long) return; closeDlg(); B.launch(b.dataset.pkg); };
+  });
+}
+
+/* ---------- добавление плиток ---------- */
+const SITES = [
+  {name:'HDRezka', url:'https://rezka.ag/', color:'#c2410c'},
+  {name:'YouTube', url:'https://www.youtube.com/', color:'#b91c1c', type:'yt'},
+  {name:'Rutube', url:'https://rutube.ru/', color:'#1d4ed8'},
+  {name:'VK Видео', url:'https://vkvideo.ru/', color:'#1d4ed8'},
+  {name:'Кинопоиск', url:'https://hd.kinopoisk.ru/', color:'#a16207'},
+  {name:'Netflix', url:'https://www.netflix.com/', color:'#b91c1c'},
+  {name:'Twitch', url:'https://www.twitch.tv/', color:'#7c3aed'},
+  {name:'Поиск Google', url:'https://www.google.com/', color:'#1d4ed8'}];
+const favUrl = url => { try { return 'https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&size=128&url=' + encodeURIComponent(new URL(url).origin); } catch(e) { return ''; } };
+function addDialog(index, tab){
+  if (index != null) return editTileDialog(index);
+  tab = tab || 'app';
+  const pinnedApps = new Set(S.tiles.filter(t => t.type === 'app').map(t => t.pkg));
+  const siteOn = u => S.tiles.some(t => t.type !== 'app' && (t.url || '').replace(/\/+$/, '') === u.replace(/\/+$/, ''));
+  const body = tab === 'app'
+    ? `<div class="agrid">${visibleApps().map(a => `<div class="ai f" data-pkg="${esc(a.pkg)}"><div class="aic">${appIcon(a)}</div><b>${esc(a.name)}</b>${pinnedApps.has(a.pkg) ? '<span class="chk">✓</span>' : ''}</div>`).join('') || '<div class="empty">Нет приложений</div>'}</div>`
+    : `<div class="agrid">${SITES.map((x, i) => `<div class="ai f" data-site="${i}" style="--c:${x.color}"><div class="aic"><img class="fav" src="${favUrl(x.url)}" alt="" onerror="this.outerHTML='<span class=mono>${esc(x.name[0])}</span>'"></div><b>${esc(x.name)}</b>${siteOn(x.url) ? '<span class="chk">✓</span>' : ''}</div>`).join('')}</div>
+       <h4>Свой сайт</h4>
+       <div class="urlrow"><input class="in f" id="tUrl" placeholder="адрес, например kinogo.biz" inputmode="url"><button class="btn pri f" id="tAdd">Добавить</button></div>`;
+  openDlg(`<div class="dhead"><h3>Добавить на главный экран</h3>
+      <button class="btn f ${tab==='app'?'sel':''}" id="kApp">Приложения</button><button class="btn f ${tab==='site'?'sel':''}" id="kSite">Сайты</button><button class="btn pri f" id="tDone">Готово</button></div>
+    ${body}
+    <p style="margin-top:1rem">${tab === 'app' ? 'Нажми на приложение — оно появится на главном экране (✓). Нажми ещё раз — уберётся.' : 'Нажми на сайт — плитка появится сразу. Сайты открываются во встроенном экране на весь экран.'}</p>`,
+    tab === 'app' ? '.agrid .ai' : '.agrid .ai', 'wide');
+  $('#kApp').onclick = () => addDialog(null, 'app'); $('#kSite').onclick = () => addDialog(null, 'site');
+  $('#tDone').onclick = closeDlg;
+  const refreshKeep = (sel) => { renderWatch(); const k = cur && cur.dataset ? (cur.dataset.pkg || cur.dataset.site) : null; addDialog(null, tab); if (k != null) setTimeout(() => { const el = document.querySelector(`#dlg [data-${sel}="${CSS.escape(k)}"]`); if (el) setFocus(el); }, 60); };
+  document.querySelectorAll('#dlg [data-pkg]').forEach(b => b.onclick = () => {
+    const pkg = b.dataset.pkg, i = S.tiles.findIndex(t => t.type === 'app' && t.pkg === pkg), a = appsList.find(x => x.pkg === pkg);
+    if (i >= 0) { S.tiles.splice(i, 1); toast('Убрано с главного экрана'); }
+    else { S.tiles.push({id:'t'+Date.now(), type:'app', pkg, name:a ? a.name : pkg, color:COLORS[S.tiles.length % COLORS.length]}); toast('Добавлено: ' + (a ? a.name : pkg)); }
+    save(); refreshKeep('pkg');
+  });
+  document.querySelectorAll('#dlg [data-site]').forEach(b => b.onclick = () => {
+    const x = SITES[+b.dataset.site], i = S.tiles.findIndex(t => t.type !== 'app' && (t.url || '').replace(/\/+$/, '') === x.url.replace(/\/+$/, ''));
+    if (i >= 0) { S.tiles.splice(i, 1); toast('Убрано с главного экрана'); }
+    else { S.tiles.push({id:'t'+Date.now(), type:x.type || 'site', name:x.name, url:x.url, color:x.color, desktop:true, mode:'inside'}); toast('Добавлено: ' + x.name); }
+    save(); refreshKeep('site');
+  });
+  if (tab === 'site') $('#tAdd').onclick = () => {
+    let url = $('#tUrl').value.trim(); if (!url) { toast('Впиши адрес сайта'); return; }
+    if (!/^https?:\/\//i.test(url)) url = 'https://' + url.replace(/^\/+/, '');
+    let name; try { name = new URL(url).hostname.replace(/^www\./, ''); } catch(e) { toast('Проверь адрес сайта'); return; }
+    name = name.split('.')[0]; name = name.charAt(0).toUpperCase() + name.slice(1);
+    S.tiles.push({id:'t'+Date.now(), type:'site', name, url, color:COLORS[S.tiles.length % COLORS.length], desktop:true, mode:'inside'});
+    save(); renderWatch(); toast('Добавлено: ' + name); $('#tUrl').value = '';
+  };
+}
+
+function editTileDialog(index){
   const t = index != null ? Object.assign({}, S.tiles[index]) : {type:'site',name:'',url:'https://',color:COLORS[(S.tiles.length+1)%COLORS.length],desktop:true,mode:'inside'};
   const isApp = t.type === 'app';
   const render = (kind) => {
@@ -660,7 +745,8 @@ const SECS = [
   ['sound','Звук','sound','Громкость приставки'],
   ['display','Экран','display','Масштаб, заставка и выключение экрана'],
   ['mouse','Мышь и управление','mouse','Что делает каждая кнопка. Нажимай кнопки — на схеме загорится нажатая'],
-  ['voice','Голос','mic','Распознавание речи и проверка микрофона'],
+  ['power','Питание и сон','power','Сон, перезагрузка, таймер сна и засыпание вместе с телевизором'],
+  ['voice','Голос','mic','Голосовое управление и микрофон'],
   ['home','Главный экран','home','Фон, стекло, погода и приложения'],
   ['device','Об устройстве','info','Процессор, память, температура и графика'],
   ['upd','Обновления','upd','Новые версии Media Station']];
@@ -713,13 +799,36 @@ function renderSP(first, keep){
 }
 
 const SP = {
+  power(){
+    if (typeof B.powerState !== 'function') return H('Обнови приложение до 2.7.');
+    const P = J('powerState', {}), left = Math.ceil((P.timerLeft || 0) / 60000);
+    const idleTxt = {0:'Выкл', 30:'через 30 мин', 60:'через 1 час', 120:'через 2 часа', 180:'через 3 часа'}[P.idleMin || 0] || (P.idleMin + ' мин');
+    return G('Сейчас')
+      + R('pSleep', 'Сон', 'экран гаснет, проснётся от кнопки мыши или пульта', {act:'pw', arg:'sleep'})
+      + R('pReboot', 'Перезагрузить', '', {act:'pw', arg:'reboot'})
+      + R('pOff', 'Выключить', 'включить снова — переподключить питание', {act:'pw', arg:'off'})
+      + G('Таймер сна')
+      + R('pTimer', 'Таймер', left ? `<span class="ok">осталось ${left} мин</span>` : 'Выкл', {act:'pTimer'})
+      + R('pTA', 'Когда время выйдет', P.timerAction === 'off' ? 'выключить' : 'уснуть', {act:'pTA'})
+      + H('Нажимай «Таймер», чтобы выбрать: 15, 30, 45 минут, 1, 1,5 или 2 часа. Удобно, когда засыпаешь под фильм.')
+      + G('Автоматически')
+      + R('pIdle', 'Засыпать без действий', idleTxt, {act:'pIdle'})
+      + H('Если всё это время ничего не нажимали и не играет звук. Фильм не прервётся.')
+      + R('pTv', 'Засыпать вместе с телевизором', P.tvOff ? '<span class="ok">Вкл</span>' : 'Выкл', {act:'pTv'})
+      + H('Через HDMI-CEC и по пропаданию сигнала HDMI: выключил телевизор — через минуту уснула и приставка. Если в телевизоре HDMI-CEC выключен (Anynet+, SimpLink, Bravia Sync…), включи его там.')
+      + (P.daemon ? '' : H('Для сна, выключения и автоматики нужна системная служба — её ставит скрипт «колесо» с Mac.', true));
+  },
   voice(){
     if (typeof B.srServices !== 'function') return H('Обнови приложение до 2.6.');
+    const vOn = voiceOn();
+    const top = R('vOn', 'Голосовое управление и микрофон', vOn ? '<span class="ok">Вкл</span>' : 'Выкл', {act:'vOn'})
+      + H(vOn ? 'Удержи кнопку «Назад» на мыши (или нажми значок микрофона) и говори.' : 'Выключено: микрофон не используется, кнопка «Назад» на мыши — просто «Назад».');
+    if (!vOn) return top;
     const svcs = (B.srServices() || '').split(',').filter(Boolean), cur = B.srCurrent() || '';
     const mar = svcs.find(x => x.startsWith('app.marmalade.stt/'));
     const eng = S.voiceEngine || 'auto';
     const engName = {auto:'Автоматически', android:'Системное Android', vosk:'Встроенное (Vosk)'}[eng];
-    let h = G('Распознавание')
+    let h = top + G('Распознавание')
       + R('vEng', 'Чем распознавать', engName, {act:'vEng'})
       + H('«Автоматически» — системное Android, если оно установлено, иначе встроенное. Системное точнее и работает во всех приложениях с кнопкой микрофона.');
     h += G('Системный распознаватель Android')
@@ -1018,6 +1127,17 @@ $('#spBody').addEventListener('click', async e => {
     case 'gvolTog': B.setGvol(!B.gvol()); spLast = ''; spRefresh('mouse'); break;
     case 'gvolOn': if (B.gvolEnable()) toast('Служба громкости включена'); spLast = ''; spRefresh('mouse'); break;
     case 'gvolAllow': B.settings('app'); break;
+    case 'vOn': B.setVoiceOn(!voiceOn()); renderPS(); spLast = ''; spRefresh('voice'); break;
+    case 'pw':
+      if (arg === 'sleep') { closeSP(); setTimeout(() => B.power('sleep'), 400); }
+      else confirmDlg(arg === 'reboot' ? 'Перезагрузить приставку?' : 'Выключить приставку? Включить её снова можно только переподключив питание.', () => B.power(arg));
+      break;
+    case 'pTimer': { const o = [0,15,30,45,60,90,120], P = J('powerState', {}), left = Math.ceil((P.timerLeft || 0) / 60000);
+      const cur0 = o.reduce((b, v) => Math.abs(v - left) < Math.abs(b - left) ? v : b, 0), n = o[(o.indexOf(cur0) + 1) % o.length];
+      B.sleepTimer(n); toast(n ? 'Таймер сна: ' + n + ' мин' : 'Таймер сна выключен'); spLast = ''; spRefresh('power'); break; }
+    case 'pTA': { const P = J('powerState', {}); B.setTimerAction(P.timerAction === 'off' ? 'sleep' : 'off'); spLast = ''; spRefresh('power'); break; }
+    case 'pIdle': { const o = [0,30,60,120,180], P = J('powerState', {}); B.setIdleSleep(o[(o.indexOf(P.idleMin || 0) + 1) % o.length]); spLast = ''; spRefresh('power'); break; }
+    case 'pTv': { const P = J('powerState', {}); B.setTvOff(!P.tvOff); toast(!P.tvOff ? 'Будет засыпать вместе с телевизором' : 'Выключено'); spLast = ''; spRefresh('power'); break; }
     case 'vEng': { const o = ['auto','android','vosk']; S.voiceEngine = o[(o.indexOf(S.voiceEngine || 'auto') + 1) % 3]; save(); spLast = ''; spRefresh('voice'); break; }
     case 'vInst': B.installFrom('fdroid:app.marmalade.stt', 'Marmalade STT'); toast('Скачиваю Marmalade STT…'); break;
     case 'vOpen': B.launch('app.marmalade.stt'); break;
@@ -1142,8 +1262,8 @@ function psBuild(){
   const apps = appsList.filter(a => (S.showSys || !a.sys) && !S.hidden.includes(a.pkg) && !pinned.has(a.pkg));
   psItems = S.tiles.map((t, i) => {
     const I = tileInfo(t); return {kind:'tile', i, name:t.name, sub:I.sub, k:'Смотреть', color:t.color, icon: I.icon.startsWith('<') ? I.icon : `<span class="mono">${I.icon}</span>`};
-  }).concat(apps.map(a => ({kind:'app', pkg:a.pkg, name:a.name, sub:'Приложение', k:'Приложение', icon: a.icon ? `<img src="${a.icon}" alt="">` : `<span class="mono">${esc(a.name[0])}</span>`})))
-    .concat([{kind:'store', name:'Магазин', sub:'SmartTube, HDRezka, F-Droid — в одну кнопку', k:'Media Station', icon:svg('store')},
+  }).concat([{kind:'all', name:'Все приложения', sub:apps.length + pinned.size + ' установлено · нажми, чтобы открыть', k:'Media Station', icon:svg('grid9')},
+             {kind:'store', name:'Магазин', sub:'SmartTube, HDRezka, F-Droid — в одну кнопку', k:'Media Station', icon:svg('store')},
              {kind:'add', name:'Добавить', sub:'Сайт кинотеатра или любое приложение', k:'Media Station', icon:'<span class="mono" style="font-weight:300">+</span>'}]);
 }
 function renderPS(){
@@ -1152,7 +1272,7 @@ function renderPS(){
   psBuild();
   $('#prow').innerHTML = psItems.map((it, n) => `<div class="pt f ${it.kind === 'app' ? 'app' : it.kind === 'tile' ? '' : 'sys'}" data-n="${n}" ${it.kind==='tile'?`data-i="${it.i}"`:''} ${it.kind==='app'?`data-pkg="${esc(it.pkg)}"`:''} style="--c:${esc(it.color||'#3a4050')}">
       <div class="pf">${it.icon}</div><span class="pl">${esc(it.name)}</span></div>`).join('');
-  $('#psGear').innerHTML = svg('gear'); $('#psMic').innerHTML = svg('mic'); $('#psMic').style.display = typeof B.micStart === 'function' ? '' : 'none';
+  $('#psGear').innerHTML = svg('gear'); $('#psMic').innerHTML = svg('mic'); $('#psMic').style.display = voiceOn() ? '' : 'none'; $('#psPow').innerHTML = svg('power'); $('#phHint').textContent = 'Нажми — открыть · удерживай — изменить, переставить, убрать' + (voiceOn() ? ' · удерживай «Назад» на мыши — голос' : ''); $('#psPow').style.display = typeof B.powerState === 'function' ? '' : 'none';
   let el = null;
   if (keep) el = [...document.querySelectorAll('#prow .pt')].find(x => { const it = psItems[+x.dataset.n]; return it && (it.kind === 'tile' ? 't' + it.i : it.kind === 'app' ? 'a' + it.pkg : it.kind) === keep; });
   if (el && cur && cur.closest && cur.closest('#prow')) setFocus(el);
@@ -1169,6 +1289,7 @@ function psOpen(it){
   else if (it.kind === 'app') B.launch(it.pkg);
   else if (it.kind === 'store') storeDialog();
   else if (it.kind === 'add') addDialog();
+  else if (it.kind === 'all') allAppsDialog();
 }
 function psRowScroll(el){
   const row = $('#prow'), r = el.getBoundingClientRect(), lim = innerWidth * .62;
@@ -1188,6 +1309,7 @@ function psMenu(t){
 }
 $('#psGear').onclick = () => OWN ? openSP() : settingsDialog();
 $('#psMic').onclick = () => voiceToggle();
+$('#psPow').onclick = () => openSP('power');
 
 /* ---- погода ---- */
 const WXN = c => c===0?'Ясно':c<=2?'Малооблачно':c===3?'Облачно':c<=48?'Туман':c<=57?'Морось':c<=67?'Дождь':c<=77?'Снег':c<=82?'Ливень':c<=86?'Снегопад':'Гроза';
@@ -1280,9 +1402,11 @@ async function voiceModel(){
   })().catch(e => { V.loading = null; throw e; });
   return V.loading;
 }
+function voiceOn(){ return typeof B.voiceOn === 'function' ? B.voiceOn() : false; }
 function useSys(){ const e = S.voiceEngine || 'auto'; return e !== 'vosk' && typeof B.srAvailable === 'function' && B.srAvailable() && (e === 'android' || (B.srCurrent() || '') !== ''); }
 async function voiceToggle(){
   if (typeof B.micStart !== 'function') { toast('Голос появится после обновления приложения'); return; }
+  if (!voiceOn()) { if (V.on) { voiceStop(); voHide(); } toast('Голос выключен — включается в Настройки → Голос'); return; }
   if (V.on) { voiceStop(); voHide(); return; }
   if (useSys()) {                                  // системное распознавание Android
     const ae = document.activeElement;
@@ -1467,7 +1591,7 @@ window.boxEvent = function(name, d){
   if (name === 'http') { const f = HTTP_WAIT[d.id]; if (f) f(d); return; }
   if (name === 'opensettings') { hideSaver(); closeDlg(); if (!spOpen) openSP(); return; }
   if (name === 'mouse') {
-    if (d.btn === 'voice') { wake(); V.pressAt = Date.now(); if (!V.on) voiceToggle(); return; }
+    if (d.btn === 'voice') { if (!voiceOn()) return; wake(); V.pressAt = Date.now(); if (!V.on) voiceToggle(); return; }
     if (d.btn === 'voiceup') {               // «рация»: держали и говорили — отпустил, фраза готова
       if (V.on && V.sys && Date.now() - (V.pressAt || 0) > 1200) { B.srStop(); return; }
       if (V.on && V.rec && V.heard && Date.now() - (V.pressAt || 0) > 1200) { try { V.rec.retrieveFinalResult(); } catch(e) {} }
@@ -1533,7 +1657,8 @@ function setFocus(el){
   else if (!dlgOpen && !spOpen) { const g = $('#grid'), first = g && g.firstElementChild; document.body.classList.toggle('deep', !!(first && el.closest('#grid') && el.offsetTop > first.offsetTop + 10)); if (el.closest('#grid')) { if (document.body.classList.contains('deep')) setTimeout(() => el.scrollIntoView({block:'nearest', behavior:'smooth'}), 60); else window.scrollTo({top:0, behavior:'smooth'}); } lastHomeFocus = el; if (el.dataset.name && !el.closest('.ed')) shelf(el.dataset.kind, el.dataset.name, el.dataset.sub); }
   if (el.tagName === 'INPUT') el.focus(); else { if (document.activeElement && document.activeElement.tagName === 'INPUT') document.activeElement.blur(); }
   const r = el.getBoundingClientRect(), pad = innerHeight * .12;
-  if (spOpen && !dlgOpen) { el.scrollIntoView({block:'nearest'}); }
+  if (dlgOpen && el.closest('#dlg')) { el.scrollIntoView({block:'nearest', behavior:'smooth'}); }
+  else if (spOpen && !dlgOpen) { el.scrollIntoView({block:'nearest'}); }
   else if (!dlgOpen && !el.closest('#grid') && (r.top < pad || r.bottom > innerHeight - pad)) {
     const sec = el.closest('header, .banner');
     const target = (sec && sec.getBoundingClientRect().height < innerHeight * .8 ? sec : el).getBoundingClientRect();

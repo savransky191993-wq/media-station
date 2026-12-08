@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="media.savransky.station"
-    android:versionCode="35"
-    android:versionName="2.6">
+    android:versionCode="36"
+    android:versionName="2.7">
 
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="23" />
 
@@ -79,6 +79,8 @@
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|fontScale"
             android:screenOrientation="landscape"
             android:hardwareAccelerated="true" />
+
+        <receiver android:name=".Power$Rcv" android:exported="false" />
 
         <receiver android:name=".UpdatedReceiver" android:exported="false">
             <intent-filter>

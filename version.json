@@ -1,8 +1,8 @@
 {
- "ui": 24,
- "apk": 35,
- "ui_file": "ui/index-24.html",
- "apk_file": "app/media-station-35.apk",
- "notes": "Голос: системное распознавание Android (Marmalade STT), проверка микрофона, усиление микрофона с включения",
- "released": "2026-12-07 19:44"
+ "ui": 26,
+ "apk": 36,
+ "ui_file": "ui/index-26.html",
+ "apk_file": "app/media-station-36.apk",
+ "notes": "Все приложения, новое добавление плиток, питание и сон (таймер, засыпание с телевизором), голос выключается",
+ "released": "2026-12-08 11:13"
 }

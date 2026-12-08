@@ -349,7 +349,7 @@ public class Box {
     }
 
     // ---------- свои системные настройки (версия моста 2) ----------
-    @JavascriptInterface public int caps() { return 11; }
+    @JavascriptInterface public int caps() { return 12; }
     /** Открыть ссылку в подходящем приложении (YouTube-ссылки — в SmartTube, если он есть). */
     @JavascriptInterface public boolean view(String url, String pkgs) {
         Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
@@ -401,7 +401,18 @@ public class Box {
     @JavascriptInterface public String display() { return SysCtl.display(a); }
     @JavascriptInterface public boolean setTimeout(int ms) { return SysCtl.setTimeout(a, ms); }
     @JavascriptInterface public String device() { return SysCtl.device(a); }
-    @JavascriptInterface public boolean power(String what) { return SysCtl.power(what); }
+    @JavascriptInterface public boolean power(String what) { return Power.act(a, "off".equals(what) ? "off" : what); }
+    @JavascriptInterface public String powerState() {
+        android.content.SharedPreferences p = Updater.prefs(a);
+        return "{\"timerLeft\":" + Power.timerLeft(a) + ",\"timerAction\":" + Json.q(p.getString("timer_action", "sleep")) + ",\"idleMin\":" + p.getInt("idle_min", 0)
+                + ",\"tvOff\":" + p.getBoolean("tv_off", false) + ",\"daemon\":" + WheelDaemonSeen.alive() + "}";
+    }
+    @JavascriptInterface public void sleepTimer(int min) { Power.timer(a, min); }
+    @JavascriptInterface public void setTimerAction(String w) { Updater.prefs(a).edit().putString("timer_action", w).apply(); }
+    @JavascriptInterface public void setIdleSleep(int min) { Updater.prefs(a).edit().putInt("idle_min", min).apply(); }
+    @JavascriptInterface public void setTvOff(boolean on) { Power.tvOff(a, on); }
+    @JavascriptInterface public boolean voiceOn() { return Updater.prefs(a).getBoolean("voice_on", false); }
+    @JavascriptInterface public void setVoiceOn(boolean on) { Updater.prefs(a).edit().putBoolean("voice_on", on).apply(); if (!on) { Voice.stop(); SysVoice.cancel(); } }
 
     private boolean start(Intent i) {
         try {

@@ -6,8 +6,10 @@ SDK=/usr/lib/android-sdk/platforms/android-23/android.jar
 VC=$(grep -o 'versionCode="[0-9]*"' AndroidManifest.xml | grep -o '[0-9]*')
 OUT=build; rm -rf $OUT; mkdir -p $OUT/gen $OUT/classes
 aapt package -f -m -J $OUT/gen -M AndroidManifest.xml -S res -A assets -I $SDK -F $OUT/unsigned.apk
-javac -nowarn -Xlint:-options -source 8 -target 8 -encoding UTF-8 -bootclasspath $SDK -d $OUT/classes \
-  $(find src $OUT/gen -name '*.java') 2>&1 | grep -v '^warning\|^Note:\|^1 warning' || true
+if ! javac -nowarn -Xlint:-options -source 8 -target 8 -encoding UTF-8 -bootclasspath $SDK -d $OUT/classes \
+  $(find src $OUT/gen -name '*.java') > $OUT/javac.log 2>&1; then
+  grep -v '^warning\|^Note:\|^1 warning\|^Picked up' $OUT/javac.log; echo "ОШИБКА КОМПИЛЯЦИИ"; exit 1
+fi
 test -f $OUT/classes/media/savransky/station/MainActivity.class
 dalvik-exchange --dex --min-sdk-version=21 --output=$OUT/classes.dex $OUT/classes
 (cd $OUT && zip -q -j unsigned.apk classes.dex)

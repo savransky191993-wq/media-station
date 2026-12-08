@@ -75,6 +75,26 @@ public final class WheelDaemon {
         }
     }
 
+    private static void sh(String cmd) {
+        try { Runtime.getRuntime().exec(new String[]{"sh", "-c", cmd}).waitFor(); } catch (Throwable e) { System.out.println("mswheel: sh " + e); }
+    }
+
+    /** Состояние HDMI-выхода: connected / disconnected / ? (у многих телевизоров при выключении пропадает). */
+    private static String hdmi() {
+        File[] fs = new File("/sys/class/drm").listFiles();
+        if (fs != null) for (File f : fs) {
+            if (!f.getName().contains("HDMI")) continue;
+            try {
+                java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(new File(f, "status")));
+                String v = r.readLine(); r.close();
+                if (v != null) return v.trim();
+            } catch (Throwable ignored) { }
+        }
+        return "?";
+    }
+
+    private static volatile long lastInput = System.currentTimeMillis();
+
     private static synchronized void micStop() {
         Process p = cap;
         cap = null;
@@ -131,6 +151,11 @@ public final class WheelDaemon {
                     cs.receive(p);
                     String c = new String(p.getData(), 0, p.getLength(), "UTF-8");
                     if (c.equals("mic1")) micStart(); else if (c.equals("mic0")) micStop();
+                    else if (c.equals("sleep")) sh("input keyevent 223");
+                    else if (c.equals("reboot")) sh("svc power reboot || reboot");
+                    else if (c.equals("shutdown")) sh("svc power shutdown || reboot -p");
+                    else if (c.equals("cec1")) sh("settings put global hdmi_control_enabled 1; cmd hdmi_control cec_setting set hdmi_cec_enabled 1; cmd hdmi_control cec_setting set power_state_change_on_active_source_lost standby_now; settings put global hdmi_control_auto_device_off_enabled 1");
+                    else if (c.equals("cec0")) sh("cmd hdmi_control cec_setting set power_state_change_on_active_source_lost none; settings put global hdmi_control_auto_device_off_enabled 0");
                 }
             } catch (Throwable e) { System.out.println("mswheel: cmd " + e); }
         } }, "cmd");
@@ -155,7 +180,7 @@ public final class WheelDaemon {
                 System.out.println("mswheel: app updated, restarting");
                 System.exit(0);
             }
-            send(InetAddress.getByName("127.0.0.1"), "ping");   // «я жива» — для приложения
+            send(InetAddress.getByName("127.0.0.1"), "ping:" + (System.currentTimeMillis() - lastInput) / 1000 + ":" + hdmi());   // «я жива» + простой + HDMI
             if (++ticks % 10 == 0 && cap == null) boostMic();  // Android может сбросить усиление — возвращаем раз в 30 с
             Thread.sleep(3000);                 // мышь могла переподключиться по Bluetooth — ищем новые устройства
         }
@@ -174,6 +199,7 @@ public final class WheelDaemon {
                     n += r;
                 }
                 int type = (ev[16] & 0xff) | (ev[17] & 0xff) << 8;
+                if (type != 0) lastInput = System.currentTimeMillis();
                 int code = (ev[18] & 0xff) | (ev[19] & 0xff) << 8;
                 int val = (ev[20] & 0xff) | (ev[21] & 0xff) << 8 | (ev[22] & 0xff) << 16 | ev[23] << 24;
                 if (type == 2 && code == 6 && val != 0) {          // EV_REL / REL_HWHEEL
