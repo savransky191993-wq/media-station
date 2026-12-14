@@ -212,6 +212,94 @@ final class SysTune {
         System.out.println("mswheel: ime cur=" + cur + " set=" + want);
     }
 
+    // ---------- что за экран подключён (EDID) ----------
+    private static byte[] readAll(File f) {
+        try {
+            java.io.FileInputStream in = new java.io.FileInputStream(f);
+            java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[512];
+            int n;
+            while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
+            in.close();
+            return b.toByteArray();
+        } catch (Throwable e) { return new byte[0]; }
+    }
+
+    private static int u(byte[] b, int i) { return i < b.length ? b[i] & 0xff : 0; }
+
+    /** Подробный тайминг EDID (18 байт): [ширина, высота, частота] или null. */
+    private static int[] dtd(byte[] b, int o) {
+        int clk = u(b, o) | u(b, o + 1) << 8;
+        if (clk == 0) return null;
+        int ha = u(b, o + 2) | (u(b, o + 4) & 0xF0) << 4, hb = u(b, o + 3) | (u(b, o + 4) & 0x0F) << 8;
+        int va = u(b, o + 5) | (u(b, o + 7) & 0xF0) << 4, vb = u(b, o + 6) | (u(b, o + 7) & 0x0F) << 8;
+        if (ha == 0 || va == 0) return null;
+        boolean il = (u(b, o + 17) & 0x80) != 0;
+        double hz = clk * 10000.0 / ((ha + hb) * (double) (va + vb));
+        if (il) { va *= 2; hz *= 2; }
+        return new int[]{ha, va, (int) Math.round(hz)};
+    }
+
+    /** EDID подключённого экрана: имя, родной режим, какие режимы он умеет. */
+    static String edid() {
+        byte[] e = new byte[0];
+        File[] fs = new File("/sys/class/drm").listFiles();
+        if (fs != null) for (File f : fs) {
+            if (!f.getName().contains("HDMI")) continue;
+            byte[] x = readAll(new File(f, "edid"));
+            if (x.length >= 128) { e = x; break; }
+        }
+        if (e.length < 128) {
+            for (String p : new String[]{"/sys/class/hdmi/hdmi/attr/edid", "/sys/class/disp/disp/attr/edid"}) {
+                byte[] x = readAll(new File(p));
+                if (x.length >= 128 && u(x, 0) == 0 && u(x, 1) == 0xff) { e = x; break; }
+            }
+        }
+        if (e.length < 128) return "{\"ok\":false}";
+        String name = "";
+        StringBuilder modes = new StringBuilder();
+        int[] pref = null;
+        for (int o = 54; o <= 108; o += 18) {
+            int[] m = dtd(e, o);
+            if (m != null) { if (pref == null) pref = m; modes.append(modes.length() > 0 ? "," : "").append("[").append(m[0]).append(',').append(m[1]).append(',').append(m[2]).append(']'); }
+            else if (u(e, o + 3) == 0xFC) {
+                StringBuilder n = new StringBuilder();
+                for (int i = o + 5; i < o + 18; i++) { int c = u(e, i); if (c == 0x0A || c == 0) break; if (c >= 32 && c < 127) n.append((char) c); }
+                name = n.toString().trim();
+            }
+        }
+        StringBuilder vics = new StringBuilder();
+        if (e.length >= 256 && u(e, 128) == 0x02) {               // CEA-расширение: ещё тайминги и список видеорежимов
+            int d = u(e, 130);
+            int i = 132;
+            while (i < 128 + d && i < e.length) {
+                int tag = u(e, i) >> 5, len = u(e, i) & 31;
+                if (tag == 2) for (int j = 1; j <= len; j++) { int v = u(e, i + j); vics.append(vics.length() > 0 ? "," : "").append(v); }
+                i += len + 1;
+            }
+            for (int o = 128 + d; d >= 4 && o + 18 <= 256; o += 18) {
+                int[] m = dtd(e, o);
+                if (m == null) break;
+                modes.append(modes.length() > 0 ? "," : "").append("[").append(m[0]).append(',').append(m[1]).append(',').append(m[2]).append(']');
+            }
+        }
+        String mfg = "" + (char) ('A' - 1 + ((u(e, 8) >> 2) & 31)) + (char) ('A' - 1 + (((u(e, 8) & 3) << 3) | (u(e, 9) >> 5))) + (char) ('A' - 1 + (u(e, 9) & 31));
+        return "{\"ok\":true,\"name\":" + q(name) + ",\"mfg\":" + q(mfg)
+                + ",\"pref\":" + (pref == null ? "null" : "[" + pref[0] + "," + pref[1] + "," + pref[2] + "]")
+                + ",\"modes\":[" + modes + "],\"vics\":[" + vics + "]}";
+    }
+
+    /** Системный режим HDMI для всех приложений (Android 13: «предпочитаемый режим»). */
+    static void displayMode(String spec) {
+        if (!spec.matches("\\d{3,4},\\d{3,4},\\d{2,3}")) {
+            if ("auto".equals(spec)) { sh("cmd display clear-user-preferred-display-mode"); }
+            return;
+        }
+        String[] p = spec.split(",");
+        sh("cmd display set-user-preferred-display-mode " + p[0] + " " + p[1] + " " + p[2]);
+        System.out.println("mswheel: display mode " + spec);
+    }
+
     static final File HWO = new File("/data/local/tmp/ms_hwo");
 
     /** Аппаратные слои вывода: у видеочипа этой платы с ними бывают артефакты на изображении — можно выключить. */

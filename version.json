@@ -1,8 +1,8 @@
 {
- "ui": 35,
- "apk": 42,
- "ui_file": "ui/index-35.html",
- "apk_file": "app/media-station-42.apk",
- "notes": "Тестовые экраны для проверки изображения",
- "released": "2026-12-14 21:55"
+ "ui": 36,
+ "apk": 43,
+ "ui_file": "ui/index-36.html",
+ "apk_file": "app/media-station-43.apk",
+ "notes": "Автоподстройка под экран: приставка читает EDID и выставляет родное разрешение (не выше 1080p)",
+ "released": "2026-12-14 22:10"
 }
