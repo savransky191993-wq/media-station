@@ -212,10 +212,19 @@ final class SysTune {
         System.out.println("mswheel: ime cur=" + cur + " set=" + want);
     }
 
+    static final File HWO = new File("/data/local/tmp/ms_hwo");
+
+    /** Аппаратные слои вывода: у видеочипа этой платы с ними бывают артефакты на изображении — можно выключить. */
+    static void hwOverlays(boolean off) {
+        sh("service call SurfaceFlinger 1008 i32 " + (off ? 1 : 0));
+        if (off) write(HWO, "1"); else HWO.delete();
+    }
+
     /** При загрузке — вернуть выбранный режим. */
     static void restore() {
         try { imeFix(); } catch (Throwable ignored) { }
-        sh("settings put system sound_effects_enabled 0");      // системные щелчки Android — выключены, у Media Station свои мягкие
+        sh("settings put system sound_effects_enabled 0");
+        if (HWO.exists()) hwOverlays(true);      // системные щелчки Android — выключены, у Media Station свои мягкие
         String m = read(MODE);
         if (m.length() > 0) apply(m);
     }

@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="ui-ver" content="33">
+<meta name="ui-ver" content="34">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Savransky Media Station</title>
 <style>
@@ -1129,6 +1129,9 @@ const SP = {
       + G('Разрешение')
       + (typeof B.setMode === 'function' ? R('modePick', 'Разрешение Media Station', modeLabel(B.mode()), {act:'modePick', chev:true})
           + H('Меньше разрешение — плавнее меню и анимации. Действует на главный экран, настройки и сайты внутри Media Station; другие приложения (SmartTube и т.п.) работают в системном разрешении.') : '')
+      + G('Качество картинки')
+      + R('hwo', 'Исправление артефактов', S.hwo ? '<span class="ok">включено</span>' : 'выкл', {act:'hwo'})
+      + H('Если на изображении есть «размазанные» или растянутые пиксели в углу — включи. Экран будет собираться видеочипом целиком, без аппаратных слоёв; на скорость почти не влияет.')
       + R('android:display', 'Системное разрешение', D.w ? `сейчас ${D.w}×${D.h} · ${D.hz} Гц` : '', {act:'android', arg:'display', chev:true});
   },
   home(){
@@ -1341,6 +1344,7 @@ $('#spBody').addEventListener('click', async e => {
     case 'volClick': { const sl = b.querySelector('.slider'); if (sl && e.clientX) { const r = sl.getBoundingClientRect(); if (e.clientX >= r.left && e.clientX <= r.right) { setVol(0, (e.clientX - r.left) / r.width); break; } } setVol(1); break; }
     case 'mute': B.toggleMute(); setTimeout(() => { spLast = ''; spRefresh('sound'); }, 200); break;
     case 'modePick': modePick(); break;
+    case 'hwo': S.hwo = !S.hwo; save(); sys('hwo:' + (S.hwo ? 1 : 0)); toast(S.hwo ? 'Исправление артефактов включено' : 'Исправление артефактов выключено'); spLast = ''; spRefresh('display'); break;
     case 'scale': S.scale = cyc([[90],[100],[110],[125]], S.scale||100)[0]; save(); applyScale(); spRefresh('display'); break;
     case 'saver': S.saver = cyc([[0],[5],[10],[20],[40]], S.saver)[0]; save(); spRefresh('display'); break;
     case 'tmo': { const n = cyc([[0],[900000],[1800000],[3600000],[7200000]], +arg)[0]; if (B.setTimeout(n)) toast('Сохранено'); spLast = ''; spRefresh('display'); break; }
