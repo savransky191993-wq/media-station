@@ -172,6 +172,7 @@ public final class WheelDaemon {
                     if (c.equals("imefix")) { SysTune.imeFix(); continue; }
                     if (c.startsWith("key:")) { Inject.key(c.substring(4)); continue; }
                     if (c.equals("rforget")) { Remote.forget(); continue; }
+                    if (c.startsWith("hdmi:")) { SysTune.hdmiAttr(c.substring(5)); continue; }
                     if (c.startsWith("dmode:")) { SysTune.displayMode(c.substring(6)); continue; }
                     if (c.startsWith("hwo:")) { SysTune.hwOverlays("1".equals(c.substring(4))); continue; }
                     if (c.equals("mic1")) micStart(); else if (c.equals("mic0")) micStop();

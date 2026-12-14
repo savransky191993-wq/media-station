@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="ui-ver" content="37">
+<meta name="ui-ver" content="38">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Savransky Media Station</title>
 <style>
@@ -1354,8 +1354,7 @@ $('#spBody').addEventListener('click', async e => {
     case 'modePick': modePick(); break;
     case 'autoScr': S.autoScr = S.autoScr === false; save(); if (S.autoScr) { toast('Подбираю режим…'); autoScreen(true); } else sys('dmode:auto'); spLast = ''; spRefresh('display'); break;
     case 'scrMax': S.scrMax = {720:1080, 1080:2160, 2160:720}[S.scrMax || 1080]; save(); toast('Подбираю режим…'); autoScreen(true); spLast = ''; spRefresh('display'); break;
-    case 'hdiag': openFull('<div class="fvh"><h2>Диагностика HDMI</h2><span class="sub">Сфотографируй экран или открой пульт в телефоне → ⏻ → «Диагностика HDMI» → «Скопировать»</span></div><pre class="diag" id="diagT">Собираю…</pre>');
-      sysq('diag?').then(t => { const e = $('#diagT'); if (e) e.textContent = t; }).catch(() => { const e = $('#diagT'); if (e) e.textContent = 'Системная служба не ответила. Обнови приложение до 3.2.1 и перезагрузи приставку.'; }); break;
+    case 'hdiag': hdmiDiag(); break;
     case 'tpat': testPattern(); break;
     case 'hwo': S.hwo = !S.hwo; save(); sys('hwo:' + (S.hwo ? 1 : 0)); toast(S.hwo ? 'Исправление артефактов включено' : 'Исправление артефактов выключено'); spLast = ''; spRefresh('display'); break;
     case 'scale': S.scale = cyc([[90],[100],[110],[125]], S.scale||100)[0]; save(); applyScale(); spRefresh('display'); break;
@@ -1680,6 +1679,17 @@ async function autoScreen(force){
   }, 5000);
 }
 setTimeout(() => autoScreen(false), 7000);
+
+function hdmiDiag(){
+  const X = [['dmode:1280,720,60','720p 60 Гц'],['dmode:1920,1080,60','1080p 60 Гц'],['dmode:1920,1080,50','1080p 50 Гц'],
+    ['hdmi:hdcp_enable:0','HDCP выкл'],['hdmi:hdcp_enable:1','HDCP вкл'],['hdmi:pattern:1','Узор HDMI'],['hdmi:pattern:0','Узор выкл']];
+  openFull(`<div class="fvh"><h2>Диагностика HDMI</h2><span class="sub">Пробуй кнопки по одной и смотри на нижний край картинки. Текст можно скопировать в пульте на телефоне: ⏻ → «Диагностика HDMI»</span></div>
+    <div class="row" style="margin-bottom:1rem">${X.map(x => `<button class="btn f" data-hx="${x[0]}">${x[1]}</button>`).join('')}<button class="btn f" id="hxR">Обновить</button></div>
+    <pre class="diag" id="diagT">Собираю…</pre>`);
+  const load = () => sysq('diag?').then(t => { const e = $('#diagT'); if (e) e.textContent = t; }).catch(() => { const e = $('#diagT'); if (e) e.textContent = 'Системная служба не ответила. Обнови приложение и перезагрузи приставку.'; });
+  document.querySelectorAll('#dlg [data-hx]').forEach(b => b.onclick = () => { sys(b.dataset.hx); toast(b.textContent + '…'); if (b.dataset.hx.startsWith('dmode:')) { const m = b.dataset.hx.slice(6); setTimeout(() => { const D = J('display', {}); if (D.w + ',' + D.h !== m.split(',').slice(0, 2).join(',') && B.setMode) B.setMode(m); }, 4000); } setTimeout(load, 2500); });
+  $('#hxR').onclick = load; load();
+}
 
 /* ---------- тестовые экраны: отличить проблему картинки от проблемы проектора ---------- */
 const TP = [['#000','Чёрный'],['#101010','Почти чёрный'],['#404040','Тёмно-серый'],['#808080','Серый'],['#fff','Белый'],

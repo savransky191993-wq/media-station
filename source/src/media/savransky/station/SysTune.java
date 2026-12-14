@@ -302,6 +302,15 @@ final class SysTune {
 
     static volatile String lastDmode = "ещё не менялся";
 
+    /** Опыты с HDMI-контроллером Allwinner: HDCP и встроенный тестовый узор (минуя видеочип). */
+    static void hdmiAttr(String spec) {
+        String[] p = spec.split(":");
+        if (p.length != 2 || !p[0].matches("hdcp_enable|pattern") || !p[1].matches("\\d")) return;
+        String r = sh("echo " + p[1] + " > /sys/class/hdmi/hdmi/attr/" + p[0] + " 2>&1; cat /sys/class/hdmi/hdmi/attr/" + p[0] + " 2>&1 | head -3").trim();
+        lastDmode = "hdmi " + spec + " → " + r;
+        System.out.println("mswheel: " + lastDmode);
+    }
+
     /** Всё про HDMI-выход одним текстом — чтобы прислать без компьютера. */
     static String diag() {
         return "== Media Station HDMI ==\n"
@@ -313,8 +322,8 @@ final class SysTune {
             + "-- display\n" + sh("dumpsys display 2>/dev/null | grep -iE 'mActiveMode|mDefaultMode|supportedModes|mUserPreferredMode|hdrCapabilities|mActiveColorMode|DisplayDeviceInfo' | head -12 | cut -c1-600")
             + "-- surfaceflinger\n" + sh("dumpsys SurfaceFlinger 2>/dev/null | grep -iE 'refresh|resolution|colormode|dataspace|hdr|activeMode|Display [0-9]' | head -25 | cut -c1-300")
             + "-- disp attr\n" + sh("ls /sys/class/disp/disp/attr/ 2>&1 | tr '\\n' ' '; echo; cat /sys/class/disp/disp/attr/sys 2>&1 | head -45")
-            + "-- hdmi sysfs\n" + sh("ls /sys/class/hdmi/hdmi/attr/ 2>&1 | tr '\\n' ' '; echo; for f in /sys/class/hdmi/hdmi/attr/*; do case $f in *edid*) ;; *) echo \"$f: $(head -c 300 $f 2>/dev/null | tr '\\n' ' ')\";; esac; done 2>/dev/null | head -30")
             + "-- props\n" + sh("getprop | grep -iE 'hdmi|disp|display|tv\\.|hwc|color' | head -45")
+            + "-- hdmi sysfs\n" + sh("ls /sys/class/hdmi/hdmi/attr/ 2>&1 | tr '\\n' ' '; echo; for f in hdmi_source hdmi_sink pattern hdcp_enable hdcp_status hdcp_type; do echo \"$f: $(head -c 400 /sys/class/hdmi/hdmi/attr/$f 2>/dev/null | tr '\\n' ' ')\"; done")
             + "-- edid hex\n" + sh("od -An -tx1 -v /sys/class/drm/*HDMI*/edid 2>/dev/null | head -16");
     }
 

@@ -1,8 +1,8 @@
 {
- "ui": 37,
- "apk": 44,
- "ui_file": "ui/index-37.html",
- "apk_file": "app/media-station-44.apk",
- "notes": "Диагностика HDMI на экране и в пульте телефона",
- "released": "2026-12-14 22:20"
+ "ui": 38,
+ "apk": 45,
+ "ui_file": "ui/index-38.html",
+ "apk_file": "app/media-station-45.apk",
+ "notes": "Опыты с HDMI: режимы, HDCP, аппаратный тестовый узор",
+ "released": "2026-12-14 22:15"
 }
