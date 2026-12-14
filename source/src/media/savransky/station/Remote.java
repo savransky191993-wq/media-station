@@ -236,10 +236,22 @@ final class Remote {
             try { toApp("rtext:" + ("1".equals(p.get("enter")) ? "1" : "0") + android.util.Base64.encodeToString(v.getBytes("UTF-8"), android.util.Base64.NO_WRAP)); } catch (Throwable ignored) { }
             return "{\"ok\":true}";
         }
+        if (a.equals("diag")) return "{\"ok\":true,\"text\":" + jq(SysTune.diag()) + "}";
         if (a.equals("field")) { toApp("rfield"); return "{\"ok\":true}"; }
         if (a.equals("sleep")) { SysTune.sh("input keyevent 223"); return "{\"ok\":true}"; }
         if (a.equals("wake")) { Inject.key("wake"); return "{\"ok\":true}"; }
         return "{\"ok\":false}";
+    }
+
+    private static String jq(String s) {
+        StringBuilder b = new StringBuilder("\"");
+        for (char c : s.toCharArray()) {
+            if (c == '"' || c == '\\') b.append('\\').append(c);
+            else if (c == '\n') b.append("\\n");
+            else if (c < 32) b.append(' ');
+            else b.append(c);
+        }
+        return b.append('"').toString();
     }
 
     static void toApp(String msg) {

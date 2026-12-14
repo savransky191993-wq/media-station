@@ -152,11 +152,11 @@ public final class WheelDaemon {
                     String c = new String(p.getData(), 0, p.getLength(), "UTF-8");
                     final java.net.SocketAddress from = p.getSocketAddress();
                     final DatagramSocket replyVia = cs;
-                    if (c.equals("perf?") || c.equals("procs?") || c.equals("remote?") || c.equals("edid?")) {           // запрос с ответом — отвечаем тому, кто спросил
+                    if (c.equals("perf?") || c.equals("procs?") || c.equals("remote?") || c.equals("edid?") || c.equals("diag?")) {           // запрос с ответом — отвечаем тому, кто спросил
                         final String what = c;
                         new Thread(new Runnable() { public void run() {
                             try {
-                                byte[] r = ("perf?".equals(what) ? SysTune.state() : "remote?".equals(what) ? "{\"port\":" + Remote.port + ",\"paired\":" + Remote.paired() + "}" : "edid?".equals(what) ? SysTune.edid() : SysTune.procs()).getBytes("UTF-8");
+                                byte[] r = ("perf?".equals(what) ? SysTune.state() : "remote?".equals(what) ? "{\"port\":" + Remote.port + ",\"paired\":" + Remote.paired() + "}" : "edid?".equals(what) ? SysTune.edid() : "diag?".equals(what) ? SysTune.diag() : SysTune.procs()).getBytes("UTF-8");
                                 if (r.length > 60000) r = java.util.Arrays.copyOf(r, 60000);
                                 replyVia.send(new DatagramPacket(r, r.length, from));
                             } catch (Throwable ignored) { }

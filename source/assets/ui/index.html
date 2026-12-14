@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="ui-ver" content="36">
+<meta name="ui-ver" content="37">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Savransky Media Station</title>
 <style>
@@ -377,6 +377,7 @@ body.frost .dlg.full{-webkit-backdrop-filter:none;backdrop-filter:none}
 .qrbox{flex:none;width:12rem;height:12rem;background:#fff;border-radius:1rem;padding:.8rem}.qrbox svg{width:100%;height:100%;display:block}
 .rqt b{font-size:1.05rem}.rqt p{font-size:.78rem;color:var(--muted);line-height:1.5;margin:.4rem 0}
 .rqt .url{font-size:1.6rem;font-weight:700;letter-spacing:.02em;color:var(--acc);font-variant-numeric:tabular-nums}
+pre.diag{font:500 .72rem/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:1rem;padding:1.2rem;color:rgba(255,255,255,.85);columns:2;column-gap:2rem}
 /* облегчённый режим: без плавных переходов */
 body.lite *,body.lite *::before,body.lite *::after{transition-duration:0s!important;animation-duration:0s!important;animation-delay:0s!important}
 body.lite .osk{transition:transform .15s!important}
@@ -1135,6 +1136,7 @@ const SP = {
       + R('scrMax', 'Не выше', {720:'720p', 1080:'1080p', 2160:'4K'}[S.scrMax || 1080], {act:'scrMax'})
       + H('Приставка читает, что умеет подключённый экран, и сама выставляет его родное разрешение — проектору не приходится пережимать картинку. «Не выше 1080p» — для проекторов и простых телевизоров.')
       + G('Качество картинки')
+      + R('hdiag', 'Диагностика HDMI', 'что приставка отдаёт по HDMI — сфотографируй или скопируй с телефона', {act:'hdiag', chev:true})
       + R('tpat', 'Проверка изображения', 'тестовые экраны: чёрный, серый, белый, сетка', {act:'tpat', chev:true})
       + R('hwo', 'Исправление артефактов', S.hwo ? '<span class="ok">включено</span>' : 'выкл', {act:'hwo'})
       + H('Если на изображении есть «размазанные» или растянутые пиксели в углу — включи. Экран будет собираться видеочипом целиком, без аппаратных слоёв; на скорость почти не влияет.')
@@ -1352,6 +1354,8 @@ $('#spBody').addEventListener('click', async e => {
     case 'modePick': modePick(); break;
     case 'autoScr': S.autoScr = S.autoScr === false; save(); if (S.autoScr) { toast('Подбираю режим…'); autoScreen(true); } else sys('dmode:auto'); spLast = ''; spRefresh('display'); break;
     case 'scrMax': S.scrMax = {720:1080, 1080:2160, 2160:720}[S.scrMax || 1080]; save(); toast('Подбираю режим…'); autoScreen(true); spLast = ''; spRefresh('display'); break;
+    case 'hdiag': openFull('<div class="fvh"><h2>Диагностика HDMI</h2><span class="sub">Сфотографируй экран или открой пульт в телефоне → ⏻ → «Диагностика HDMI» → «Скопировать»</span></div><pre class="diag" id="diagT">Собираю…</pre>');
+      sysq('diag?').then(t => { const e = $('#diagT'); if (e) e.textContent = t; }).catch(() => { const e = $('#diagT'); if (e) e.textContent = 'Системная служба не ответила. Обнови приложение до 3.2.1 и перезагрузи приставку.'; }); break;
     case 'tpat': testPattern(); break;
     case 'hwo': S.hwo = !S.hwo; save(); sys('hwo:' + (S.hwo ? 1 : 0)); toast(S.hwo ? 'Исправление артефактов включено' : 'Исправление артефактов выключено'); spLast = ''; spRefresh('display'); break;
     case 'scale': S.scale = cyc([[90],[100],[110],[125]], S.scale||100)[0]; save(); applyScale(); spRefresh('display'); break;

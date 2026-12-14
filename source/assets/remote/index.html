@@ -111,7 +111,7 @@ header .tt{flex:1;line-height:1.1}header .tt b{display:block;font-size:13px;lett
   <p>На телевизоре само выберется поле ввода (поиск, адрес) — оно подсветится зелёным. Текст появляется там сразу, пока печатаешь.</p></div>
 
 <div class="menu" id="menu"><div class="sheet"><h3><span>Питание</span></h3>
-  <button class="b" id="mSleep">Усыпить приставку</button><button class="b" id="mWake">Разбудить</button><button class="b" id="mX">Отмена</button></div></div>
+  <button class="b" id="mSleep">Усыпить приставку</button><button class="b" id="mWake">Разбудить</button><button class="b" id="mDiag">Диагностика HDMI</button><button class="b" id="mX">Отмена</button></div></div>
 
 <div class="pair" id="pair"><img src="logo.png" alt=""><h1>Пульт в телефоне</h1>
   <p id="pairTxt">Нажми «Показать код» — на телевизоре появятся 4 цифры. Введи их здесь.</p>
@@ -119,6 +119,9 @@ header .tt{flex:1;line-height:1.1}header .tt b{display:block;font-size:13px;lett
   <div class="err" id="err"></div>
   <button class="big" id="getPin">Показать код</button></div>
 
+<div class="menu" id="diag"><div class="sheet" style="max-height:85vh;display:flex;flex-direction:column"><h3><span>Диагностика HDMI</span><button class="ghost" id="dgX">Закрыть</button></h3>
+  <pre id="dgT" style="flex:1;overflow:auto;font:11px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;background:rgba(0,0,0,.4);border-radius:12px;padding:12px;-webkit-user-select:text;user-select:text">Собираю…</pre>
+  <button class="b acc" id="dgC" style="margin-top:10px;flex:none">Скопировать</button></div></div>
 <div class="toast" id="toast"></div>
 <script>
 const $ = s => document.querySelector(s);
@@ -249,6 +252,12 @@ $('#powBtn').onclick = () => $('#menu').classList.add('show');
 $('#mX').onclick = () => $('#menu').classList.remove('show');
 $('#menu').addEventListener('click', e => { if (e.target.id === 'menu') $('#menu').classList.remove('show'); });
 $('#mSleep').onclick = () => { cmd('sleep'); $('#menu').classList.remove('show'); toast('Приставка засыпает'); };
+$('#mDiag').onclick = async () => { $('#menu').classList.remove('show'); $('#diag').classList.add('show'); $('#dgT').textContent = 'Собираю…';
+  try { const r = await api('diag'); $('#dgT').textContent = r.text || 'Нет данных — обнови приставку до 3.2.1'; } catch(e) { $('#dgT').textContent = 'Нет связи с приставкой'; } };
+$('#dgX').onclick = () => $('#diag').classList.remove('show');
+$('#dgC').onclick = async () => { const t = $('#dgT').textContent;
+  try { await navigator.clipboard.writeText(t); toast('Скопировано'); }
+  catch(e) { const r = document.createRange(); r.selectNodeContents($('#dgT')); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); document.execCommand('copy'); toast('Скопировано'); } };
 $('#mWake').onclick = () => { cmd('wake'); $('#menu').classList.remove('show'); };
 
 /* ---- старт ---- */

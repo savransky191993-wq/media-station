@@ -296,8 +296,26 @@ final class SysTune {
             return;
         }
         String[] p = spec.split(",");
-        sh("cmd display set-user-preferred-display-mode " + p[0] + " " + p[1] + " " + p[2]);
+        lastDmode = spec + " → " + sh("cmd display set-user-preferred-display-mode " + p[0] + " " + p[1] + " " + p[2] + " 2>&1").trim();
         System.out.println("mswheel: display mode " + spec);
+    }
+
+    static volatile String lastDmode = "ещё не менялся";
+
+    /** Всё про HDMI-выход одним текстом — чтобы прислать без компьютера. */
+    static String diag() {
+        return "== Media Station HDMI ==\n"
+            + "dmode: " + lastDmode + "\n"
+            + "edid: " + edid() + "\n"
+            + sh("for d in /sys/class/drm/*HDMI*; do echo \"-- $d\"; cat $d/status $d/enabled $d/mode 2>/dev/null; echo modes:; cat $d/modes 2>/dev/null; done 2>&1 | head -40")
+            + "-- wm size/density\n" + sh("wm size; wm density")
+            + "-- preferred\n" + sh("cmd display get-user-preferred-display-mode 2>&1 | head -5")
+            + "-- display\n" + sh("dumpsys display 2>/dev/null | grep -iE 'mActiveMode|mDefaultMode|supportedModes|mUserPreferredMode|hdrCapabilities|mActiveColorMode|DisplayDeviceInfo' | head -12 | cut -c1-600")
+            + "-- surfaceflinger\n" + sh("dumpsys SurfaceFlinger 2>/dev/null | grep -iE 'refresh|resolution|colormode|dataspace|hdr|activeMode|Display [0-9]' | head -25 | cut -c1-300")
+            + "-- disp attr\n" + sh("ls /sys/class/disp/disp/attr/ 2>&1 | tr '\\n' ' '; echo; cat /sys/class/disp/disp/attr/sys 2>&1 | head -45")
+            + "-- hdmi sysfs\n" + sh("ls /sys/class/hdmi/hdmi/attr/ 2>&1 | tr '\\n' ' '; echo; for f in /sys/class/hdmi/hdmi/attr/*; do case $f in *edid*) ;; *) echo \"$f: $(head -c 300 $f 2>/dev/null | tr '\\n' ' ')\";; esac; done 2>/dev/null | head -30")
+            + "-- props\n" + sh("getprop | grep -iE 'hdmi|disp|display|tv\\.|hwc|color' | head -45")
+            + "-- edid hex\n" + sh("od -An -tx1 -v /sys/class/drm/*HDMI*/edid 2>/dev/null | head -16");
     }
 
     static final File HWO = new File("/data/local/tmp/ms_hwo");
